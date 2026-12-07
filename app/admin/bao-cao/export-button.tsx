@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+import { LoadingOverlay } from "@/components/loading-overlay";
 import { btn } from "@/components/ui";
 
 const SHEETJS = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
@@ -23,7 +25,16 @@ function loadSheetJs(): Promise<XLSX> {
 
 /** Xuất các bảng có data-sheet trong trang thành 1 file .xlsx, mỗi bảng 1 sheet. */
 export function ExportButton({ filename }: { filename: string }) {
+  const [busy, setBusy] = useState(false);
   async function onClick() {
+    setBusy(true);
+    try {
+      await build();
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function build() {
     const XLSX = await loadSheetJs();
     const wb = XLSX.utils.book_new();
     document.querySelectorAll<HTMLTableElement>("table[data-sheet]").forEach((t) => {
@@ -32,8 +43,11 @@ export function ExportButton({ filename }: { filename: string }) {
     XLSX.writeFile(wb, filename);
   }
   return (
-    <button type="button" onClick={onClick} className={btn}>
-      <i className="fa-solid fa-file-excel" aria-hidden="true" /> Xuất Excel
-    </button>
+    <>
+      {busy && <LoadingOverlay />}
+      <button type="button" onClick={onClick} disabled={busy} className={btn}>
+        <i className="fa-solid fa-file-excel" aria-hidden="true" /> Xuất Excel
+      </button>
+    </>
   );
 }

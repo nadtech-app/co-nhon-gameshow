@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingOverlay } from "@/components/loading-overlay";
 import { useActionState } from "react";
 import { generateAgentLogin } from "@/app/admin/actions";
 import { btn } from "@/components/ui";
@@ -9,6 +10,7 @@ export function AgentLoginButton({ id, hasLogin }: { id: number; hasLogin: boole
   const [state, action, pending] = useActionState(generateAgentLogin, {});
   return (
     <form action={action} data-no-progress className="grid gap-3">
+      {pending && <LoadingOverlay />}
       <input type="hidden" name="id" value={id} />
       {state.password && (
         <div role="status" className="rounded-xl bg-green-50 p-3 text-sm text-green-900 ring-1 ring-green-200">

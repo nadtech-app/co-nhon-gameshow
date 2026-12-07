@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { LoadingOverlay } from "./loading-overlay";
 
 /**
- * Thanh loading trên cùng khi chuyển trang hoặc chờ server action, + khoá nút của form đang gửi (chống bấm 2 lần).
+ * Overlay loading (spinner + nền mờ) khi chuyển trang hoặc chờ server action, + khoá nút của form đang gửi (chống bấm 2 lần).
  * Bật: bấm link nội bộ / submit form. Tắt: Next đổi URL (pushState/replaceState sau khi commit), quay lại từ bfcache, hoặc quá 20 giây.
- * Form tự hiển thị trạng thái chờ (useActionState, không điều hướng khi lỗi) gắn data-no-progress.
+ * Form tự hiển thị overlay khi chờ (useActionState, không điều hướng khi lỗi) gắn data-no-progress.
  */
 export function NavProgress() {
   const [on, setOn] = useState(false);
@@ -65,10 +66,5 @@ export function NavProgress() {
     };
   }, []);
 
-  if (!on) return null;
-  return (
-    <div role="progressbar" aria-label="Đang tải" className="fixed inset-x-0 top-0 z-50 h-1 overflow-hidden bg-blue-200 print:hidden">
-      <div className="nav-progress h-full w-1/3 bg-amber-400" />
-    </div>
-  );
+  return on ? <LoadingOverlay /> : null;
 }

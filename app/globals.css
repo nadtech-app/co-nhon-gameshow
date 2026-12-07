@@ -14,14 +14,7 @@ body {
   overflow-wrap: break-word;
 }
 
-/* NavProgress: thanh chạy qua lại khi đang tải; form đang gửi thì khoá nút. */
-@keyframes nav-progress {
-  from { transform: translateX(-100%); }
-  to { transform: translateX(300%); }
-}
-.nav-progress {
-  animation: nav-progress 1s ease-in-out infinite;
-}
+/* NavProgress: form đang gửi thì khoá nút. */
 form[data-pending] button {
   pointer-events: none;
   opacity: 0.6;

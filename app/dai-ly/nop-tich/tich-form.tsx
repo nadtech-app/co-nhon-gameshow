@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingOverlay } from "@/components/loading-overlay";
 import { useActionState, useState } from "react";
 import { AnimalAmountGrid } from "@/components/animal-amount-grid";
 import { ImageInput } from "@/components/image-input";
@@ -16,6 +17,7 @@ export function TichForm() {
 
   return (
     <form action={action} data-no-progress className="space-y-3">
+      {pending && <LoadingOverlay />}
       <p className="text-xs text-slate-500">Nhập số tiền theo nghìn đồng (vd 40 = 40.000đ). Bỏ trống con không cược.</p>
       <AnimalAmountGrid values={values} onChange={(n, v) => setValues((o) => ({ ...o, [n]: v }))} />
 
