@@ -3,29 +3,31 @@ import { btn } from "@/components/ui";
 import { NavLink } from "@/components/nav-link";
 import { AdminSidebar } from "@/components/admin-sidebar";
 import { PushRegister } from "@/components/push-register";
-import { requireUser } from "@/lib/auth";
+import { requireUser, STAFF } from "@/lib/auth";
 import { logout } from "../login/actions";
 
-const LINKS: [string, string, string][] = [
-  ["/admin", "fa-gauge", "Tổng quan"],
+// 4: true = chỉ admin (moderator không có)
+const LINKS: [string, string, string, boolean?][] = [
+  ["/admin", "fa-gauge", "Tổng quan", true],
   ["/admin/tich", "fa-file-invoice-dollar", "Tịch"],
-  ["/admin/ket-qua", "fa-trophy", "Kết quả"],
+  ["/admin/ket-qua", "fa-trophy", "Kết quả", true],
   ["/admin/chi-tra", "fa-money-bill-transfer", "Chi trả"],
-  ["/admin/loto", "fa-ticket", "Loto"],
+  ["/admin/loto", "fa-ticket", "Loto", true],
   ["/admin/bao-cao", "fa-chart-column", "Báo cáo"],
   ["/admin/hoa-hong", "fa-percent", "Hoa hồng"],
   ["/admin/nhat-ky", "fa-satellite-dish", "Nhật ký"],
   ["/admin/dai-ly", "fa-users", "Đại lý"],
-  ["/admin/cau-thai", "fa-scroll", "Câu thai"],
-  ["/admin/cai-dat", "fa-gear", "Cài đặt"],
+  ["/admin/moderator", "fa-user-shield", "Moderator", true],
+  ["/admin/cau-thai", "fa-scroll", "Câu thai", true],
+  ["/admin/cai-dat", "fa-gear", "Cài đặt", true],
 ];
 
 export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
-  const u = await requireUser("admin");
+  const u = await requireUser(STAFF);
   return (
     <div className="flex flex-1 flex-col">
       <AdminSidebar
-        links={LINKS.map(([href, icon, text]) => (
+        links={LINKS.filter((l) => u.role === "admin" || !l[3]).map(([href, icon, text]) => (
           <NavLink
             key={href}
             variant="side"

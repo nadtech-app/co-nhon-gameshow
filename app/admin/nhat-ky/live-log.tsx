@@ -18,7 +18,7 @@ const TYPE: Record<AgentEvent["type"], [string, string]> = {
 };
 
 /** Nghe SSE /admin/nhat-ky/stream. Lỗi chỉ hiện trạng thái, không ảnh hưởng trang khác. */
-export function LiveLog({ date }: { date: string }) {
+export function LiveLog({ date, canDelete }: { date: string; canDelete: boolean }) {
   const [docs, setDocs] = useState<Doc[]>([]);
   const [status, setStatus] = useState<"connecting" | "live" | "error">("connecting");
   const [msg, setMsg] = useState("");
@@ -80,9 +80,11 @@ export function LiveLog({ date }: { date: string }) {
                 </span>
                 <span className="flex shrink-0 items-center gap-2">
                   <time className="text-xs text-slate-500">{time(r.at)}</time>
-                  <button type="button" onClick={() => remove(r.docId, r.at, r.type)} className="rounded px-1.5 text-slate-400 hover:bg-red-50 hover:text-red-700" aria-label="Xoá log">
-                    <i className="fa-solid fa-trash-can text-xs" aria-hidden="true" />
-                  </button>
+                  {canDelete && (
+                    <button type="button" onClick={() => remove(r.docId, r.at, r.type)} className="rounded px-1.5 text-slate-400 hover:bg-red-50 hover:text-red-700" aria-label="Xoá log">
+                      <i className="fa-solid fa-trash-can text-xs" aria-hidden="true" />
+                    </button>
+                  )}
                 </span>
               </div>
               <p className="mt-1 text-slate-700">

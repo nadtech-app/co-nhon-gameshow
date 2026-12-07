@@ -10,7 +10,7 @@ import { addDays, openSession, vnToday, type Override } from "./time";
 export type User = {
   id: number;
   username: string;
-  role: "admin" | "agent";
+  role: "admin" | "mod" | "agent";
   agent_code: string | null;
   name: string;
   zalo: string | null;
@@ -24,6 +24,7 @@ export type User = {
   cccd_key: string | null;
   active: number;
   paused: number;
+  moderator_id: number | null;
 };
 
 export type Tich = {
@@ -54,7 +55,7 @@ export type Payout = {
 };
 
 export const USER_COLS =
-  "id, username, role, agent_code, name, zalo, phone, email, bank_bin, bank_name, account_no, account_name, address, cccd_key, active, paused";
+  "id, username, role, agent_code, name, zalo, phone, email, bank_bin, bank_name, account_no, account_name, address, cccd_key, active, paused, moderator_id";
 
 // ---------- cài đặt ----------
 export type Settings = {
@@ -303,7 +304,13 @@ export async function drawLoto(date: string, adminId: number) {
 }
 
 // ---------- đại lý ----------
-export async function agentsById(): Promise<Map<number, User>> {
-  const rows = await all<User>(`SELECT ${USER_COLS} FROM users WHERE role = 'agent' ORDER BY agent_code`);
+/** Điều kiện SQL giới hạn theo đại lý moderator được giao; admin không giới hạn. `col` = cột id đại lý. */
+export const agentScope = (u: Pick<User, "id" | "role">, col = "agent_id"): [string, number[]] =>
+  u.role === "mod" ? [` AND ${col} IN (SELECT id FROM users WHERE moderator_id = ?)`, [u.id]] : ["", []];
+
+/** Đại lý `u` được xem (moderator: chỉ đại lý được giao). */
+export async function agentsById(u: Pick<User, "id" | "role">): Promise<Map<number, User>> {
+  const [scope, sp] = agentScope(u, "id");
+  const rows = await all<User>(`SELECT ${USER_COLS} FROM users WHERE role = 'agent'${scope} ORDER BY agent_code`, sp);
   return new Map(rows.map((r) => [r.id, r]));
 }

@@ -16,8 +16,8 @@ import {
   Title,
 } from "@/components/ui";
 import { animalLabel } from "@/lib/animals";
-import { requireUser } from "@/lib/auth";
-import { agentsById, type Payout, type Tich } from "@/lib/data";
+import { requireUser, STAFF } from "@/lib/auth";
+import { agentScope, agentsById, type Payout, type Tich } from "@/lib/data";
 import { all, first } from "@/lib/db";
 import { sessionKey, sessionLabel, vnToday, type Slot } from "@/lib/time";
 import { confirmTich, markPayoutPaid, regenerateWinPayouts } from "../actions";
@@ -31,18 +31,19 @@ export default async function ChiTraPage({
   const status = (await param(searchParams, "status")) || "";
   const self = `/admin/chi-tra?date=${date}&slot=${slot}&status=${status}`;
 
-  const [, draw, payouts, tiches, agents] = await Promise.all([
-    requireUser("admin"),
+  const u = await requireUser(STAFF);
+  const [scope, sp] = agentScope(u);
+  const [draw, payouts, tiches, agents] = await Promise.all([
     first<{ animal: number }>("SELECT animal FROM draws WHERE session_key = ?", [key]),
     all<Payout>(
-      "SELECT * FROM payouts WHERE kind = 'win' AND ref = ? ORDER BY status, amount DESC",
-      [key],
+      `SELECT * FROM payouts WHERE kind = 'win' AND ref = ?${scope} ORDER BY status, amount DESC`,
+      [key, ...sp],
     ),
     all<Tich>(
-      "SELECT * FROM tiches WHERE session_key = ? ORDER BY status DESC, id DESC",
-      [key],
+      `SELECT * FROM tiches WHERE session_key = ?${scope} ORDER BY status DESC, id DESC`,
+      [key, ...sp],
     ),
-    agentsById(),
+    agentsById(u),
   ]);
   const shown = status ? tiches.filter((t) => t.status === status) : tiches;
   const sumTich = (s: string) =>

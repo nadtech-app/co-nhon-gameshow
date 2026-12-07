@@ -1,3 +1,4 @@
+import { homeOf } from "@/lib/session";
 import { redirect } from "next/navigation";
 import { LoginButton } from "@/components/login-button";
 import { Flash, input, label, param } from "@/components/ui";
@@ -6,7 +7,7 @@ import { login } from "./actions";
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const u = await getUser();
-  if (u) redirect(u.role === "admin" ? "/admin" : "/dai-ly");
+  if (u) redirect(homeOf(u.role));
   return (
     <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center p-5">
       <div className="mb-6 text-center">

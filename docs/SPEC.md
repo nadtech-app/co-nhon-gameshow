@@ -4,7 +4,7 @@
 > Nguyên văn yêu cầu: [prompt-goc.md](prompt-goc.md) (kèm phần trả lời câu hỏi mở). Chỉ mở khi cần chi tiết. Mẫu tịch: [assets/mau-tich.jpg](assets/mau-tich.jpg). Danh sách 36 con: [con-vat.md](con-vat.md).
 
 ## Mục tiêu (không đổi)
-Web app nội bộ quản lý gameshow Cổ Nhơn cho **Admin** và **Đại lý** (người chơi không đăng nhập). Đại lý nộp tịch trong khung giờ, chuyển tiền vào tài khoản admin và được xác nhận tự động qua thông báo ngân hàng. Admin công bố con trúng, kết toán, in danh sách chi trả cho đại lý và được tự đánh dấu "đã chi". Ưu tiên UI/UX mobile.
+Web app nội bộ quản lý gameshow Cổ Nhơn cho **Admin**, **Moderator** và **Đại lý** (người chơi không đăng nhập). Đại lý nộp tịch trong khung giờ, chuyển tiền vào tài khoản admin và được xác nhận tự động qua thông báo ngân hàng. Admin công bố con trúng, kết toán, in danh sách chi trả cho đại lý và được tự đánh dấu "đã chi". Ưu tiên UI/UX mobile.
 
 ## Phạm vi
 **Làm:**
@@ -27,6 +27,8 @@ Web app nội bộ quản lý gameshow Cổ Nhơn cho **Admin** và **Đại lý
 - **Chi hoa hồng cuối mùa:** sau khi mùa kết thúc, admin xuất danh sách chi hoa hồng cho từng đại lý (PDF + QR + transaction id, webhook tiền ra → "đã chi"), giống chi trả trúng thưởng.
 - **Admin** (tài khoản cố định `admin@gmail.com`) tạo đại lý: mã đại lý, thông tin; sau đó bấm nút sinh username (theo mã đại lý) + mật khẩu ngẫu nhiên, admin xem lại được username + mật khẩu ở trang chi tiết đại lý (bấm lại = đặt lại; [ADR 0008](adr/0008-admin-xem-lai-mat-khau.md)). **Đại lý** tự cập nhật: SĐT Zalo, SĐT, email, ngân hàng (**dropdown**, không nhập tay), STK nhận tiền, địa chỉ (tùy chọn), ảnh CCCD (tùy chọn).
 
+- **Moderator** ([ADR 0010](adr/0010-moderator.md)): admin tạo tài khoản moderator (tên + username, nút sinh mật khẩu) và giao đại lý (mỗi đại lý thuộc tối đa 1 moderator). Moderator chỉ thấy dữ liệu đại lý được giao (tịch, chi trả, báo cáo, hoa hồng, nhật ký, đại lý), được xác nhận tịch tay, đánh dấu đã chi, tạm khoá/sửa/đặt lại mật khẩu đại lý của mình, nhận thông báo khi đại lý đó nộp tịch. Việc ảnh hưởng mọi đại lý (công bố, xổ loto, đóng phiên, câu thai, cài đặt, tạo đại lý, chốt hoa hồng) chỉ admin làm.
+
 - **Đóng phiên khẩn cấp + tạm khoá đại lý:** admin bấm "Đóng phiên" ở trang tổng quan → mọi đại lý không ghi cược, nộp tịch, sửa mã loto được (vẫn xem lịch sử, kết quả) cho tới khi admin "Mở lại phiên"; mở lại vẫn theo khung giờ. Admin "Tạm khoá thao tác" từng đại lý (nghi gian lận) → đại lý đó bị chặn giống vậy, vẫn đăng nhập xem được. Không ảnh hưởng tiền: tịch đã nộp vẫn được webhook xác nhận, kết toán/chi trả/hoa hồng giữ nguyên. Khi đang đóng phiên, đợt đã bắt đầu coi như đã kết thúc: admin công bố kết quả (sinh chi trả thưởng) / xổ loto được ngay, không phải chờ hết giờ.
 
 - **Nhật ký realtime + thông báo** ([ADR 0006](adr/0006-firebase-log-va-thong-bao.md)): bán cược, xoá dòng ghi cược, sửa tên/SĐT trên mã loto, nộp tịch được sao lên Firestore (1 doc / đại lý / ngày); admin xem trang Nhật ký cập nhật trực tiếp. Thông báo FCM: đại lý nộp tịch → admin; khoản chi "đã chi" → đại lý. Firebase lỗi không được ảnh hưởng chức năng khác.
@@ -43,7 +45,7 @@ Web app nội bộ quản lý gameshow Cổ Nhơn cho **Admin** và **Đại lý
 5. Hoa hồng đại lý tính theo đại lý × đợt, trên tịch đã xác nhận: cần ≥ 21/36 con có cược ([ADR 0009](adr/0009-hoa-hong-21-con.md)); A = tiền con nhỏ nhất; ngưỡng T = A × 100 / 15 **làm tròn lên nghìn** (số nguyên: `T = ceil(A × 100 / 15000) × 1000`, ví dụ A = 10K → T = 67K); con được tính khi `tiền ≤ T`; hoa hồng = 10% tổng tiền các con đó. Từ 20 con trở xuống thì hoa hồng = 0 (form nộp tịch báo trước). Cộng dồn cả mùa, chỉ trả sau khi mùa kết thúc. HH hội xuân = 6% × tổng tịch đã xác nhận.
 6. Tổng tịch = tổng các con. Tịch phải có ảnh mới cho nộp.
 7. Mã loto: 5 số khác nhau trong 1–90, tăng dần, duy nhất trong ngày, random bằng crypto. Chỉ mã của đúng ngày đó mới được dự xổ. Số mã hợp lệ ≤ `floor(tịch đã xác nhận trong ngày/100K)`; mã bị huỷ thì đánh dấu, không xoá. Xổ chọn đúng 20 mã hợp lệ, có lưu log (ai xổ, lúc nào). Sau khi xổ thì không sửa được thông tin mã.
-8. Mật khẩu hash (đại lý có thêm bản mã hoá AES-GCM để admin xem lại, ADR 0008). Đại lý chỉ thấy dữ liệu của mình. Câu thai chưa tới lượt không lộ ra API của đại lý.
+8. Mật khẩu hash (đại lý có thêm bản mã hoá AES-GCM để admin xem lại, ADR 0008). Đại lý chỉ thấy dữ liệu của mình. Moderator chỉ thấy/thao tác đại lý được giao (kiểm ở cả trang lẫn server action). Câu thai chưa tới lượt không lộ ra API của đại lý.
 
 ## Tiêu chí hoàn thành
 - `npm run lint && npm run build && npm test` qua. Bắt buộc có test cho: khung giờ, hiện câu thai, kết toán, hoa hồng, sinh/xổ mã loto, khớp webhook.
@@ -92,6 +94,7 @@ Web app nội bộ quản lý gameshow Cổ Nhơn cho **Admin** và **Đại lý
 | 2026-12-07 | Hoa hồng đại lý cần ≥ 21 con (≤ 20 con = 0) | [ADR 0009](adr/0009-hoa-hong-21-con.md) |
 | 2026-12-07 | Hoá đơn ghi cược hiện "Lượt N" = lần ghi thứ N trong ngày của đại lý (tính cả dòng đã xoá); nút lưu ghi cược đổi tên "Bán" | Chủ dự án |
 | 2026-12-07 | Mọi trang có dữ liệu đều xuất Excel (đúng dữ liệu đang hiển thị); chi tiết hoa hồng từng đại lý | Chủ dự án |
+| 2026-12-07 | Thêm vai trò Moderator quản lý nhóm đại lý admin giao | [ADR 0010](adr/0010-moderator.md) |
 
 ## Câu hỏi mở
 1. Techcombank: chưa tìm được Open API/webhook công khai. Cần liên hệ bộ phận khách hàng doanh nghiệp của Techcombank để hỏi. Hiện dùng Pay2S (ADR 0007).

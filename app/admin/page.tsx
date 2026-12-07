@@ -36,7 +36,7 @@ import { setSessionsClosed } from "./actions";
 export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
   const now = new Date();
   const today = vnToday(now);
-  const [, settings, unmatched] = await Promise.all([
+  const [u, settings, unmatched] = await Promise.all([
     requireUser("admin"),
     getSettings(),
     all<{
@@ -89,7 +89,7 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
         "SELECT date, COUNT(*) AS n FROM loto_codes WHERE date BETWEEN ? AND ? GROUP BY date",
         [from, to],
       ),
-      agentsById(),
+      agentsById(u),
       all<{ session_key: string; cau_id: number }>(
         "SELECT * FROM cau_thai_assign WHERE session_key BETWEEN ? AND ?",
         keyRange,

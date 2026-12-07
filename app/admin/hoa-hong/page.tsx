@@ -2,14 +2,14 @@ import Link from "next/link";
 import { ExportTable } from "@/components/export-table";
 import { ConfirmButton } from "@/components/confirm-button";
 import { Badge, btn, btnSm, Card, Empty, Flash, formatVnd, param, statusText, Title } from "@/components/ui";
-import { requireUser } from "@/lib/auth";
-import { agentsById, getSettings, seasonCommissions, seasonRef, type Payout } from "@/lib/data";
+import { requireUser, STAFF } from "@/lib/auth";
+import { agentScope, agentsById, getSettings, seasonCommissions, seasonRef, type Payout } from "@/lib/data";
 import { all } from "@/lib/db";
 import { formatDate, vnToday } from "@/lib/time";
 import { generateCommission, markPayoutPaid } from "../actions";
 
 export default async function HoaHongPage({ searchParams }: PageProps<"/admin/hoa-hong">) {
-  const [, s] = await Promise.all([requireUser("admin"), getSettings()]);
+  const [u, s] = await Promise.all([requireUser(STAFF), getSettings()]);
   const flash = <Flash ok={await param(searchParams, "ok")} err={await param(searchParams, "err")} />;
   if (!s.season_start || !s.season_end)
     return (
@@ -24,11 +24,13 @@ export default async function HoaHongPage({ searchParams }: PageProps<"/admin/ho
 
   const ref = seasonRef(s.season_start, s.season_end);
   const ended = vnToday() > s.season_end;
-  const [preview, payouts, agents] = await Promise.all([
+  const [scope, sp] = agentScope(u);
+  const [all_, payouts, agents] = await Promise.all([
     seasonCommissions(s.season_start, s.season_end),
-    all<Payout>("SELECT * FROM payouts WHERE kind = 'commission' AND ref = ? ORDER BY agent_id", [ref]),
-    agentsById(),
+    all<Payout>(`SELECT * FROM payouts WHERE kind = 'commission' AND ref = ?${scope} ORDER BY agent_id`, [ref, ...sp]),
+    agentsById(u),
   ]);
+  const preview = new Map([...all_].filter(([id]) => agents.has(id)));
   const total = [...preview.values()].reduce((a, b) => a + b, 0);
   // Đã chốt → hiện khoản chi (có trạng thái); chưa chốt → hiện tạm tính.
   const rows = payouts.length
@@ -47,11 +49,13 @@ export default async function HoaHongPage({ searchParams }: PageProps<"/admin/ho
       </p>
       {ended ? (
         <div className="mb-3 flex flex-wrap gap-2">
-          <form action={generateCommission}>
-            <ConfirmButton message="Chốt danh sách chi hoa hồng cả mùa?" className={btn}>
-              <i className="fa-solid fa-calculator" aria-hidden="true" /> Chốt danh sách chi
-            </ConfirmButton>
-          </form>
+          {u.role === "admin" && (
+            <form action={generateCommission}>
+              <ConfirmButton message="Chốt danh sách chi hoa hồng cả mùa?" className={btn}>
+                <i className="fa-solid fa-calculator" aria-hidden="true" /> Chốt danh sách chi
+              </ConfirmButton>
+            </form>
+          )}
           {payouts.length > 0 && (
             <Link href={`/admin/in?kind=commission&ref=${encodeURIComponent(ref)}`} target="_blank" className={btn}>
               <i className="fa-solid fa-print" aria-hidden="true" /> In danh sách chi (PDF)

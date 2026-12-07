@@ -4,8 +4,9 @@ import { randomBytes, randomInt } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { isAnimal } from "@/lib/animals";
-import { requireUser } from "@/lib/auth";
+import { requireUser, STAFF } from "@/lib/auth";
 import {
+  agentScope,
   drawLoto,
   generateCommissionPayouts,
   generateWinPayouts,
@@ -37,16 +38,17 @@ const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
 // ---------- tịch ----------
 /** Xác nhận tay: tiền về trễ/sai, đại lý gọi điện. Ghi lại admin nào xác nhận. */
 export async function confirmTich(form: FormData) {
-  const u = await requireUser("admin");
+  const u = await requireUser(STAFF);
+  const [scope, sp] = agentScope(u);
   const r = await run(
-    "UPDATE tiches SET status = 'confirmed', confirmed_at = CURRENT_TIMESTAMP, confirmed_by = ? WHERE id = ? AND status = 'pending'",
-    [`admin:${u.id}`, Number(form.get("id"))],
+    `UPDATE tiches SET status = 'confirmed', confirmed_at = CURRENT_TIMESTAMP, confirmed_by = ? WHERE id = ? AND status = 'pending'${scope}`,
+    [`${u.role}:${u.id}`, Number(form.get("id")), ...sp],
   );
   go(
     back(form, "/admin/tich"),
     r.changes
       ? { ok: "Đã xác nhận tịch" }
-      : { err: "Tịch đã được xác nhận trước đó" },
+      : { err: "Tịch đã được xác nhận trước đó hoặc không thuộc đại lý bạn quản lý" },
   );
 }
 
@@ -125,7 +127,7 @@ export async function saveCauThai(form: FormData) {
 
 // ---------- chi trả ----------
 export async function regenerateWinPayouts(form: FormData) {
-  await requireUser("admin");
+  await requireUser(STAFF); // tính lại cả đợt từ tịch đã xác nhận: kết quả như nhau dù ai bấm
   const key = str(form, "session_key");
   try {
     await generateWinPayouts(key);
@@ -138,17 +140,18 @@ export async function regenerateWinPayouts(form: FormData) {
 }
 
 export async function markPayoutPaid(form: FormData) {
-  const u = await requireUser("admin");
+  const u = await requireUser(STAFF);
+  const [scope, sp] = agentScope(u);
   const r = await run(
-    "UPDATE payouts SET status = 'paid', paid_at = CURRENT_TIMESTAMP, paid_by = ? WHERE id = ? AND status = 'pending'",
-    [`admin:${u.id}`, Number(form.get("id"))],
+    `UPDATE payouts SET status = 'paid', paid_at = CURRENT_TIMESTAMP, paid_by = ? WHERE id = ? AND status = 'pending'${scope}`,
+    [`${u.role}:${u.id}`, Number(form.get("id")), ...sp],
   );
   if (r.changes) notifyPayoutPaid(Number(form.get("id")));
   go(
     back(form, "/admin/chi-tra"),
     r.changes
       ? { ok: "Đã đánh dấu đã chi" }
-      : { err: "Khoản này đã chi trước đó" },
+      : { err: "Khoản này đã chi trước đó hoặc không thuộc đại lý bạn quản lý" },
   );
 }
 
@@ -224,13 +227,15 @@ export async function generateAgentLogin(
   _prev: unknown,
   form: FormData,
 ): Promise<{ username?: string; password?: string; err?: string }> {
-  await requireUser("admin");
+  const u = await requireUser(STAFF);
   const id = Number(form.get("id"));
+  const [scope, sp] = agentScope(u, "id");
+  const roles = u.role === "admin" ? "'agent', 'mod'" : "'agent'";
   const a = await first<{ username: string; agent_code: string }>(
-    "SELECT username, agent_code FROM users WHERE id = ? AND role = 'agent'",
-    [id],
+    `SELECT username, agent_code FROM users WHERE id = ? AND role IN (${roles})${scope}`,
+    [id, ...sp],
   );
-  if (!a) return { err: "Không tìm thấy đại lý" };
+  if (!a) return { err: "Không tìm thấy tài khoản" };
   let username = a.username;
   if (username.startsWith("_")) {
     username = a.agent_code.toLowerCase().replace(/[^a-z0-9]/g, "") || "daily";
@@ -252,12 +257,14 @@ export async function generateAgentLogin(
     id,
   ]);
   revalidatePath(`/admin/dai-ly/${id}`);
+  revalidatePath("/admin/moderator");
   return { username, password };
 }
 
 export async function updateAgent(form: FormData) {
-  await requireUser("admin");
+  const u = await requireUser(STAFF);
   const id = Number(form.get("id"));
+  const [scope, sp] = agentScope(u, "id");
   const to = `/admin/dai-ly/${id}`;
   const code = str(form, "agent_code").toUpperCase();
   const name = str(form, "name");
@@ -271,8 +278,8 @@ export async function updateAgent(form: FormData) {
     ])
   )
     go(to, { err: "Mã đại lý đã tồn tại" });
-  await run(
-    "UPDATE users SET agent_code = ?, name = ?, phone = ?, address = ?, active = ?, paused = ? WHERE id = ? AND role = 'agent'",
+  const r = await run(
+    `UPDATE users SET agent_code = ?, name = ?, phone = ?, address = ?, active = ?, paused = ? WHERE id = ? AND role = 'agent'${scope}`,
     [
       code,
       name,
@@ -281,9 +288,42 @@ export async function updateAgent(form: FormData) {
       form.get("active") ? 1 : 0,
       form.get("paused") ? 1 : 0,
       id,
+      ...sp,
     ],
   );
-  go(to, { ok: "Đã lưu đại lý" });
+  go(to, r.changes ? { ok: "Đã lưu đại lý" } : { err: "Không tìm thấy đại lý" });
+}
+
+// ---------- moderator (ADR 0010) ----------
+export async function createModerator(form: FormData) {
+  await requireUser("admin");
+  const username = str(form, "username").toLowerCase();
+  const name = str(form, "name");
+  if (!/^[a-z0-9_.]{3,30}$/.test(username) || !name)
+    go("/admin/moderator", { err: "Nhập tên và username (3–30 ký tự a-z, 0-9, _ .)" });
+  if (await first("SELECT 1 AS x FROM users WHERE username = ?", [username]))
+    go("/admin/moderator", { err: "Username đã tồn tại" });
+  // hash rỗng: chưa đăng nhập được cho tới khi admin bấm "Tạo mật khẩu"
+  await run("INSERT INTO users (username, password_hash, role, name) VALUES (?, '', 'mod', ?)", [username, name]);
+  go("/admin/moderator", { ok: `Đã tạo moderator ${username}. Bấm "Tạo mật khẩu" để lấy mật khẩu.` });
+}
+
+/** Lưu trạng thái + danh sách đại lý của 1 moderator. Mỗi đại lý thuộc tối đa 1 moderator: tick đại lý của người khác = chuyển sang. */
+export async function saveModerator(form: FormData) {
+  await requireUser("admin");
+  const id = Number(form.get("id"));
+  const agentIds = form.getAll("agent").map(Number).filter(Number.isInteger);
+  const r = await run("UPDATE users SET name = ?, active = ? WHERE id = ? AND role = 'mod'", [
+    str(form, "name") || "Moderator",
+    form.get("active") ? 1 : 0,
+    id,
+  ]);
+  if (!r.changes) go("/admin/moderator", { err: "Không tìm thấy moderator" });
+  // shortcut: 2 câu lệnh không cùng transaction (D1 REST); lỗi giữa chừng thì bấm Lưu lại.
+  await run("UPDATE users SET moderator_id = NULL WHERE moderator_id = ?", [id]);
+  if (agentIds.length)
+    await run(`UPDATE users SET moderator_id = ? WHERE role = 'agent' AND id IN (${agentIds.map(() => "?").join(",")})`, [id, ...agentIds]);
+  go("/admin/moderator", { ok: `Đã lưu, giao ${agentIds.length} đại lý` });
 }
 
 // ---------- cài đặt ----------

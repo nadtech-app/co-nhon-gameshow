@@ -3,8 +3,8 @@ import { ExportTable } from "@/components/export-table";
 import { SessionPicker } from "@/components/session-picker";
 import { Badge, btnSm, Card, Empty, Flash, formatVnd, param, statusText, Title } from "@/components/ui";
 import { animalLabel } from "@/lib/animals";
-import { requireUser } from "@/lib/auth";
-import { agentsById, type Tich } from "@/lib/data";
+import { requireUser, STAFF } from "@/lib/auth";
+import { agentScope, agentsById, type Tich } from "@/lib/data";
 import { all } from "@/lib/db";
 import { parseLines } from "@/lib/settlement";
 import { sessionKey, sessionLabel, vnToday, type Slot } from "@/lib/time";
@@ -17,10 +17,11 @@ export default async function AdminTichPage({ searchParams }: PageProps<"/admin/
   const key = sessionKey(date, slot);
   const self = `/admin/tich?date=${date}&slot=${slot}&status=${status}`;
 
-  const [, tiches, agents] = await Promise.all([
-    requireUser("admin"),
-    all<Tich>(`SELECT * FROM tiches WHERE session_key = ? ${status ? "AND status = ?" : ""} ORDER BY status DESC, id DESC`, status ? [key, status] : [key]),
-    agentsById(),
+  const u = await requireUser(STAFF);
+  const [scope, sp] = agentScope(u);
+  const [tiches, agents] = await Promise.all([
+    all<Tich>(`SELECT * FROM tiches WHERE session_key = ? ${status ? "AND status = ?" : ""}${scope} ORDER BY status DESC, id DESC`, [key, ...(status ? [status] : []), ...sp]),
+    agentsById(u),
   ]);
   const sum = (s: string) => tiches.filter((t) => t.status === s).reduce((a, t) => a + t.total, 0);
 

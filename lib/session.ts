@@ -1,5 +1,8 @@
 // Cookie phiên ký HMAC bằng Web Crypto: dùng được cả trong proxy lẫn server.
-export type Role = "admin" | "agent";
+export type Role = "admin" | "mod" | "agent";
+
+/** Trang chủ theo vai trò: moderator dùng khu /admin nhưng không có trang Tổng quan. */
+export const homeOf = (role: Role) => (role === "agent" ? "/dai-ly" : role === "mod" ? "/admin/tich" : "/admin");
 export type Session = { uid: number; role: Role; exp: number };
 
 export const SESSION_COOKIE = "cn_session";

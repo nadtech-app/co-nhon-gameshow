@@ -1,8 +1,8 @@
 import { PrintButton } from "@/components/print-button";
 import { formatVnd, param } from "@/components/ui";
 import { animalLabel } from "@/lib/animals";
-import { requireUser } from "@/lib/auth";
-import { agentsById, type Payout } from "@/lib/data";
+import { requireUser, STAFF } from "@/lib/auth";
+import { agentScope, agentsById, type Payout } from "@/lib/data";
 import { all } from "@/lib/db";
 import { multiplier } from "@/lib/settlement";
 import { formatDate, sessionLabel } from "@/lib/time";
@@ -12,10 +12,11 @@ import { vietQrUrl } from "@/lib/vietqr";
 export default async function InPage({ searchParams }: PageProps<"/admin/in">) {
   const kind = (await param(searchParams, "kind")) === "commission" ? "commission" : "win";
   const ref = (await param(searchParams, "ref")) ?? "";
-  const [, payouts, agents] = await Promise.all([
-    requireUser("admin"),
-    all<Payout>("SELECT * FROM payouts WHERE kind = ? AND ref = ? AND status = 'pending' ORDER BY agent_id", [kind, ref]),
-    agentsById(),
+  const u = await requireUser(STAFF);
+  const [scope, sp] = agentScope(u);
+  const [payouts, agents] = await Promise.all([
+    all<Payout>(`SELECT * FROM payouts WHERE kind = ? AND ref = ? AND status = 'pending'${scope} ORDER BY agent_id`, [kind, ref, ...sp]),
+    agentsById(u),
   ]);
   const title =
     kind === "win" ? `Danh sách chi trúng thưởng — ${sessionLabel(ref)}` : `Danh sách chi hoa hồng — mùa ${ref.replace("season:", "").split("_").map(formatDate).join(" → ")}`;

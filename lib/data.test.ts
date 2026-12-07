@@ -1,7 +1,9 @@
 // Chạy trên SQLite in-memory với đúng file migration của D1.
 import { beforeAll, describe, expect, test } from "vitest";
 import {
+  agentScope,
   agentSession,
+  agentsById,
   createLotoCodes,
   drawLoto,
   extractCodes,
@@ -154,5 +156,23 @@ describe("đóng phiên khẩn cấp + tạm khoá đại lý", () => {
     expect((await agentSession({ paused: 0 }, at("17:00"))).open).toBeNull();
     await run("UPDATE settings SET value = '0' WHERE key = 'sessions_closed'");
     expect((await agentSession({ paused: 0 }, inHours)).open).not.toBeNull();
+  });
+});
+
+describe("moderator (ADR 0010)", () => {
+  test("chỉ thấy và thao tác đại lý được giao", async () => {
+    const modId = (await run("INSERT INTO users (username, password_hash, role, name) VALUES ('mod1', 'x', 'mod', 'Mod 1')")).lastRowId;
+    const otherId = (await run("INSERT INTO users (username, password_hash, role, agent_code, name, moderator_id) VALUES ('a777', 'x', 'agent', '000777', 'Đại lý B', ?)", [modId])).lastRowId;
+    const mod = { id: modId, role: "mod" as const };
+    expect([...(await agentsById(mod)).keys()]).toEqual([otherId]);
+    expect((await agentsById({ id: adminId, role: "admin" })).has(agentId)).toBe(true);
+
+    await addTich("2026-01-01_S", { 1: 1000 }, "771001"); // của agentId, không thuộc mod
+    const [scope, sp] = agentScope(mod);
+    const r = await run(`UPDATE tiches SET status = 'confirmed' WHERE txn_id = ?${scope}`, ["771001", ...sp]);
+    expect(r.changes).toBe(0);
+    await run("UPDATE users SET moderator_id = ? WHERE id = ?", [modId, agentId]);
+    expect((await run(`UPDATE tiches SET status = 'confirmed' WHERE txn_id = ?${scope}`, ["771001", ...sp])).changes).toBe(1);
+    await run("UPDATE users SET moderator_id = NULL WHERE id = ?", [agentId]);
   });
 });

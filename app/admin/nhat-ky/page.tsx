@@ -1,10 +1,10 @@
 import { Card, input, label, param, Title } from "@/components/ui";
-import { requireUser } from "@/lib/auth";
+import { requireUser, STAFF } from "@/lib/auth";
 import { vnToday } from "@/lib/time";
 import { LiveLog } from "./live-log";
 
 export default async function NhatKyPage({ searchParams }: PageProps<"/admin/nhat-ky">) {
-  await requireUser("admin");
+  const u = await requireUser(STAFF);
   const d = await param(searchParams, "date");
   const date = d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : vnToday();
   return (
@@ -19,7 +19,7 @@ export default async function NhatKyPage({ searchParams }: PageProps<"/admin/nha
         </div>
         <button className="rounded-lg bg-slate-100 px-3 py-3 text-sm font-semibold">Xem</button>
       </form>
-      <LiveLog key={date} date={date} />
+      <LiveLog key={date} date={date} canDelete={u.role === "admin"} />
     </Card>
   );
 }

@@ -71,12 +71,11 @@ export async function sendPush(target: Target, msg: Msg) {
   return res.successCount;
 }
 
-export function notifyTichSubmitted(agent: { agent_code: string | null; name: string }, total: number, tichId: number) {
+/** Báo admin + moderator quản lý đại lý (nếu có). */
+export function notifyTichSubmitted(agent: { agent_code: string | null; name: string; moderator_id: number | null }, total: number, tichId: number) {
   background(async () => {
-    await sendPush(
-      { role: "admin" },
-      { title: "Tịch mới", body: `Đại lý ${agent.agent_code} · ${agent.name} đã nộp tịch với số tiền ${formatVnd(total)}`, link: "/admin/tich", tag: `tich-${tichId}` },
-    );
+    const msg = { title: "Tịch mới", body: `Đại lý ${agent.agent_code} · ${agent.name} đã nộp tịch với số tiền ${formatVnd(total)}`, link: "/admin/tich", tag: `tich-${tichId}` };
+    await Promise.all([sendPush({ role: "admin" }, msg), agent.moderator_id && sendPush({ userId: agent.moderator_id }, msg)]);
   });
 }
 

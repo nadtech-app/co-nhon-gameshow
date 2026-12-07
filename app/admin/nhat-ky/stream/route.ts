@@ -1,4 +1,5 @@
 import { getUser } from "@/lib/auth";
+import { agentsById } from "@/lib/data";
 import { getFirestoreDb, LOG_COLLECTION } from "@/lib/firestore";
 import { vnToday } from "@/lib/time";
 
@@ -8,7 +9,9 @@ export const maxDuration = 300;
 /** SSE: server nghe Firestore (onSnapshot) và đẩy log của 1 ngày xuống trang admin. Rules Firestore để đóng, chỉ server đọc. */
 export async function GET(req: Request) {
   const u = await getUser();
-  if (u?.role !== "admin") return new Response("Unauthorized", { status: 401 });
+  if (u?.role !== "admin" && u?.role !== "mod") return new Response("Unauthorized", { status: 401 });
+  // moderator: chỉ log của đại lý được giao (không có log webhook tiền vào)
+  const allowed = u.role === "mod" ? await agentsById(u) : null;
   const date = new URL(req.url).searchParams.get("date") ?? "";
   const day = /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : vnToday();
 
@@ -30,7 +33,11 @@ export async function GET(req: Request) {
         .collection(LOG_COLLECTION)
         .where("date", "==", day)
         .onSnapshot(
-          (snap) => send("logs", snap.docs.map((d) => ({ ...d.data(), id: d.id }))),
+          (snap) =>
+            send(
+              "logs",
+              snap.docs.filter((d) => !allowed || allowed.has(d.get("agent_id"))).map((d) => ({ ...d.data(), id: d.id })),
+            ),
           (err) => {
             console.error("[firestore] onSnapshot lỗi", err);
             send("fail", "Mất kết nối Firestore");

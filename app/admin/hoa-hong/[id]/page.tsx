@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Card, Empty, Title } from "@/components/ui";
 import { animalLabel } from "@/lib/animals";
-import { requireUser } from "@/lib/auth";
+import { requireUser, STAFF } from "@/lib/auth";
 import { agentsById, getSettings, seasonCommissionDetail } from "@/lib/data";
 import { linesTotal } from "@/lib/settlement";
 import { formatDate, sessionLabel } from "@/lib/time";
@@ -15,10 +15,10 @@ const Num = ({ v, bold }: { v: number; bold?: boolean }) => (
 );
 
 export default async function HoaHongAgentPage({ params }: PageProps<"/admin/hoa-hong/[id]">) {
-  const [, s] = await Promise.all([requireUser("admin"), getSettings()]);
+  const [u, s] = await Promise.all([requireUser(STAFF), getSettings()]);
   if (!s.season_start || !s.season_end) notFound();
   const id = Number((await params).id);
-  const [detail, agents] = await Promise.all([seasonCommissionDetail(s.season_start, s.season_end), agentsById()]);
+  const [detail, agents] = await Promise.all([seasonCommissionDetail(s.season_start, s.season_end), agentsById(u)]);
   const a = agents.get(id);
   if (!a) notFound();
   // "_S" trước "_C" trong cùng ngày

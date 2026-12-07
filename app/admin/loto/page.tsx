@@ -10,8 +10,8 @@ import { formatDate, isSessionClosed, vnToday } from "@/lib/time";
 export default async function LotoPage({ searchParams }: PageProps<"/admin/loto">) {
   const date = (await param(searchParams, "date")) || vnToday();
   const self = `/admin/loto?date=${date}`;
-  const [, drawn, overrides, settings, perAgent, winners, agents] = await Promise.all([
-    requireUser("admin"),
+  const u = await requireUser("admin");
+  const [drawn, overrides, settings, perAgent, winners, agents] = await Promise.all([
     isLotoDrawn(date),
     getOverrides([date]),
     getSettings(),
@@ -23,7 +23,7 @@ export default async function LotoPage({ searchParams }: PageProps<"/admin/loto"
       [`${date}_S`, `${date}_C`, date],
     ),
     all<LotoWin>("SELECT * FROM loto_codes WHERE date = ? AND drawn = 1 ORDER BY id", [date]),
-    agentsById(),
+    agentsById(u),
   ]);
   const closed = isSessionClosed(`${date}_C`, new Date(), overrides, settings.sessions_closed);
 

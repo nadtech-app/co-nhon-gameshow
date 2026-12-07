@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { first } from "@/lib/db";
 import { verifyPassword } from "@/lib/password";
 import { PUSH_COOKIE, removeToken } from "@/lib/push";
-import { SESSION_COOKIE, SESSION_DAYS, signSession, type Role } from "@/lib/session";
+import { homeOf, SESSION_COOKIE, SESSION_DAYS, signSession, type Role } from "@/lib/session";
 
 export async function login(form: FormData) {
   const username = String(form.get("username") ?? "").trim().toLowerCase();
@@ -26,7 +26,7 @@ export async function login(form: FormData) {
     path: "/",
     expires: new Date(exp),
   });
-  redirect(u.role === "admin" ? "/admin" : "/dai-ly");
+  redirect(homeOf(u.role));
 }
 
 export async function logout() {

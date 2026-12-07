@@ -3,8 +3,8 @@ import { notFound } from "next/navigation";
 import { Badge, btn, btnSm, Card, Empty, Flash, formatVnd, input, label, param, statusText, Title } from "@/components/ui";
 import { linesLabel } from "@/lib/animals";
 import { sessionLabel } from "@/lib/time";
-import { requireUser } from "@/lib/auth";
-import { USER_COLS, type User } from "@/lib/data";
+import { requireUser, STAFF } from "@/lib/auth";
+import { agentScope, USER_COLS, type User } from "@/lib/data";
 import { all, first } from "@/lib/db";
 import { decryptSecret } from "@/lib/password";
 import { AgentLoginButton } from "@/components/agent-login-button";
@@ -16,10 +16,11 @@ export default async function AgentDetailPage({
   searchParams,
 }: PageProps<"/admin/dai-ly/[id]">) {
   const id = Number((await params).id);
-  const [, a, encRow] = await Promise.all([
-    requireUser("admin"),
-    first<User>(`SELECT ${USER_COLS} FROM users WHERE id = ? AND role = 'agent'`, [id]),
-    first<{ password_enc: string | null }>("SELECT password_enc FROM users WHERE id = ? AND role = 'agent'", [id]),
+  const u = await requireUser(STAFF);
+  const [scope, sp] = agentScope(u, "id");
+  const [a, encRow] = await Promise.all([
+    first<User>(`SELECT ${USER_COLS} FROM users WHERE id = ? AND role = 'agent'${scope}`, [id, ...sp]),
+    first<{ password_enc: string | null }>(`SELECT password_enc FROM users WHERE id = ? AND role = 'agent'${scope}`, [id, ...sp]),
   ]);
   if (!a) notFound();
   const enc = encRow?.password_enc;

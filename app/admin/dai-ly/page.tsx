@@ -10,14 +10,15 @@ import {
   param,
   Title,
 } from "@/components/ui";
-import { requireUser } from "@/lib/auth";
+import { requireUser, STAFF } from "@/lib/auth";
 import { agentsById } from "@/lib/data";
 import { createAgent } from "../actions";
 
 export default async function DaiLyPage({
   searchParams,
 }: PageProps<"/admin/dai-ly">) {
-  const [, byId] = await Promise.all([requireUser("admin"), agentsById()]);
+  const u = await requireUser(STAFF);
+  const byId = await agentsById(u);
   const agents = [...byId.values()];
   return (
     <>
@@ -25,7 +26,7 @@ export default async function DaiLyPage({
         ok={await param(searchParams, "ok")}
         err={await param(searchParams, "err")}
       />
-      <Card>
+      {u.role === "admin" && <Card>
         <Title icon="fa-user-plus">Tạo đại lý</Title>
         <form action={createAgent} className="grid gap-3 sm:grid-cols-2">
           {[
@@ -58,7 +59,7 @@ export default async function DaiLyPage({
             <i className="fa-solid fa-plus" aria-hidden="true" /> Tạo đại lý
           </button>
         </form>
-      </Card>
+      </Card>}
       <Card>
         <Title icon="fa-users">Danh sách đại lý ({agents.length})</Title>
         <ExportTable

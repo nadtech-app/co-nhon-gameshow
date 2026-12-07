@@ -1,7 +1,7 @@
 import { btn, Card, Empty, formatVnd, input, label, param, Title } from "@/components/ui";
 import { ANIMALS, animalLabel } from "@/lib/animals";
-import { requireUser } from "@/lib/auth";
-import { agentsById, getSettings, type Tich } from "@/lib/data";
+import { requireUser, STAFF } from "@/lib/auth";
+import { agentScope, agentsById, getSettings, type Tich } from "@/lib/data";
 import { all } from "@/lib/db";
 import { buildReport, type Figures } from "@/lib/report";
 import { vnToday } from "@/lib/time";
@@ -56,7 +56,7 @@ function FigureTable({ file, sheet, head, rows, total }: { file?: string; sheet:
 }
 
 export default async function BaoCaoPage({ searchParams }: PageProps<"/admin/bao-cao">) {
-  const [, s] = await Promise.all([requireUser("admin"), getSettings()]);
+  const [u, s] = await Promise.all([requireUser(STAFF), getSettings()]);
   const from = (await param(searchParams, "from")) || s.season_start || vnToday();
   const to = (await param(searchParams, "to")) || vnToday();
   const slot = (await param(searchParams, "slot")) || "";
@@ -70,10 +70,11 @@ export default async function BaoCaoPage({ searchParams }: PageProps<"/admin/bao
     where.push("agent_id = ?");
     params.push(agentId);
   }
+  const [scope, sp] = agentScope(u);
   const [tiches, draws, agents] = await Promise.all([
-    all<Tich>(`SELECT agent_id, session_key, lines FROM tiches WHERE status = 'confirmed' AND ${where.join(" AND ")}`, params),
+    all<Tich>(`SELECT agent_id, session_key, lines FROM tiches WHERE status = 'confirmed' AND ${where.join(" AND ")}${scope}`, [...params, ...sp]),
     all<{ session_key: string; animal: number }>("SELECT session_key, animal FROM draws WHERE session_key >= ? AND session_key <= ?", [`${from}_`, `${to}_Z`]),
-    agentsById(),
+    agentsById(u),
   ]);
   const r = buildReport(tiches, new Map(draws.map((d) => [d.session_key, d.animal])), animal);
 

@@ -1,7 +1,12 @@
 # PROGRESS — Nhật ký bàn giao giữa các phiên
 > Cuối mỗi phiên thêm 1 mục lên ĐẦU. Phiên mới đọc mục trên cùng để làm tiếp.
 
-## 2026-12-07 (lần 20) — Tăng tốc trang admin
+## 2026-12-07 (lần 21) — Moderator
+- **Đã làm:** [ADR 0010](adr/0010-moderator.md). Role `mod` + cột `users.moderator_id` (migration `0007_moderator.sql` dựng lại bảng users, đã thử trên DB có dữ liệu: giữ id, không lỗi khoá ngoại). `agentScope(u)` + `agentsById(u)` trong `lib/data.ts` lọc theo đại lý được giao; `requireUser(STAFF)` cho trang/action dùng chung. Trang `/admin/moderator`: tạo, sinh mật khẩu, khoá, tick giao đại lý. Moderator vào `/admin/tich`; menu ẩn mục chỉ admin. Nhật ký SSE lọc theo đại lý; ảnh `/api/files` cho moderator xem ảnh đại lý của mình; FCM nộp tịch gửi cả moderator. Test phạm vi trong `lib/data.test.ts`.
+- **Bước tiếp:** chạy `npm run db:migrate` (0007) trên D1 **trước** khi deploy.
+- **Chưa kiểm:** chưa mở trình duyệt đăng nhập bằng moderator; lint + build + test qua.
+- **Bỏ qua:** moderator không xem Tổng quan/Kết quả/Loto (con trúng vẫn thấy ở Chi trả); trang chi tiết đại lý chưa hiện tên moderator.
+ — Tăng tốc trang admin
 - **Nguyên nhân chậm:** function Vercel chạy ở iad1 (Mỹ) trong khi D1 ở APAC; mỗi câu SQL là 1 HTTP request tới D1 REST API (~0.3–0.6s); các trang chờ query lần lượt (tổng quan 5 lượt).
 - **Đã làm:** `vercel.json` `regions: ["sin1"]`; `getUser` bọc React `cache()` (layout + trang dùng chung 1 query); mọi trang admin gộp `requireUser` + query vào `Promise.all` (tổng quan 5→2 lượt, chi trả/loto/kết quả/tịch/in còn 1 lượt).
 - **Bước tiếp theo:** deploy rồi đo lại (header `x-vercel-id` phải có `sin1`). Còn chậm hoặc gặp lỗi 429 (REST API giới hạn ~1200 req/5 phút) → cân nhắc Worker có binding D1 làm proxy, cần ADR thay ADR 0001.
