@@ -1,6 +1,10 @@
 # PROGRESS — Nhật ký bàn giao giữa các phiên
 > Cuối mỗi phiên thêm 1 mục lên ĐẦU. Phiên mới đọc mục trên cùng để làm tiếp.
 
+## 2026-12-07 (lần 24) — Bật Pay2S + đổi tài khoản nhận tiền
+- **Đã làm:** `PAY2S_WEBHOOK_TOKEN` đặt trên Vercel production + `.env.local`, đã redeploy. Thử `POST /api/webhooks/pay2s`: không/sai token → 401, đúng token + danh sách rỗng → 200 `{"success":true}`. Tài khoản nhận tiền admin (bảng `settings` trên D1) đổi sang ACB (bin 970416) · 6348247 · NGUYEN THI THANH TUYEN.
+- **Chưa kiểm:** chưa có giao dịch thật đi qua webhook (khớp mã GD + số tiền); cần chuyển thử 1 khoản nhỏ. Hook trên Pay2S phải trỏ `https://co-nhon-gameshow.vercel.app/api/webhooks/pay2s`.
+
 ## 2026-12-07 (lần 23) — Nội dung chuyển khoản tịch
 - **Đã làm:** QR + dòng "Nội dung" ở trang tịch đổi thành `CONHON <mã đại lý> <mã GD>`. Webhook giữ nguyên: lấy mọi dãy 6 số trong nội dung, khớp mã GD + số tiền, nên đại lý gõ tay sai phần chữ vẫn xác nhận được. Thêm test. SPEC sửa theo (chủ dự án yêu cầu).
 - **Lưu ý:** mã đại lý không nên là đúng 6 chữ số (sẽ bị thử như một mã GD; chỉ khớp nhầm khi trùng mã tịch chờ khác *và* trùng số tiền).
