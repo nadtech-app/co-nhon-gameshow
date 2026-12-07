@@ -30,7 +30,9 @@ export async function saveImage(kind: "tich" | "cccd", agentId: number, file: Fi
     await fs.writeFile(localPath(key), Buffer.from(body));
     return key;
   }
-  const res = await c.client.fetch(`${c.base}/${key}`, { method: "PUT", body, headers: { "Content-Type": file.type } });
+  // Ký rồi fetch với body gốc: aws4fetch.fetch bọc body thành stream → gửi chunked, R2 trả 411 (thiếu Content-Length).
+  const signed = await c.client.sign(`${c.base}/${key}`, { method: "PUT", body, headers: { "Content-Type": file.type } });
+  const res = await fetch(signed.url, { method: "PUT", headers: signed.headers, body });
   if (!res.ok) throw new Error(`Lưu ảnh lên R2 lỗi (${res.status})`);
   return key;
 }
