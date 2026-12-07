@@ -1,6 +1,10 @@
 # PROGRESS — Nhật ký bàn giao giữa các phiên
 > Cuối mỗi phiên thêm 1 mục lên ĐẦU. Phiên mới đọc mục trên cùng để làm tiếp.
 
+## 2026-12-07 (lần 27) — Mua số lớn: popup hoá đơn cuộn được + in, danh sách có phân trang/lọc
+- **Đã làm:** popup hoá đơn ở `/dai-ly/ghi-cuoc` (vd 15 triệu → 150 mã) cuộn bên trong khung, nút **In** + **Đóng** luôn thấy ở đáy; mã dự thưởng xếp 2 cột. Bấm In chỉ in hoá đơn (header/menu đại lý và phần trang phía sau ẩn khi in, hoá đơn in đủ không cắt). "Mã loto hôm nay" có ô tìm (mã/tên/số ĐT) + lọc Tất cả/Hợp lệ/Chưa ghi tên/Đã huỷ + phân trang 20 mã; "Các lần đã bán" phân trang 20 dòng. Lưu tên người nhận mã giữ nguyên trang/bộ lọc và cuộn về danh sách mã (thông báo hiện ngay trong khung mã loto). Excel mã loto xuất theo bộ lọc đang chọn.
+- **Chưa kiểm:** chưa mở trên điện thoại/máy in thật (popup cuộn, bản in nhiều trang). Lint + build + test qua.
+
 ## 2026-12-07 (lần 26) — Câu chữ app đại lý dễ hiểu
 - **Đã làm:** viết lại chữ trong app đại lý cho người không rành công nghệ: bỏ "Mã GD/Mã CK/STK/SĐT/R2", câu ngắn, có hướng dẫn việc cần làm (quét QR, gọi admin…). Lỗi hiện ra (nhập tiền, hồ sơ, đăng nhập, ảnh, ngoài giờ/tạm khoá/đóng phiên) đổi thành câu thân thiện. Nhãn "Chờ duyệt" → "Chờ nhận tiền" (cả bộ lọc admin). Ô SĐT bật bàn phím số.
 - **Chưa kiểm:** chưa mở trên điện thoại xem chữ dài có bị tràn không. Lint + build + test qua.
