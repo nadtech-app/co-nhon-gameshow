@@ -1,5 +1,5 @@
 import { PrintButton } from "@/components/print-button";
-import { formatVnd, param } from "@/components/ui";
+import { formatVnd, param, statusText } from "@/components/ui";
 import { animalLabel } from "@/lib/animals";
 import { requireUser, STAFF } from "@/lib/auth";
 import { agentScope, agentsById, type Payout } from "@/lib/data";
@@ -15,22 +15,23 @@ export default async function InPage({ searchParams }: PageProps<"/admin/in">) {
   const u = await requireUser(STAFF);
   const [scope, sp] = agentScope(u);
   const [payouts, agents] = await Promise.all([
-    all<Payout>(`SELECT * FROM payouts WHERE kind = ? AND ref = ? AND status = 'pending'${scope} ORDER BY agent_id`, [kind, ref, ...sp]),
+    all<Payout>(`SELECT * FROM payouts WHERE kind = ? AND ref = ?${scope} ORDER BY agent_id`, [kind, ref, ...sp]),
     agentsById(u),
   ]);
   const title =
     kind === "win" ? `Danh sách chi trúng thưởng — ${sessionLabel(ref)}` : `Danh sách chi hoa hồng — mùa ${ref.replace("season:", "").split("_").map(formatDate).join(" → ")}`;
   const total = payouts.reduce((a, p) => a + p.amount, 0);
+  const paid = payouts.filter((p) => p.status === "paid").reduce((a, p) => a + p.amount, 0);
 
   return (
     <div className="bg-white p-4 text-sm text-black">
       <div className="mb-3 flex items-center justify-between gap-3 print:hidden">
-        <p className="text-slate-600">Chỉ liệt kê khoản chưa chi. Trong hộp thoại in chọn “Lưu thành PDF” để xuất file.</p>
+        <p className="text-slate-600">Liệt kê mọi khoản chi; khoản chưa chi có QR. Trong hộp thoại in chọn “Lưu thành PDF” để xuất file.</p>
         <PrintButton />
       </div>
       <h1 className="text-lg font-bold">{title}</h1>
       <p className="mb-3">
-        {payouts.length} đại lý · Tổng <b>{formatVnd(total)}</b>
+        {payouts.length} đại lý · Tổng <b>{formatVnd(total)}</b> · đã chi {formatVnd(paid)} · còn phải chi <b>{formatVnd(total - paid)}</b>
       </p>
       <table className="w-full border-collapse">
         <thead>
@@ -47,6 +48,7 @@ export default async function InPage({ searchParams }: PageProps<"/admin/in">) {
               <th>Hoa hồng</th>
             )}
             <th>Tổng</th>
+            <th>Trạng thái</th>
             <th>QR chuyển tiền</th>
           </tr>
         </thead>
@@ -78,8 +80,14 @@ export default async function InPage({ searchParams }: PageProps<"/admin/in">) {
                   {formatVnd(p.amount)}
                   <div className="font-mono text-xs font-normal">ND: {p.txn_id}</div>
                 </td>
+                <td className={p.status === "paid" ? "" : "font-bold"}>
+                  {statusText(p.status === "paid" ? "paid" : "unpaid")}
+                  {p.paid_at && <div className="text-xs font-normal">{p.paid_at} UTC</div>}
+                </td>
                 <td className="w-36">
-                  {a?.bank_bin && a.account_no ? (
+                  {p.status === "paid" ? (
+                    "—"
+                  ) : a?.bank_bin && a.account_no ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={vietQrUrl({ bin: a.bank_bin, accountNo: a.account_no, accountName: a.account_name, amount: p.amount, content: p.txn_id })}

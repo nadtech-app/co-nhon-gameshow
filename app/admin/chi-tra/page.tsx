@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AutoRefresh } from "@/components/auto-refresh";
 import { ConfirmButton } from "@/components/confirm-button";
 import { ExportTable } from "@/components/export-table";
 import { SessionPicker } from "@/components/session-picker";
@@ -16,11 +17,12 @@ import {
   Title,
 } from "@/components/ui";
 import { animalLabel } from "@/lib/animals";
+import { vietQrUrl } from "@/lib/vietqr";
 import { requireUser, STAFF } from "@/lib/auth";
-import { agentScope, agentsById, type Payout, type Tich } from "@/lib/data";
+import { agentScope, agentsById, type Payout } from "@/lib/data";
 import { all, first } from "@/lib/db";
 import { sessionKey, sessionLabel, vnToday, type Slot } from "@/lib/time";
-import { confirmTich, markPayoutPaid, regenerateWinPayouts } from "../actions";
+import { markPayoutPaid, regenerateWinPayouts } from "../actions";
 
 export default async function ChiTraPage({
   searchParams,
@@ -28,26 +30,18 @@ export default async function ChiTraPage({
   const date = (await param(searchParams, "date")) || vnToday();
   const slot = ((await param(searchParams, "slot")) || "S") as Slot;
   const key = sessionKey(date, slot);
-  const status = (await param(searchParams, "status")) || "";
-  const self = `/admin/chi-tra?date=${date}&slot=${slot}&status=${status}`;
+  const self = `/admin/chi-tra?date=${date}&slot=${slot}`;
 
   const u = await requireUser(STAFF);
   const [scope, sp] = agentScope(u);
-  const [draw, payouts, tiches, agents] = await Promise.all([
+  const [draw, payouts, agents] = await Promise.all([
     first<{ animal: number }>("SELECT animal FROM draws WHERE session_key = ?", [key]),
     all<Payout>(
       `SELECT * FROM payouts WHERE kind = 'win' AND ref = ?${scope} ORDER BY status, amount DESC`,
       [key, ...sp],
     ),
-    all<Tich>(
-      `SELECT * FROM tiches WHERE session_key = ?${scope} ORDER BY status DESC, id DESC`,
-      [key, ...sp],
-    ),
     agentsById(u),
   ]);
-  const shown = status ? tiches.filter((t) => t.status === status) : tiches;
-  const sumTich = (s: string) =>
-    tiches.filter((t) => t.status === s).reduce((a, t) => a + t.total, 0);
   const total = payouts.reduce((a, p) => a + p.amount, 0);
   const paid = payouts
     .filter((p) => p.status === "paid")
@@ -63,11 +57,6 @@ export default async function ChiTraPage({
         err={await param(searchParams, "err")}
       />
       <SessionPicker date={date} slot={slot} />
-      <ExportTable
-        sheet="Tịch trong đợt"
-        head={["Mã ĐL", "Đại lý", "Mã GD", "Trạng thái", "Tiền", "Nộp lúc (UTC)"]}
-        rows={shown.map((t) => [agents.get(t.agent_id)?.agent_code, agents.get(t.agent_id)?.name, t.txn_id, statusText(t.status), t.total, t.created_at])}
-      />
       {draw && (
         <ExportTable
           sheet={`Chi trả ${sessionLabel(key)}`}
@@ -78,79 +67,11 @@ export default async function ChiTraPage({
           })}
         />
       )}
-      {tiches.length > 0 && (
-        <div className="mb-4 rounded-xl bg-slate-50 p-3 ring-1 ring-slate-200">
-          <p className="mb-2 text-sm font-semibold">
-            Tịch trong đợt: {tiches.length} · đã xác nhận{" "}
-            {formatVnd(sumTich("confirmed"))} · chờ{" "}
-            {formatVnd(sumTich("pending"))}
-            <span className="block text-xs font-normal text-slate-500">
-              Chỉ tịch đã xác nhận được tính vào chi trả
-            </span>
-          </p>
-          <div className="mb-2 flex flex-wrap gap-2 text-sm">
-            {[
-              ["", "Tất cả"],
-              ["pending", "Đang chờ"],
-              ["confirmed", "Đã xác nhận"],
-            ].map(([v, t]) => (
-              <Link
-                key={v}
-                href={`/admin/chi-tra?date=${date}&slot=${slot}&status=${v}`}
-                className={`rounded-full px-3 py-1 ${status === v ? "bg-blue-900 text-white" : "bg-white ring-1 ring-slate-200"}`}
-              >
-                {t}
-              </Link>
-            ))}
-            <Link
-              href={`/admin/tich?date=${date}&slot=${slot}&status=${status}`}
-              className="ml-auto self-center text-blue-800 underline"
-            >
-              Xem chi tiết & ảnh
-            </Link>
-          </div>
-          <ul className="divide-y divide-slate-200 text-sm">
-            {shown.map((t) => {
-              const a = agents.get(t.agent_id);
-              return (
-                <li
-                  key={t.id}
-                  className="flex flex-wrap items-center justify-between gap-2 py-1.5"
-                >
-                  <span>
-                    <b>{a?.agent_code}</b> {a?.name}
-                    <span className="block text-xs text-slate-500">
-                      Mã <span className="font-mono">{t.txn_id}</span> · nộp{" "}
-                      {t.created_at} UTC
-                    </span>
-                  </span>
-                  <span className="flex items-center gap-2">
-                    <b>{formatVnd(t.total)}</b>
-                    <Badge status={t.status} />
-                    {t.status === "pending" && (
-                      <form action={confirmTich}>
-                        <input type="hidden" name="id" value={t.id} />
-                        <input type="hidden" name="back" value={self} />
-                        <ConfirmButton
-                          message={`Xác nhận tay tịch ${t.txn_id} — ${formatVnd(t.total)}? Chỉ làm khi đã thấy tiền về.`}
-                          className={`${btnSm} bg-green-700 text-white`}
-                        >
-                          Xác nhận
-                        </ConfirmButton>
-                      </form>
-                    )}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-          {!shown.length && <Empty>Không có tịch</Empty>}
-        </div>
-      )}
       {!draw ? (
         <Empty>Đợt chưa công bố kết quả</Empty>
       ) : (
         <>
+          {payouts.some((p) => p.status === "pending") && <AutoRefresh seconds={10} />}
           <p className="mb-3 text-sm">
             Con trúng: <b>{animalLabel(draw.animal)}</b> (×
             {draw.animal === 5 ? 68 : 28}) · Tổng chi <b>{formatVnd(total)}</b>{" "}
@@ -170,7 +91,6 @@ export default async function ChiTraPage({
               <input type="hidden" name="back" value={self} />
               <button className={btnGhost}>
                 <i className="fa-solid fa-rotate" aria-hidden="true" /> Tính lại
-                (sau khi xác nhận tay tịch trễ)
               </button>
             </form>
           </div>
@@ -193,6 +113,14 @@ export default async function ChiTraPage({
                           <span className="text-red-700"> · chưa có STK</span>
                         )}
                       </span>
+                      {p.status === "pending" && a?.bank_bin && a.account_no && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={vietQrUrl({ bin: a.bank_bin, accountNo: a.account_no, accountName: a.account_name, amount: p.amount, content: p.txn_id })}
+                          alt={`QR chi ${a.agent_code}`}
+                          className="mt-1 w-40"
+                        />
+                      )}
                     </span>
                     <span className="flex items-center gap-2">
                       <b>{formatVnd(p.amount)}</b>
