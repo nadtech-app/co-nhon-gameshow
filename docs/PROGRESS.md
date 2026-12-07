@@ -1,6 +1,11 @@
 # PROGRESS — Nhật ký bàn giao giữa các phiên
 > Cuối mỗi phiên thêm 1 mục lên ĐẦU. Phiên mới đọc mục trên cùng để làm tiếp.
 
+## 2026-12-07 (lần 25) — Trang chi trả trúng thưởng
+- **Đã làm (commit `6d83888`, đã push):** `/admin/chi-tra` bỏ khối "Tịch trong đợt" + Excel tịch (tịch xem ở `/admin/tich`), chỉ còn danh sách cần chi. Khoản chưa chi hiện QR VietQR (STK đại lý, đúng số tiền, ND = mã CK); đã chi chỉ ẩn QR, **không ẩn dòng**. Trang tự refresh 10s khi còn khoản chưa chi để thấy webhook tiền ra xác nhận "đã chi" (logic khớp mã + số tiền đã có sẵn trong `processBankTxn`). Trang in `/admin/in` (PDF, dùng chung cho hoa hồng) trước chỉ lấy khoản `pending` → nay hiện đủ mọi khoản + cột Trạng thái, QR chỉ cho khoản chưa chi, dòng tổng có đã chi / còn phải chi. Excel vốn đã đủ mọi khoản.
+- **Chủ dự án nhấn mạnh:** Excel/PDF/danh sách chi phải hiện toàn bộ khoản, không tự ẩn; đã chi thì chỉ ẩn QR.
+- **Chưa kiểm:** chưa mở trình duyệt xem trang/PDF; chưa có giao dịch tiền ra thật qua Pay2S (giả định `transferType` = `"OUT"`, khác thì bị bỏ qua + log cảnh báo) — nên chuyển thử 1 khoản nhỏ. Lint + build + test qua.
+
 ## 2026-12-07 (lần 24) — Bật Pay2S + đổi tài khoản nhận tiền
 - **Đã làm:** `PAY2S_WEBHOOK_TOKEN` đặt trên Vercel production + `.env.local`, đã redeploy. Thử `POST /api/webhooks/pay2s`: không/sai token → 401, đúng token + danh sách rỗng → 200 `{"success":true}`. Tài khoản nhận tiền admin (bảng `settings` trên D1) đổi sang ACB (bin 970416) · 6348247 · NGUYEN THI THANH TUYEN.
 - **Chưa kiểm:** chưa có giao dịch thật đi qua webhook (khớp mã GD + số tiền); cần chuyển thử 1 khoản nhỏ. Hook trên Pay2S phải trỏ `https://co-nhon-gameshow.vercel.app/api/webhooks/pay2s`.
