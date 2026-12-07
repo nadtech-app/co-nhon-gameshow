@@ -11,13 +11,14 @@ import {
   generateWinPayouts,
   getOverrides,
   getSettings,
+  overridesAround,
   setSetting,
 } from "@/lib/data";
 import { first, run } from "@/lib/db";
 import { deleteLogEvent } from "@/lib/firestore";
 import { encryptSecret, hashPassword } from "@/lib/password";
 import { notifyPayoutPaid } from "@/lib/push";
-import { isSessionClosed, parseSessionKey, vnToday } from "@/lib/time";
+import { isSessionClosed, openSession, parseSessionKey, vnToday } from "@/lib/time";
 import { getBanks } from "@/lib/vietqr";
 
 const go = (path: string, msg: { ok?: string; err?: string }): never =>
@@ -65,7 +66,10 @@ export async function deleteLog(id: string, at: string, type: string): Promise<s
 export async function setSessionsClosed(form: FormData) {
   await requireUser("admin");
   const closed = form.get("closed") === "1";
-  await setSetting("sessions_closed", closed ? "1" : "0");
+  const open = openSession(new Date(), await overridesAround(vnToday()));
+  if (closed && !open) go("/admin", { err: "Không có đợt nào đang mở để đóng" });
+  // chỉ đóng đợt đang mở; đợt sau tự mở lại theo khung giờ
+  await setSetting("sessions_closed", closed ? open!.key : "0");
   go("/admin", {
     ok: closed
       ? "Đã đóng phiên: đại lý không ghi cược/nộp tịch được"
@@ -81,7 +85,7 @@ export async function announceDraw(form: FormData) {
   const to = back(form, "/admin/ket-qua");
   const p = parseSessionKey(key);
   if (!p || !isAnimal(animal)) go(to, { err: "Chọn con trúng" });
-  if (!isSessionClosed(key, new Date(), await getOverrides([p!.date]), (await getSettings()).sessions_closed === "1"))
+  if (!isSessionClosed(key, new Date(), await getOverrides([p!.date]), (await getSettings()).sessions_closed))
     go(to, { err: "Đợt chưa đóng, chưa được công bố" });
   const r = await run(
     "INSERT OR IGNORE INTO draws (session_key, animal, announced_by) VALUES (?, ?, ?)",
@@ -165,7 +169,7 @@ export async function drawLotoAction(form: FormData) {
   const date = str(form, "date");
   const to = back(form, `/admin/loto?date=${date}`);
   if (!DATE.test(date)) go("/admin/loto", { err: "Ngày không hợp lệ" });
-  if (!isSessionClosed(`${date}_C`, new Date(), await getOverrides([date]), (await getSettings()).sessions_closed === "1"))
+  if (!isSessionClosed(`${date}_C`, new Date(), await getOverrides([date]), (await getSettings()).sessions_closed))
     go(to, { err: "Đợt chiều chưa đóng, chưa xổ loto được" });
   let n = 0;
   try {

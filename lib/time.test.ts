@@ -32,8 +32,8 @@ describe("khung giờ đợt", () => {
     expect(isSessionClosed("2027-01-01_S", vn("2027-01-01", "13:31"), [])).toBe(true);
     expect(isSessionClosed("2027-01-01_C", vn("2027-01-02", "08:00"), [])).toBe(true);
     // admin đóng phiên: đợt đang chạy coi như kết thúc, đợt chưa bắt đầu thì chưa
-    expect(isSessionClosed("2027-01-01_S", vn("2027-01-01", "10:00"), [], true)).toBe(true);
-    expect(isSessionClosed("2027-01-01_C", vn("2027-01-01", "10:00"), [], true)).toBe(false);
+    expect(isSessionClosed("2027-01-01_S", vn("2027-01-01", "10:00"), [], "2027-01-01_S")).toBe(true);
+    expect(isSessionClosed("2027-01-01_C", vn("2027-01-01", "10:00"), [], "2027-01-01_S")).toBe(false);
   });
 });
 

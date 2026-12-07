@@ -99,7 +99,8 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
   const stat = (key: string, status: string) =>
     stats.find((s) => s.session_key === key && s.status === status);
 
-  const closed = settings.sessions_closed === "1";
+  const closedKey = settings.sessions_closed;
+  const closed = !!open && open.key === closedKey;
 
   return (
     <>
@@ -117,7 +118,7 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
             aria-hidden="true"
           />
           {closed
-            ? "Phiên đang bị đóng khẩn cấp — đại lý không ghi cược/nộp tịch được"
+            ? "Đợt đang mở đã bị đóng — đại lý không ghi cược/nộp tịch được tới đợt sau"
             : "Phiên hoạt động bình thường theo khung giờ"}
         </span>
         <input type="hidden" name="closed" value={closed ? "0" : "1"} />
@@ -125,7 +126,7 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
           message={
             closed
               ? "Mở lại phiên cho đại lý?"
-              : "Đóng phiên ngay? Mọi đại lý sẽ không ghi cược/nộp tịch được cho tới khi mở lại."
+              : "Đóng đợt đang mở ngay? Đại lý không ghi cược/nộp tịch được cho đợt này; đợt sau tự mở theo giờ."
           }
           className={`${btnSm} shrink-0 ${closed ? "bg-green-700 text-white" : "bg-red-700 text-white"}`}
         >
@@ -177,7 +178,7 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
               {sessionsFor(date, overrides).map((s) => {
                 const upcoming =
                   open?.key !== s.key &&
-                  !isSessionClosed(s.key, now, overrides, closed);
+                  !isSessionClosed(s.key, now, overrides, closedKey);
                 const draw = draws.find((d) => d.session_key === s.key);
                 const pending = stat(s.key, "pending");
                 const confirmed = stat(s.key, "confirmed");
@@ -223,7 +224,7 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
                                 s.key,
                                 now,
                                 overrides,
-                                closed,
+                                closedKey,
                               ) ? (
                               <span className="text-slate-500">Đã đóng</span>
                             ) : (
@@ -261,7 +262,7 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
                                 s.key,
                                 now,
                                 overrides,
-                                closed,
+                                closedKey,
                               )}
                             />
                           </div>
@@ -280,7 +281,7 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
                                   s.key,
                                   now,
                                   overrides,
-                                  closed,
+                                  closedKey,
                                 )}
                                 hasCodes={
                                   (lotoCount.find((l) => l.date === date)?.n ??

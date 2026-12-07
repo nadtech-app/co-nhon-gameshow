@@ -11,7 +11,7 @@ export default async function LotoPage({ searchParams }: PageProps<"/admin/loto"
   const date = (await param(searchParams, "date")) || vnToday();
   const self = `/admin/loto?date=${date}`;
   const drawn = await isLotoDrawn(date);
-  const closed = isSessionClosed(`${date}_C`, new Date(), await getOverrides([date]), (await getSettings()).sessions_closed === "1");
+  const closed = isSessionClosed(`${date}_C`, new Date(), await getOverrides([date]), (await getSettings()).sessions_closed);
   const [perAgent, winners, agents] = await Promise.all([
     all<{ agent_id: number; active: number; cancelled: number; confirmed: number | null }>(
       `SELECT l.agent_id,

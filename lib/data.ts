@@ -64,7 +64,7 @@ export type Settings = {
   admin_account_name?: string;
   season_start?: string;
   season_end?: string;
-  /** "1" = admin đóng phiên khẩn cấp: mọi đại lý không ghi cược/nộp tịch được. */
+  /** session_key đợt admin đã đóng: chỉ đợt đó bị chặn, đợt sau tự mở. Giá trị khác (vd "0", "1" cũ) = không đóng. */
   sessions_closed?: string;
 };
 
@@ -87,8 +87,9 @@ export const overridesAround = (date: string) => getOverrides([addDays(date, -1)
 
 /** Đợt đại lý được thao tác (ghi cược, nộp tịch, sửa mã loto). `open` null kèm lý do: tạm khoá, admin đóng phiên, ngoài giờ. */
 export async function agentSession(u: Pick<User, "paused">, now = new Date()) {
-  const blocked = u.paused ? "Tài khoản đang bị admin tạm khoá" : (await getSettings()).sessions_closed === "1" ? "Admin đã tạm đóng phiên" : null;
-  const open = blocked ? null : openSession(now, await overridesAround(vnToday(now)));
+  const s = openSession(now, await overridesAround(vnToday(now)));
+  const blocked = u.paused ? "Tài khoản đang bị admin tạm khoá" : s && s.key === (await getSettings()).sessions_closed ? "Admin đã đóng phiên" : null;
+  const open = blocked ? null : s;
   return { open, blocked, reason: blocked ?? (open ? null : "Ngoài giờ nhận cược") };
 }
 

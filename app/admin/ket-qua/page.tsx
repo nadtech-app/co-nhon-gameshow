@@ -13,7 +13,7 @@ export default async function KetQuaPage({ searchParams }: PageProps<"/admin/ket
   const keys = [sessionKey(date, "S"), sessionKey(date, "C")];
   const assignKeys = [...keys, sessionKey(addDays(date, 1), "S"), sessionKey(addDays(date, 1), "C")];
   const overrides = await getOverrides([date]);
-  const adminClosed = (await getSettings()).sessions_closed === "1";
+  const adminClosed = (await getSettings()).sessions_closed;
   const now = new Date();
 
   const [draws, assigns, cau] = await Promise.all([

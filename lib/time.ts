@@ -54,8 +54,9 @@ export function openSession(now: Date, overrides: Override[]): SessionInfo | nul
   return sessionsFor(date, overrides).find((s) => minutes >= toMinutes(s.start) && minutes < toMinutes(s.end)) ?? null;
 }
 
-/** `adminClosed`: admin đang đóng phiên → đợt đã bắt đầu coi như kết thúc (được công bố, chi trả). */
-export function isSessionClosed(key: string, now: Date, overrides: Override[], adminClosed = false): boolean {
+/** `closedKey`: đợt admin đã bấm đóng (settings.sessions_closed) → đợt đó coi như kết thúc ngay (được công bố, chi trả). */
+export function isSessionClosed(key: string, now: Date, overrides: Override[], closedKey?: string | null): boolean {
+  const adminClosed = closedKey === key;
   const s = sessionInfo(key, overrides);
   if (!s) return false;
   const { date, minutes } = vnParts(now);

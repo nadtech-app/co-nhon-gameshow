@@ -137,9 +137,11 @@ describe("đóng phiên khẩn cấp + tạm khoá đại lý", () => {
     expect(r.open).toBeNull();
     expect(r.blocked).toMatch("tạm khoá");
   });
-  test("admin đóng phiên chặn mọi đại lý, mở lại thì dùng tiếp", async () => {
-    await run("INSERT INTO settings (key, value) VALUES ('sessions_closed', '1') ON CONFLICT(key) DO UPDATE SET value = excluded.value");
+  test("admin đóng đợt sáng chặn mọi đại lý, đợt chiều tự mở; mở lại thì dùng tiếp", async () => {
+    await run("INSERT INTO settings (key, value) VALUES ('sessions_closed', '2026-12-10_S') ON CONFLICT(key) DO UPDATE SET value = excluded.value");
     expect((await agentSession({ paused: 0 }, inHours)).blocked).toMatch("đóng phiên");
+    const afternoon = new Date("2026-12-10T09:00:00Z"); // 16:00 giờ VN
+    expect((await agentSession({ paused: 0 }, afternoon)).open?.slot).toBe("C");
     await run("UPDATE settings SET value = '0' WHERE key = 'sessions_closed'");
     expect((await agentSession({ paused: 0 }, inHours)).open).not.toBeNull();
   });
