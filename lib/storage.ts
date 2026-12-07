@@ -19,8 +19,8 @@ const MAX_BYTES = 4 * 1024 * 1024;
 
 /** Lưu ảnh, trả về key. Key bắt đầu bằng `<loại>/<agentId>/` để kiểm quyền khi đọc. */
 export async function saveImage(kind: "tich" | "cccd", agentId: number, file: File): Promise<string> {
-  if (!ALLOWED.has(file.type)) throw new Error("Chỉ nhận ảnh JPG/PNG/WEBP");
-  if (file.size === 0 || file.size > MAX_BYTES) throw new Error("Ảnh rỗng hoặc lớn hơn 4MB");
+  if (!ALLOWED.has(file.type)) throw new Error("Tệp này không phải ảnh. Bạn chụp lại hoặc chọn ảnh khác nhé");
+  if (file.size === 0 || file.size > MAX_BYTES) throw new Error("Ảnh bị lỗi hoặc quá nặng. Bạn chụp lại giúp nhé");
   const ext = file.type.split("/")[1];
   const key = `${kind}/${agentId}/${crypto.randomUUID()}.${ext}`;
   const body = await file.arrayBuffer();
@@ -33,7 +33,7 @@ export async function saveImage(kind: "tich" | "cccd", agentId: number, file: Fi
   // Ký rồi fetch với body gốc: aws4fetch.fetch bọc body thành stream → gửi chunked, R2 trả 411 (thiếu Content-Length).
   const signed = await c.client.sign(`${c.base}/${key}`, { method: "PUT", body, headers: { "Content-Type": file.type } });
   const res = await fetch(signed.url, { method: "PUT", headers: signed.headers, body });
-  if (!res.ok) throw new Error(`Lưu ảnh lên R2 lỗi (${res.status})`);
+  if (!res.ok) throw new Error(`Chưa gửi được ảnh, bạn thử lại giúp nhé (lỗi ${res.status})`);
   return key;
 }
 

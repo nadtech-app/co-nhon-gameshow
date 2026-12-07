@@ -61,9 +61,9 @@ export default async function GhiCuocPage({ searchParams }: PageProps<"/dai-ly/g
         rows={codes.map((c) => [c.numbers, c.player_name, c.player_phone, statusText(c.status), c.prize])}
       />
       <Card>
-        <Title icon="fa-pen-to-square">Mua cho người chơi</Title>
+        <Title icon="fa-pen-to-square">Bán cho khách</Title>
         <p className="mb-3 text-xs text-slate-500">
-          Sổ mua chỉ để tra lại, không tính vào tịch. Mỗi {formatVnd(LOTO_BLOCK)} tổng tiền 1 lần ghi được 1 mã loto.
+          Ghi lại để bạn tra cứu, không tự tính vào tịch. Mỗi lần bán đủ {formatVnd(LOTO_BLOCK)} thì khách được 1 mã loto.
         </p>
         {open ? (
           <BetForm />
@@ -77,8 +77,8 @@ export default async function GhiCuocPage({ searchParams }: PageProps<"/dai-ly/g
       <Card>
         <Title icon="fa-ticket">Mã loto hôm nay</Title>
         <p className="mb-2 text-xs text-slate-500">
-          {activeCodes} mã · tịch đã xác nhận đủ cho {quota} mã. Mã vượt số này (tạo sau cùng) sẽ bị huỷ khi xổ.
-          {drawn ? " Đã xổ hôm nay — không sửa được nữa." : " Sửa người nhận được cả ngày."}
+          Có {activeCodes} mã. Tiền tịch đã nhận đủ cho {quota} mã; nếu nhiều hơn thì các mã tạo sau cùng sẽ bị huỷ lúc xổ.
+          {drawn ? " Hôm nay đã xổ nên không sửa được nữa." : " Bạn sửa tên người nhận được tới lúc xổ."}
         </p>
         {codes.length ? (
           <ul className="space-y-2">
@@ -94,29 +94,29 @@ export default async function GhiCuocPage({ searchParams }: PageProps<"/dai-ly/g
                 {c.status === "active" && !drawn && !blocked ? (
                   <form action={updateLotoCode} className="mt-2 flex gap-1">
                     <input type="hidden" name="id" value={c.id} />
-                    <input name="player_name" defaultValue={c.player_name} aria-label="Họ tên" placeholder="Họ tên" className={`${input} py-2 text-sm`} />
-                    <input name="player_phone" defaultValue={c.player_phone} aria-label="SĐT" placeholder="SĐT" className={`${input} py-2 text-sm`} />
+                    <input name="player_name" defaultValue={c.player_name} aria-label="Tên người nhận" placeholder="Tên" className={`${input} py-2 text-sm`} />
+                    <input name="player_phone" defaultValue={c.player_phone} aria-label="Số điện thoại" placeholder="Số điện thoại" type="tel" inputMode="numeric" className={`${input} py-2 text-sm`} />
                     <button className={`${btnSm} bg-blue-900 text-white`} aria-label="Lưu người nhận">
                       <i className="fa-solid fa-check" aria-hidden="true" />
                     </button>
                   </form>
                 ) : (
                   <p className="text-xs text-slate-600">
-                    {[c.player_name, c.player_phone].filter(Boolean).join(" · ") || "Chưa có người nhận"}
+                    {[c.player_name, c.player_phone].filter(Boolean).join(" · ") || "Chưa ghi tên người nhận"}
                   </p>
                 )}
               </li>
             ))}
           </ul>
         ) : (
-          <Empty>Chưa có mã loto</Empty>
+          <Empty>Hôm nay chưa có mã loto</Empty>
         )}
       </Card>
 
       <Card>
-        <Title icon="fa-book">Sổ mua</Title>
+        <Title icon="fa-book">Các lần đã bán</Title>
         <form className="mb-3 flex gap-2">
-          <input name="q" defaultValue={q} type="tel" inputMode="numeric" placeholder="Tìm theo SĐT (mọi ngày)" className={`${input} py-2`} aria-label="Tìm theo SĐT" />
+          <input name="q" defaultValue={q} type="tel" inputMode="numeric" placeholder="Tìm theo số điện thoại khách" className={`${input} py-2`} aria-label="Tìm theo số điện thoại khách" />
           <button className={`${btnSm} bg-slate-200`} aria-label="Tìm">
             <i className="fa-solid fa-magnifying-glass" aria-hidden="true" />
           </button>
@@ -127,7 +127,7 @@ export default async function GhiCuocPage({ searchParams }: PageProps<"/dai-ly/g
               <li key={l.id} className={`flex items-center justify-between gap-2 py-2 ${l.deleted ? "opacity-50 line-through" : ""}`}>
                 <div>
                   <p className="font-medium">
-                    {[l.player_name, l.player_phone].filter(Boolean).join(" · ") || "(không tên)"}
+                    {[l.player_name, l.player_phone].filter(Boolean).join(" · ") || "(không ghi tên)"}
                   </p>
                   <p className="text-xs text-slate-500">
                     {sessionLabel(l.session_key)} · {linesLabel(JSON.parse(l.lines))}
@@ -138,7 +138,7 @@ export default async function GhiCuocPage({ searchParams }: PageProps<"/dai-ly/g
                   {!l.deleted && open?.key === l.session_key && (
                     <form action={deleteBetLog}>
                       <input type="hidden" name="id" value={l.id} />
-                      <ConfirmButton message="Xoá dòng này? Mã loto của dòng sẽ bị huỷ." className={`${btnSm} text-red-700`}>
+                      <ConfirmButton message="Xoá lần bán này? Mã loto đi kèm cũng sẽ bị huỷ." className={`${btnSm} text-red-700`}>
                         <i className="fa-solid fa-trash" aria-hidden="true" />
                         <span className="sr-only">Xoá</span>
                       </ConfirmButton>
@@ -149,7 +149,7 @@ export default async function GhiCuocPage({ searchParams }: PageProps<"/dai-ly/g
             ))}
           </ul>
         ) : (
-          <Empty>Chưa có dòng mua</Empty>
+          <Empty>Chưa bán lần nào</Empty>
         )}
       </Card>
     </>
@@ -167,7 +167,7 @@ function Receipt({ bill, turn, codes, agentCode, agent }: { bill: Log & { create
         <div className="mt-3 text-center">
           <i className="fa-solid fa-circle-check text-3xl text-green-600" aria-hidden="true" />
           <p className="mt-1 flex justify-center gap-2">
-            {agentCode && <span className="rounded-full bg-amber-400 px-3 py-0.5 text-sm font-bold text-blue-950">Mã ĐL {agentCode}</span>}
+            {agentCode && <span className="rounded-full bg-amber-400 px-3 py-0.5 text-sm font-bold text-blue-950">Đại lý {agentCode}</span>}
             <span className="rounded-full bg-blue-900 px-3 py-0.5 text-sm font-bold text-white">Lượt {turn}</span>
           </p>
           <h2 id="bill-title" className="mt-1 text-lg font-bold">
@@ -205,7 +205,7 @@ function Receipt({ bill, turn, codes, agentCode, agent }: { bill: Log & { create
             ))}
           </ol>
         ) : (
-          <p className="text-xs text-slate-500">Chưa đủ {formatVnd(LOTO_BLOCK)} nên không có mã.</p>
+          <p className="text-xs text-slate-500">Chưa đủ {formatVnd(LOTO_BLOCK)} nên chưa có mã dự thưởng.</p>
         )}
         <Link href="/dai-ly/ghi-cuoc" className="mt-4 block rounded-xl bg-blue-900 py-3 text-center font-semibold text-white">
           Đóng

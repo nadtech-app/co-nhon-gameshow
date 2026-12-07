@@ -39,11 +39,11 @@ export default async function NopTichPage() {
           <i className="fa-solid fa-lock mr-1" aria-hidden="true" /> {reason}
         </Empty>
       ) : !settings.admin_bank_bin ? (
-        <Empty>Admin chưa cấu hình tài khoản nhận tiền. Vui lòng liên hệ admin.</Empty>
+        <Empty>Chưa có tài khoản nhận tiền nên chưa nộp tịch được. Bạn gọi admin giúp nhé.</Empty>
       ) : (
         <>
           <p className="mb-3 text-xs text-slate-500">
-            Tịch đã nộp không sửa được. Thiếu thì nộp bù bằng tịch mới. Nộp xong chuyển khoản đúng số tiền, đúng nội dung để được xác nhận tự động.
+            Lưu ý: tịch đã nộp thì không sửa được, nếu thiếu thì nộp thêm một tịch mới. Nộp xong, bạn chuyển khoản đúng số tiền là được xác nhận tự động.
           </p>
           {paidTiches.length > 0 && (
             <ExportTable
@@ -57,7 +57,7 @@ export default async function NopTichPage() {
               <p className="text-sm font-semibold">
                 <i className={`fa-solid ${pending ? "fa-hourglass-half" : "fa-circle-check"} mr-1`} aria-hidden="true" />
                 Đã nộp {paidTiches.length} tịch trong đợt — {formatVnd(Object.values(paidSum).reduce((a, b) => a + b, 0))}
-                {pending > 0 && ` · ${pending} tịch chờ xác nhận`}
+                {pending > 0 && ` · ${pending} tịch đang chờ nhận tiền`}
               </p>
               <ul className="mt-2 divide-y divide-black/5 rounded-lg bg-white/70">
                 {tiches.map((t) => (
@@ -84,7 +84,7 @@ export default async function NopTichPage() {
           {Object.keys(initial).length > 0 && (
             <p className="mb-3 rounded-lg bg-blue-50 px-2 py-1.5 text-xs text-blue-900">
               <i className="fa-solid fa-wand-magic-sparkles mr-1" aria-hidden="true" />
-              Đã điền sẵn tiền bán trong đợt (chưa nộp). Kiểm tra, sửa/thêm nếu cần rồi chụp ảnh tịch.
+              App đã điền sẵn số tiền bạn bán trong đợt mà chưa nộp. Bạn xem lại, sửa nếu cần, rồi chụp ảnh tờ tịch.
             </p>
           )}
           <TichForm initial={initial} paid={paid} />

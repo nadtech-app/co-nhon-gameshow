@@ -11,8 +11,10 @@ import { saveImage } from "@/lib/storage";
 import { vnToday } from "@/lib/time";
 import { getBanks } from "@/lib/vietqr";
 
-const go = (path: string, msg: { ok?: string; err?: string }): never =>
-  redirect(`${path}${path.includes("?") ? "&" : "?"}${new URLSearchParams(msg as Record<string, string>)}`);
+const go = (path: string, msg: { ok?: string; err?: string; sec?: string }): never => {
+  const [p, hash] = path.split("#");
+  redirect(`${p}${p.includes("?") ? "&" : "?"}${new URLSearchParams(msg as Record<string, string>)}${hash ? `#${hash}` : ""}`);
+};
 
 const str = (form: FormData, key: string) => String(form.get(key) ?? "").trim();
 
@@ -27,11 +29,11 @@ export async function addBetLog(form: FormData) {
   const lines: Record<number, number> = {};
   for (let n = 1; n <= 36; n++) {
     const k = Math.round(Number(form.get(`a${n}`)) * 1000);
-    if (k > MAX_K * 1000) go("/dai-ly/ghi-cuoc", { err: `Số tiền con ${n} quá lớn (tối đa 6 chữ số nghìn đồng)` });
+    if (k > MAX_K * 1000) go("/dai-ly/ghi-cuoc", { err: `Tiền con ${n} quá lớn, bạn kiểm tra lại (nhập tối đa 6 chữ số)` });
     if (Number.isFinite(k) && k > 0) lines[n] = k;
   }
   const amount = Object.values(lines).reduce((a, b) => a + b, 0);
-  if (!amount) go("/dai-ly/ghi-cuoc", { err: "Chưa nhập tiền con nào" });
+  if (!amount) go("/dai-ly/ghi-cuoc", { err: "Bạn chưa nhập tiền cho con nào" });
 
   const log = await run("INSERT INTO bet_logs (agent_id, session_key, player_name, player_phone, animal, amount, lines) VALUES (?, ?, ?, ?, 0, ?, ?)", [
     u.id,
@@ -51,13 +53,13 @@ export async function deleteBetLog(form: FormData) {
   const { open: s } = await agentSession(u);
   const id = Number(form.get("id"));
   const log = await first<{ session_key: string; player_name: string; lines: string; amount: number }>("SELECT session_key, player_name, lines, amount FROM bet_logs WHERE id = ? AND agent_id = ? AND deleted = 0", [id, u.id]);
-  if (!log || !s || log.session_key !== s.key) go("/dai-ly/ghi-cuoc", { err: "Chỉ xoá được dòng mua của đợt đang mở" });
+  if (!log || !s || log.session_key !== s.key) go("/dai-ly/ghi-cuoc", { err: "Chỉ xoá được dòng mua của đợt đang bán" });
   await run("UPDATE bet_logs SET deleted = 1 WHERE id = ?", [id]);
   const drawn = await isLotoDrawn(s!.date);
   const codes = drawn ? [] : (await all<{ numbers: string }>("SELECT numbers FROM loto_codes WHERE bet_log_id = ? AND status = 'active'", [id])).map((c) => c.numbers);
   if (!drawn) await run("UPDATE loto_codes SET status = 'cancelled' WHERE bet_log_id = ?", [id]);
   logAgentEvent(u, s!.date, { type: "delete_bet", bet_log_id: id, player_name: log!.player_name, lines: JSON.parse(log!.lines), amount: log!.amount, codes });
-  go("/dai-ly/ghi-cuoc", { ok: "Đã xoá dòng mua và huỷ mã loto của dòng đó" });
+  go("/dai-ly/ghi-cuoc", { ok: "Đã xoá dòng mua. Mã loto của dòng này cũng đã huỷ" });
 }
 
 /** Sửa người nhận mã loto: được cả ngày, không phụ thuộc đợt; khoá sau khi xổ. */
@@ -66,16 +68,18 @@ export async function updateLotoCode(form: FormData) {
   const id = Number(form.get("id"));
   const name = str(form, "player_name");
   const phone = str(form, "player_phone");
-  const back = "/dai-ly/ghi-cuoc";
+  // giữ trang/bộ lọc đang xem; chỉ nhận query string nên không chuyển hướng ra ngoài được
+  const qs = str(form, "qs");
+  const back = `/dai-ly/ghi-cuoc${qs.startsWith("?") ? qs : ""}#ma-loto`;
   const { blocked } = await agentSession(u);
-  if (blocked) go(back, { err: blocked });
+  if (blocked) go(back, { err: blocked, sec: "loto" });
   const today = vnToday();
   const code = await first<{ date: string; numbers: string }>("SELECT date, numbers FROM loto_codes WHERE id = ? AND agent_id = ? AND status = 'active'", [id, u.id]);
-  if (!code || code.date !== today) go(back, { err: "Mã loto đã hết hạn hoặc không tồn tại" });
-  if (await isLotoDrawn(today)) go(back, { err: "Đã xổ loto, không sửa được nữa" });
+  if (!code || code.date !== today) go(back, { err: "Mã loto này đã hết hạn (chỉ dùng trong ngày)", sec: "loto" });
+  if (await isLotoDrawn(today)) go(back, { err: "Hôm nay đã xổ loto nên không sửa được nữa", sec: "loto" });
   await run("UPDATE loto_codes SET player_name = ?, player_phone = ? WHERE id = ?", [name, phone, id]);
   logAgentEvent(u, today, { type: "edit_code", code_id: id, numbers: code!.numbers, player_name: name, player_phone: phone });
-  go(back, { ok: "Đã cập nhật người nhận mã loto" });
+  go(back, { ok: "Đã lưu tên người nhận mã loto", sec: "loto" });
 }
 
 // ---------- nộp tịch ----------
@@ -86,19 +90,19 @@ export async function submitTich(_prev: TichState, form: FormData): Promise<Tich
   const { open: s, reason } = await agentSession(u);
   if (!s) return { error: reason! };
   const settings = await getSettings();
-  if (!settings.admin_bank_bin || !settings.admin_account_no) return { error: "Admin chưa cấu hình tài khoản nhận tiền" };
+  if (!settings.admin_bank_bin || !settings.admin_account_no) return { error: "Chưa có tài khoản nhận tiền. Bạn gọi admin giúp nhé" };
 
   const lines: Record<number, number> = {};
   for (let n = 1; n <= 36; n++) {
     const raw = str(form, `a${n}`);
     if (!raw) continue;
     const amount = Math.round(Number(raw) * 1000);
-    if (!Number.isInteger(amount) || amount < 0) return { error: `Số tiền con ${n} không hợp lệ` };
-    if (amount > MAX_K * 1000) return { error: `Số tiền con ${n} quá lớn (tối đa 6 chữ số nghìn đồng)` };
+    if (!Number.isInteger(amount) || amount < 0) return { error: `Tiền con ${n} chỉ được nhập số` };
+    if (amount > MAX_K * 1000) return { error: `Tiền con ${n} quá lớn, bạn kiểm tra lại (nhập tối đa 6 chữ số)` };
     if (amount > 0) lines[n] = amount;
   }
   const total = Object.values(lines).reduce((a, b) => a + b, 0);
-  if (total <= 0) return { error: "Tịch chưa có con nào" };
+  if (total <= 0) return { error: "Bạn chưa nhập tiền cho con nào" };
   const photo = form.get("photo");
   if (!(photo instanceof File) || photo.size === 0) return { error: "Bạn chưa chụp ảnh tờ tịch. Bấm vào khung có hình máy ảnh để chụp rồi nộp lại." };
 
@@ -131,11 +135,11 @@ export async function updateProfile(form: FormData) {
   const back = "/dai-ly/ho-so";
   const bin = str(form, "bank_bin");
   const bank = bin ? (await getBanks()).find((b) => b.bin === bin) : undefined;
-  if (bin && !bank) go(back, { err: "Ngân hàng không hợp lệ" });
+  if (bin && !bank) go(back, { err: "Bạn chọn lại ngân hàng trong danh sách giúp nhé" });
   const accountNo = str(form, "account_no").replace(/\s/g, "");
-  if (accountNo && !/^\d{4,20}$/.test(accountNo)) go(back, { err: "Số tài khoản chỉ gồm chữ số" });
+  if (accountNo && !/^\d{4,20}$/.test(accountNo)) go(back, { err: "Số tài khoản chỉ gồm chữ số, không có chữ hay dấu" });
   const email = str(form, "email");
-  if (email && !/^\S+@\S+\.\S+$/.test(email)) go(back, { err: "Email không hợp lệ" });
+  if (email && !/^\S+@\S+\.\S+$/.test(email)) go(back, { err: "Email chưa đúng (ví dụ: ten@gmail.com)" });
 
   let cccdKey = u.cccd_key;
   const cccd = form.get("cccd");
@@ -161,5 +165,5 @@ export async function updateProfile(form: FormData) {
       u.id,
     ],
   );
-  go(back, { ok: "Đã lưu hồ sơ" });
+  go(back, { ok: "Đã lưu thông tin của bạn" });
 }

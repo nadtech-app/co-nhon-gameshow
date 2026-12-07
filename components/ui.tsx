@@ -39,7 +39,7 @@ export function Flash({ ok, err }: { ok?: string; err?: string }) {
 }
 
 const STATUS: Record<string, [string, string]> = {
-  pending: ["Chờ duyệt", "bg-amber-100 text-amber-800"],
+  pending: ["Chờ nhận tiền", "bg-amber-100 text-amber-800"],
   confirmed: ["Đã xác nhận", "bg-green-100 text-green-800"],
   paid: ["Đã chi", "bg-green-100 text-green-800"],
   unpaid: ["Chưa chi", "bg-amber-100 text-amber-800"],

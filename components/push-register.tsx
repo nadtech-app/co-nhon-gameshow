@@ -76,7 +76,7 @@ export function PushRegister() {
   const title = {
     ask: "Bật thông báo",
     on: "Đang nhận thông báo",
-    denied: "Trình duyệt đang chặn thông báo — mở cài đặt trang để cho phép",
+    denied: "Điện thoại đang chặn thông báo — vào Cài đặt để cho phép",
     error: "Chưa bật được thông báo — bấm để thử lại",
   }[state];
   return (

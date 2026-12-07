@@ -21,26 +21,26 @@ export function TichForm({ initial, paid }: { initial: Record<number, string>; p
   return (
     <form action={action} data-no-progress className="space-y-3">
       {pending && <LoadingOverlay />}
-      <p className="text-xs text-slate-500">Nhập số tiền theo nghìn đồng (vd 40 = 40.000đ). Bỏ trống con không mua.</p>
+      <p className="text-xs text-slate-500">Gõ tiền theo nghìn đồng: gõ 40 nghĩa là 40.000đ. Con nào không có thì để trống.</p>
       <AnimalAmountGrid values={values} onChange={(n, v) => setValues((o) => ({ ...o, [n]: v }))} />
 
-      <ImageInput name="photo" required label="Chụp ảnh tờ tịch (bắt buộc)" />
+      <ImageInput name="photo" required label="Bấm vào đây để chụp ảnh tờ tịch (bắt buộc)" />
 
       <div className="rounded-2xl bg-blue-900 p-3 text-white">
         <div className="flex items-center justify-between text-sm">
           <span>{count}/36 con</span>
           <span className="shrink-0 text-lg font-bold">{formatVnd(total)}</span>
         </div>
-        {paid.length > 0 && <p className="mt-1 text-xs text-blue-100">Cả đợt (gồm tịch đã nộp): {sessionCount}/36 con</p>}
+        {paid.length > 0 && <p className="mt-1 text-xs text-blue-100">Tính cả tịch đã nộp trong đợt: {sessionCount}/36 con</p>}
         {sessionCount < MIN_ANIMALS_FOR_COMMISSION && (
           <p role="status" className="mt-2 rounded-lg bg-amber-400 px-2 py-1 text-sm font-semibold text-amber-950">
-            <i className="fa-solid fa-triangle-exclamation" aria-hidden="true" /> Nộp &gt; {MIN_ANIMALS_FOR_COMMISSION - 1} con để được nhận đủ hoa hồng
+            <i className="fa-solid fa-triangle-exclamation" aria-hidden="true" /> Cần từ {MIN_ANIMALS_FOR_COMMISSION} con trở lên mới được hoa hồng
           </p>
         )}
         {state.error && <p className="mt-2 rounded-lg bg-red-500/30 px-2 py-1 text-sm">{state.error}</p>}
         <button disabled={pending || total <= 0} className={`${btn.replace("bg-blue-900 text-white", "bg-white text-blue-900").replace("text-sm", "text-[24px]")} mt-2 w-full`}>
           <i className={`fa-solid ${pending ? "fa-spinner fa-spin" : "fa-qrcode"}`} aria-hidden="true" />
-          {pending ? "Đang nộp…" : `Nộp tịch & lấy mã QR ${formatVnd(total)}`}
+          {pending ? "Đang nộp…" : `Nộp tịch ${formatVnd(total)}`}
         </button>
       </div>
     </form>

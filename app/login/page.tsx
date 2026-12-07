@@ -13,7 +13,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       <div className="mb-6 text-center">
         <i className="fa-solid fa-dragon text-4xl text-blue-900" aria-hidden="true" />
         <h1 className="mt-2 text-2xl font-bold text-blue-900">Cổ Nhơn</h1>
-        <p className="text-sm text-slate-500">Đăng nhập dành cho admin và đại lý</p>
+        <p className="text-sm text-slate-500">Mời bạn đăng nhập</p>
       </div>
       <Flash err={await param(searchParams, "err")} />
       <form action={login} className="space-y-3">

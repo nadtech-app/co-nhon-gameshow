@@ -33,7 +33,7 @@ export default async function AdminTichPage({ searchParams }: PageProps<"/admin/
       <div className="mb-3 flex flex-wrap gap-2 text-sm">
         {[
           ["", "Tất cả"],
-          ["pending", "Chờ duyệt"],
+          ["pending", "Chờ nhận tiền"],
           ["confirmed", "Đã xác nhận"],
         ].map(([v, t]) => (
           <a key={v} href={`/admin/tich?date=${date}&slot=${slot}&status=${v}`} className={`rounded-full px-3 py-1 ${status === v ? "bg-blue-900 text-white" : "bg-slate-100"}`}>

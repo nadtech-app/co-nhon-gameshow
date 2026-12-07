@@ -32,7 +32,7 @@ export default async function TichPage({ params }: PageProps<"/dai-ly/tich/[id]"
         file={`tich_${t.txn_id}.xlsx`}
       />
       <Card>
-        <Title icon="fa-qrcode">Chuyển tiền tịch</Title>
+        <Title icon="fa-qrcode">Chuyển tiền cho tịch này</Title>
         <div className="mb-3 flex items-center justify-between text-sm">
           <span>{sessionLabel(t.session_key)}</span>
           <Badge status={t.status} />
@@ -49,23 +49,23 @@ export default async function TichPage({ params }: PageProps<"/dai-ly/tich/[id]"
             <dl className="mt-3 grid grid-cols-2 gap-y-1 text-sm">
               <dt className="text-slate-500">Ngân hàng</dt>
               <dd className="text-right font-medium">{s.admin_bank_name}</dd>
-              <dt className="text-slate-500">Số TK</dt>
+              <dt className="text-slate-500">Số tài khoản</dt>
               <dd className="text-right font-mono font-medium">{s.admin_account_no}</dd>
-              <dt className="text-slate-500">Chủ TK</dt>
+              <dt className="text-slate-500">Chủ tài khoản</dt>
               <dd className="text-right font-medium">{s.admin_account_name}</dd>
               <dt className="text-slate-500">Số tiền</dt>
               <dd className="text-right text-lg font-bold text-blue-900">{formatVnd(t.total)}</dd>
-              <dt className="text-slate-500">Nội dung</dt>
+              <dt className="text-slate-500">Nội dung chuyển khoản</dt>
               <dd className="text-right font-mono text-lg font-bold text-blue-900">{content}</dd>
             </dl>
             <p className="mt-3 rounded-xl bg-amber-50 p-2 text-xs text-amber-900">
-              Chuyển đúng số tiền; nội dung gõ tay chỉ cần có mã {t.txn_id}. Trang tự cập nhật khi ngân hàng báo tiền về. Tiền về trễ hoặc chuyển sai: gọi admin để xác nhận tay.
+              Mở app ngân hàng, quét mã QR (hoặc tải mã về rồi quét). Nhớ chuyển đúng số tiền; nếu gõ tay thì nội dung chỉ cần có số {t.txn_id}. Tiền về là trang này tự báo “Đã xác nhận”. Lỡ chuyển sai số tiền hoặc chờ lâu chưa thấy: gọi admin.
             </p>
           </>
         ) : (
           <p className="rounded-xl bg-green-50 p-3 text-sm text-green-800">
             <i className="fa-solid fa-circle-check mr-1" aria-hidden="true" />
-            Tịch {t.txn_id} — {formatVnd(t.total)} đã được xác nhận.
+            Tịch {t.txn_id} — {formatVnd(t.total)} đã nhận đủ tiền. Cảm ơn bạn!
           </p>
         )}
       </Card>

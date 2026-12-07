@@ -89,9 +89,9 @@ export const overridesAround = (date: string) => getOverrides([addDays(date, -1)
 /** Đợt đại lý được thao tác (mua, nộp tịch, sửa mã loto). `open` null kèm lý do: tạm khoá, admin đóng phiên, ngoài giờ. */
 export async function agentSession(u: Pick<User, "paused">, now = new Date()) {
   const s = openSession(now, await overridesAround(vnToday(now)));
-  const blocked = u.paused ? "Tài khoản đang bị admin tạm khoá" : s && s.key === (await getSettings()).sessions_closed ? "Admin đã đóng phiên" : null;
+  const blocked = u.paused ? "Tài khoản của bạn đang tạm khoá, vui lòng gọi admin" : s && s.key === (await getSettings()).sessions_closed ? "Admin đang đóng phiên, tạm ngừng bán" : null;
   const open = blocked ? null : s;
-  return { open, blocked, reason: blocked ?? (open ? null : "Ngoài giờ bán") };
+  return { open, blocked, reason: blocked ?? (open ? null : "Chưa tới giờ bán") };
 }
 
 // ---------- mã giao dịch 6 số ----------
@@ -101,7 +101,7 @@ export async function reserveTxnCode(kind: "tich" | "payout"): Promise<string> {
     const r = await run("INSERT OR IGNORE INTO txn_codes (code, kind) VALUES (?, ?)", [code, kind]);
     if (r.changes === 1) return code;
   }
-  throw new Error("Không cấp được mã giao dịch, thử lại");
+  throw new Error("Hệ thống đang bận, bạn bấm nộp lại giúp nhé");
 }
 
 // ---------- khớp giao dịch ngân hàng ----------

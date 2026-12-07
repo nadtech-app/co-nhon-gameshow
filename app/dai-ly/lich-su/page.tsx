@@ -26,22 +26,22 @@ export default async function LichSuPage() {
     <>
       <ExportTable
         sheet="Tiền được chi"
-        head={["Khoản", "Mã CK", "Tiền", "Trạng thái"]}
+        head={["Khoản", "Mã chuyển khoản", "Tiền", "Trạng thái"]}
         rows={payouts.map((p) => [p.kind === "win" ? `Trúng thưởng ${sessionLabel(p.ref)}` : "Hoa hồng cả mùa", p.txn_id, p.amount, statusText(p.status === "paid" ? "paid" : "unpaid")])}
       />
       <ExportTable
         sheet="Mã loto trúng"
         head={["Ngày", "Mã loto", "Người chơi", "SĐT", "Giải"]}
-        rows={wins.map((w) => [formatDate(w.date), w.numbers, w.player_name, w.player_phone, w.prize ?? "Chờ admin gán giải"])}
+        rows={wins.map((w) => [formatDate(w.date), w.numbers, w.player_name, w.player_phone, w.prize ?? "Đang chờ admin báo giải"])}
       />
       <ExportTable
         sheet="Tịch đã nộp"
-        head={["Đợt", "Mã GD", "Tiền", "Trạng thái"]}
+        head={["Đợt", "Mã chuyển khoản", "Tiền", "Trạng thái"]}
         rows={tiches.map((t) => [sessionLabel(t.session_key), t.txn_id, t.total, statusText(t.status)])}
       />
       <ExportTable sheet="Kết quả các đợt" head={["Đợt", "Con trúng"]} rows={draws.map((d) => [sessionLabel(d.session_key), animalLabel(d.animal)])} />
       <Card>
-        <Title icon="fa-money-bill-transfer">Tiền admin chi cho bạn</Title>
+        <Title icon="fa-money-bill-transfer">Tiền bạn được nhận</Title>
         {payouts.length ? (
           <ul className="divide-y divide-slate-100 text-sm">
             {payouts.map((p) => (
@@ -57,7 +57,7 @@ export default async function LichSuPage() {
             ))}
           </ul>
         ) : (
-          <Empty>Chưa có khoản chi nào</Empty>
+          <Empty>Chưa có khoản tiền nào</Empty>
         )}
       </Card>
 
@@ -69,7 +69,7 @@ export default async function LichSuPage() {
               <li key={`${w.date}-${w.numbers}`} className="py-2">
                 <div className="flex justify-between">
                   <span className="font-mono font-bold">{w.numbers}</span>
-                  <span className="font-semibold text-amber-700">{w.prize ?? "Chờ admin gán giải"}</span>
+                  <span className="font-semibold text-amber-700">{w.prize ?? "Đang chờ admin báo giải"}</span>
                 </div>
                 <p className="text-xs text-slate-500">
                   {formatDate(w.date)} · {w.player_name} · {w.player_phone}
@@ -78,7 +78,7 @@ export default async function LichSuPage() {
             ))}
           </ul>
         ) : (
-          <Empty>Chưa có mã trúng</Empty>
+          <Empty>Chưa có mã nào trúng</Empty>
         )}
       </Card>
 
@@ -100,7 +100,7 @@ export default async function LichSuPage() {
             ))}
           </ul>
         ) : (
-          <Empty>Chưa nộp tịch</Empty>
+          <Empty>Bạn chưa nộp tịch nào</Empty>
         )}
       </Card>
 
@@ -116,7 +116,7 @@ export default async function LichSuPage() {
             ))}
           </ul>
         ) : (
-          <Empty>Chưa có kết quả</Empty>
+          <Empty>Chưa có kết quả nào</Empty>
         )}
       </Card>
     </>

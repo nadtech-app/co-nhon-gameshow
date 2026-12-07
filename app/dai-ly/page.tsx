@@ -40,7 +40,7 @@ export default async function AgentHome() {
       <ExportTable sheet="Câu thai" head={["Đợt", "Câu số", "Nội dung"]} rows={cauThai.map((c) => [sessionLabel(c.session_key), c.id, c.content])} />
       <ExportTable
         sheet="Tịch hôm nay"
-        head={["Đợt", "Mã GD", "Tiền", "Trạng thái"]}
+        head={["Đợt", "Mã chuyển khoản", "Tiền", "Trạng thái"]}
         rows={tiches.map((t) => [sessionLabel(t.session_key), t.txn_id, t.total, statusText(t.status)])}
       />
       <ExportTable sheet="Kết quả gần đây" head={["Đợt", "Con trúng"]} rows={draws.map((d) => [sessionLabel(d.session_key), animalLabel(d.animal)])} />
@@ -52,11 +52,11 @@ export default async function AgentHome() {
               <p className="text-xs font-semibold text-slate-500">
                 {sessionLabel(c.session_key)} · Câu {c.id}
               </p>
-              <p className="whitespace-pre-line font-medium text-slate-800">{c.content || "(chưa có nội dung)"}</p>
+              <p className="whitespace-pre-line font-medium text-slate-800">{c.content || "(admin chưa nhập nội dung)"}</p>
             </div>
           ))
         ) : (
-          <Empty>Chưa có câu thai cho đợt tới</Empty>
+          <Empty>Đợt tới chưa có câu thai, bạn quay lại sau nhé</Empty>
         )}
       </Card>
 
@@ -78,7 +78,7 @@ export default async function AgentHome() {
             ))}
           </ul>
         ) : (
-          <Empty>Chưa nộp tịch nào hôm nay</Empty>
+          <Empty>Hôm nay bạn chưa nộp tịch nào</Empty>
         )}
         <Link href="/dai-ly/nop-tich" className={`${btn} mt-3 w-full`}>
           <i className="fa-solid fa-plus" aria-hidden="true" /> Nộp tịch
@@ -97,7 +97,7 @@ export default async function AgentHome() {
             ))}
           </ul>
         ) : (
-          <Empty>Chưa có kết quả</Empty>
+          <Empty>Chưa có kết quả nào</Empty>
         )}
       </Card>
     </>

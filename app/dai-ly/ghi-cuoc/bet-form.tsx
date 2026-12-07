@@ -18,18 +18,18 @@ export function BetForm() {
       <div className="grid grid-cols-2 gap-2">
         <div>
           <label htmlFor="player_name" className={label}>
-            Họ tên
+            Tên người mua
           </label>
-          <input id="player_name" name="player_name" placeholder="Tuỳ chọn" className={input} />
+          <input id="player_name" name="player_name" placeholder="Không bắt buộc" className={input} />
         </div>
         <div>
           <label htmlFor="player_phone" className={label}>
-            SĐT
+            Số điện thoại
           </label>
-          <input id="player_phone" name="player_phone" placeholder="Tuỳ chọn" className={input} />
+          <input id="player_phone" name="player_phone" type="tel" inputMode="numeric" placeholder="Không bắt buộc" className={input} />
         </div>
       </div>
-      <p className="text-xs text-slate-500">Chạm ô con người chơi mua rồi chọn nhanh 10K/20K/50K/100K hoặc gõ tiền (nghìn đồng, tối đa 6 chữ số). Bỏ trống con không mua.</p>
+      <p className="text-xs text-slate-500">Chạm vào con khách mua, rồi bấm nhanh 10K, 20K, 50K, 100K hoặc tự gõ tiền (gõ 40 = 40.000đ). Con nào không mua thì để trống.</p>
       <AnimalAmountGrid values={values} onChange={(n, v) => setValues((o) => ({ ...o, [n]: v }))} selected={selected} onSelect={setSelected} />
       <div className="rounded-2xl bg-blue-900 p-3 text-white">
         <div className="flex items-center justify-between text-sm">
@@ -38,7 +38,7 @@ export function BetForm() {
         </div>
         <div className="mt-2 flex items-center gap-1.5">
           <span className="min-w-0 flex-1 truncate text-xs text-blue-100">
-            {selected ? `${String(selected).padStart(2, "0")} ${ANIMALS[selected - 1].name}` : "Chạm ô con trước"}
+            {selected ? `${String(selected).padStart(2, "0")} ${ANIMALS[selected - 1].name}` : "Chạm vào một con trước"}
           </span>
           {[10, 20, 50, 100].map((k) => (
             <button

@@ -48,8 +48,8 @@ export default async function AgentLayout({
             aria-hidden="true"
           />
           {open
-            ? `Đang bán đợt ${SLOT_LABEL[open.slot]} (${open.start}–${open.end})`
-            : `${blocked ?? "Ngoài giờ bán"} — chỉ xem lịch sử, kết quả`}
+            ? `Đang mở bán đợt ${SLOT_LABEL[open.slot]} (từ ${open.start} đến ${open.end})`
+            : `${blocked ?? "Chưa tới giờ bán"} — bạn vẫn xem được lịch sử và kết quả`}
         </p>
       </header>
       <main className="flex-1 space-y-4 p-4">{children}</main>

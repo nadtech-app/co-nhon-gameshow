@@ -16,7 +16,7 @@ export async function login(form: FormData) {
   );
   // shortcut: chưa giới hạn số lần thử sai; thêm rate-limit nếu mở app ra ngoài nhóm nội bộ.
   if (!u || !u.active || !(await verifyPassword(password, u.password_hash))) {
-    redirect(`/login?err=${encodeURIComponent("Sai tên đăng nhập hoặc mật khẩu")}`);
+    redirect(`/login?err=${encodeURIComponent("Tên đăng nhập hoặc mật khẩu chưa đúng. Bạn kiểm tra lại giúp nhé")}`);
   }
   const exp = Date.now() + SESSION_DAYS * 86400_000;
   (await cookies()).set(SESSION_COOKIE, await signSession({ uid: u.id, role: u.role, exp }), {

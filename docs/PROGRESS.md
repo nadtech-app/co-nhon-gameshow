@@ -1,6 +1,10 @@
 # PROGRESS — Nhật ký bàn giao giữa các phiên
 > Cuối mỗi phiên thêm 1 mục lên ĐẦU. Phiên mới đọc mục trên cùng để làm tiếp.
 
+## 2026-12-07 (lần 26) — Câu chữ app đại lý dễ hiểu
+- **Đã làm:** viết lại chữ trong app đại lý cho người không rành công nghệ: bỏ "Mã GD/Mã CK/STK/SĐT/R2", câu ngắn, có hướng dẫn việc cần làm (quét QR, gọi admin…). Lỗi hiện ra (nhập tiền, hồ sơ, đăng nhập, ảnh, ngoài giờ/tạm khoá/đóng phiên) đổi thành câu thân thiện. Nhãn "Chờ duyệt" → "Chờ nhận tiền" (cả bộ lọc admin). Ô SĐT bật bàn phím số.
+- **Chưa kiểm:** chưa mở trên điện thoại xem chữ dài có bị tràn không. Lint + build + test qua.
+
 ## 2026-12-07 (lần 25) — Trang chi trả trúng thưởng
 - **Đã làm (commit `6d83888`, đã push):** `/admin/chi-tra` bỏ khối "Tịch trong đợt" + Excel tịch (tịch xem ở `/admin/tich`), chỉ còn danh sách cần chi. Khoản chưa chi hiện QR VietQR (STK đại lý, đúng số tiền, ND = mã CK); đã chi chỉ ẩn QR, **không ẩn dòng**. Trang tự refresh 10s khi còn khoản chưa chi để thấy webhook tiền ra xác nhận "đã chi" (logic khớp mã + số tiền đã có sẵn trong `processBankTxn`). Trang in `/admin/in` (PDF, dùng chung cho hoa hồng) trước chỉ lấy khoản `pending` → nay hiện đủ mọi khoản + cột Trạng thái, QR chỉ cho khoản chưa chi, dòng tổng có đã chi / còn phải chi. Excel vốn đã đủ mọi khoản.
 - **Chủ dự án nhấn mạnh:** Excel/PDF/danh sách chi phải hiện toàn bộ khoản, không tự ẩn; đã chi thì chỉ ẩn QR.

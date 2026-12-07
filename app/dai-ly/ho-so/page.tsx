@@ -18,14 +18,14 @@ export default async function HoSoPage({ searchParams }: PageProps<"/dai-ly/ho-s
 
   return (
     <Card>
-      <Title icon="fa-user">Hồ sơ đại lý</Title>
+      <Title icon="fa-user">Thông tin của bạn</Title>
       <Flash ok={await param(searchParams, "ok")} err={await param(searchParams, "err")} />
       <p className="mb-3 text-sm text-slate-600">
         Mã đại lý <b>{u.agent_code}</b> · {u.name}
       </p>
       <form action={updateProfile} className="space-y-3">
         {field("phone", "Số điện thoại", "tel", { inputMode: "numeric" })}
-        {field("zalo", "SĐT liên kết Zalo", "tel", { inputMode: "numeric" })}
+        {field("zalo", "Số điện thoại Zalo", "tel", { inputMode: "numeric" })}
         {field("email", "Email", "email")}
         <div>
           <label htmlFor="bank_bin" className={label}>
@@ -41,7 +41,7 @@ export default async function HoSoPage({ searchParams }: PageProps<"/dai-ly/ho-s
           </select>
         </div>
         {field("account_no", "Số tài khoản nhận tiền", "text", { inputMode: "numeric" })}
-        {field("account_name", "Tên chủ tài khoản (không dấu)")}
+        {field("account_name", "Tên chủ tài khoản (gõ không dấu, vd NGUYEN VAN A)")}
         {field("address", "Địa chỉ đại lý (không bắt buộc)")}
         <div>
           <span className={label}>Ảnh CCCD (không bắt buộc)</span>
@@ -50,10 +50,10 @@ export default async function HoSoPage({ searchParams }: PageProps<"/dai-ly/ho-s
               Xem ảnh CCCD đã lưu
             </a>
           )}
-          <ImageInput name="cccd" label="Chụp / chọn ảnh CCCD mới" />
+          <ImageInput name="cccd" label="Bấm để chụp hoặc chọn ảnh CCCD" />
         </div>
         <button className={`${btn} w-full`}>
-          <i className="fa-solid fa-floppy-disk" aria-hidden="true" /> Lưu hồ sơ
+          <i className="fa-solid fa-floppy-disk" aria-hidden="true" /> Lưu thông tin
         </button>
       </form>
     </Card>
