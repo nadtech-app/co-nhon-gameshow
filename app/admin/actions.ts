@@ -4,7 +4,14 @@ import { randomBytes, randomInt } from "node:crypto";
 import { redirect } from "next/navigation";
 import { isAnimal } from "@/lib/animals";
 import { requireUser } from "@/lib/auth";
-import { drawLoto, generateCommissionPayouts, generateWinPayouts, getOverrides, getSettings, setSetting } from "@/lib/data";
+import {
+  drawLoto,
+  generateCommissionPayouts,
+  generateWinPayouts,
+  getOverrides,
+  getSettings,
+  setSetting,
+} from "@/lib/data";
 import { first, run } from "@/lib/db";
 import { hashPassword } from "@/lib/password";
 import { notifyPayoutPaid } from "@/lib/push";
@@ -12,7 +19,9 @@ import { isSessionClosed, parseSessionKey, vnToday } from "@/lib/time";
 import { getBanks } from "@/lib/vietqr";
 
 const go = (path: string, msg: { ok?: string; err?: string }): never =>
-  redirect(`${path}${path.includes("?") ? "&" : "?"}${new URLSearchParams(msg as Record<string, string>)}`);
+  redirect(
+    `${path}${path.includes("?") ? "&" : "?"}${new URLSearchParams(msg as Record<string, string>)}`,
+  );
 const str = (form: FormData, key: string) => String(form.get(key) ?? "").trim();
 // Chỉ cho quay về trang trong /admin (chặn redirect ra ngoài).
 const back = (form: FormData, fallback: string) => {
@@ -26,11 +35,16 @@ const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
 /** Xác nhận tay: tiền về trễ/sai, đại lý gọi điện. Ghi lại admin nào xác nhận. */
 export async function confirmTich(form: FormData) {
   const u = await requireUser("admin");
-  const r = await run("UPDATE tiches SET status = 'confirmed', confirmed_at = CURRENT_TIMESTAMP, confirmed_by = ? WHERE id = ? AND status = 'pending'", [
-    `admin:${u.id}`,
-    Number(form.get("id")),
-  ]);
-  go(back(form, "/admin/tich"), r.changes ? { ok: "Đã xác nhận tịch" } : { err: "Tịch đã được xác nhận trước đó" });
+  const r = await run(
+    "UPDATE tiches SET status = 'confirmed', confirmed_at = CURRENT_TIMESTAMP, confirmed_by = ? WHERE id = ? AND status = 'pending'",
+    [`admin:${u.id}`, Number(form.get("id"))],
+  );
+  go(
+    back(form, "/admin/tich"),
+    r.changes
+      ? { ok: "Đã xác nhận tịch" }
+      : { err: "Tịch đã được xác nhận trước đó" },
+  );
 }
 
 // ---------- đóng/mở phiên khẩn cấp ----------
@@ -38,7 +52,11 @@ export async function setSessionsClosed(form: FormData) {
   await requireUser("admin");
   const closed = form.get("closed") === "1";
   await setSetting("sessions_closed", closed ? "1" : "0");
-  go("/admin", { ok: closed ? "Đã đóng phiên: đại lý không ghi cược/nộp tịch được" : "Đã mở lại phiên" });
+  go("/admin", {
+    ok: closed
+      ? "Đã đóng phiên: đại lý không ghi cược/nộp tịch được"
+      : "Đã mở lại phiên",
+  });
 }
 
 // ---------- kết quả + câu thai ----------
@@ -49,8 +67,12 @@ export async function announceDraw(form: FormData) {
   const to = back(form, "/admin/ket-qua");
   const p = parseSessionKey(key);
   if (!p || !isAnimal(animal)) go(to, { err: "Chọn con trúng" });
-  if (!isSessionClosed(key, new Date(), await getOverrides([p!.date]))) go(to, { err: "Đợt chưa đóng, chưa được công bố" });
-  const r = await run("INSERT OR IGNORE INTO draws (session_key, animal, announced_by) VALUES (?, ?, ?)", [key, animal, u.id]);
+  if (!isSessionClosed(key, new Date(), await getOverrides([p!.date])))
+    go(to, { err: "Đợt chưa đóng, chưa được công bố" });
+  const r = await run(
+    "INSERT OR IGNORE INTO draws (session_key, animal, announced_by) VALUES (?, ?, ?)",
+    [key, animal, u.id],
+  );
   if (!r.changes) go(to, { err: "Đợt này đã công bố kết quả" });
   await generateWinPayouts(key);
   go(to, { ok: "Đã công bố kết quả và tính tiền chi trả" });
@@ -62,9 +84,13 @@ export async function assignCauThai(form: FormData) {
   const cau = Number(form.get("cau_id"));
   const to = back(form, "/admin/ket-qua");
   if (!parseSessionKey(key)) go(to, { err: "Đợt không hợp lệ" });
-  if (!cau) await run("DELETE FROM cau_thai_assign WHERE session_key = ?", [key]);
+  if (!cau)
+    await run("DELETE FROM cau_thai_assign WHERE session_key = ?", [key]);
   else if (cau >= 1 && cau <= 50)
-    await run("INSERT INTO cau_thai_assign (session_key, cau_id) VALUES (?, ?) ON CONFLICT(session_key) DO UPDATE SET cau_id = excluded.cau_id", [key, cau]);
+    await run(
+      "INSERT INTO cau_thai_assign (session_key, cau_id) VALUES (?, ?) ON CONFLICT(session_key) DO UPDATE SET cau_id = excluded.cau_id",
+      [key, cau],
+    );
   go(to, { ok: "Đã lưu câu thai" });
 }
 
@@ -72,7 +98,10 @@ export async function saveCauThai(form: FormData) {
   await requireUser("admin");
   const id = Number(form.get("id"));
   if (id < 1 || id > 50) go("/admin/cau-thai", { err: "Câu không hợp lệ" });
-  await run("UPDATE cau_thai SET content = ? WHERE id = ?", [str(form, "content"), id]);
+  await run("UPDATE cau_thai SET content = ? WHERE id = ?", [
+    str(form, "content"),
+    id,
+  ]);
   go("/admin/cau-thai", { ok: `Đã lưu câu ${id}` });
 }
 
@@ -85,24 +114,33 @@ export async function regenerateWinPayouts(form: FormData) {
   } catch (e) {
     go(back(form, "/admin/chi-tra"), { err: (e as Error).message });
   }
-  go(back(form, "/admin/chi-tra"), { ok: "Đã tính lại chi trả (khoản đã chi giữ nguyên)" });
+  go(back(form, "/admin/chi-tra"), {
+    ok: "Đã tính lại chi trả (khoản đã chi giữ nguyên)",
+  });
 }
 
 export async function markPayoutPaid(form: FormData) {
   const u = await requireUser("admin");
-  const r = await run("UPDATE payouts SET status = 'paid', paid_at = CURRENT_TIMESTAMP, paid_by = ? WHERE id = ? AND status = 'pending'", [
-    `admin:${u.id}`,
-    Number(form.get("id")),
-  ]);
+  const r = await run(
+    "UPDATE payouts SET status = 'paid', paid_at = CURRENT_TIMESTAMP, paid_by = ? WHERE id = ? AND status = 'pending'",
+    [`admin:${u.id}`, Number(form.get("id"))],
+  );
   if (r.changes) notifyPayoutPaid(Number(form.get("id")));
-  go(back(form, "/admin/chi-tra"), r.changes ? { ok: "Đã đánh dấu đã chi" } : { err: "Khoản này đã chi trước đó" });
+  go(
+    back(form, "/admin/chi-tra"),
+    r.changes
+      ? { ok: "Đã đánh dấu đã chi" }
+      : { err: "Khoản này đã chi trước đó" },
+  );
 }
 
 export async function generateCommission(form: FormData) {
   await requireUser("admin");
   const s = await getSettings();
-  if (!s.season_start || !s.season_end) go("/admin/hoa-hong", { err: "Chưa cấu hình ngày mùa gameshow" });
-  if (vnToday() <= s.season_end!) go("/admin/hoa-hong", { err: "Mùa chưa kết thúc, chưa chi hoa hồng" });
+  if (!s.season_start || !s.season_end)
+    go("/admin/hoa-hong", { err: "Chưa cấu hình ngày mùa gameshow" });
+  if (vnToday() <= s.season_end!)
+    go("/admin/hoa-hong", { err: "Mùa chưa kết thúc, chưa chi hoa hồng" });
   await generateCommissionPayouts(s.season_start!, s.season_end!);
   go(back(form, "/admin/hoa-hong"), { ok: "Đã tạo danh sách chi hoa hồng" });
 }
@@ -113,7 +151,8 @@ export async function drawLotoAction(form: FormData) {
   const date = str(form, "date");
   const to = back(form, `/admin/loto?date=${date}`);
   if (!DATE.test(date)) go("/admin/loto", { err: "Ngày không hợp lệ" });
-  if (!isSessionClosed(`${date}_C`, new Date(), await getOverrides([date]))) go(to, { err: "Đợt chiều chưa đóng, chưa xổ loto được" });
+  if (!isSessionClosed(`${date}_C`, new Date(), await getOverrides([date])))
+    go(to, { err: "Đợt chiều chưa đóng, chưa xổ loto được" });
   let n = 0;
   try {
     n = await drawLoto(date, u.id);
@@ -125,7 +164,10 @@ export async function drawLotoAction(form: FormData) {
 
 export async function setLotoPrize(form: FormData) {
   await requireUser("admin");
-  await run("UPDATE loto_codes SET prize = ? WHERE id = ? AND drawn = 1", [str(form, "prize") || null, Number(form.get("id"))]);
+  await run("UPDATE loto_codes SET prize = ? WHERE id = ? AND drawn = 1", [
+    str(form, "prize") || null,
+    Number(form.get("id")),
+  ]);
   go(back(form, "/admin/loto"), { ok: "Đã lưu giải" });
 }
 
@@ -135,33 +177,61 @@ export async function createAgent(form: FormData) {
   const code = str(form, "agent_code").toUpperCase();
   const name = str(form, "name");
   if (!code || !name) go("/admin/dai-ly", { err: "Nhập mã và tên đại lý" });
-  if (await first("SELECT 1 AS x FROM users WHERE agent_code = ?", [code])) go("/admin/dai-ly", { err: "Mã đại lý đã tồn tại" });
+  if (!/^\d{6}$/.test(code))
+    go("/admin/dai-ly", { err: "Mã đại lý phải gồm đúng 6 chữ số, vd 000001" });
+  if (await first("SELECT 1 AS x FROM users WHERE agent_code = ?", [code]))
+    go("/admin/dai-ly", { err: "Mã đại lý đã tồn tại" });
   // Chưa có tài khoản: username tạm "_…" + hash rỗng (không đăng nhập được) đến khi admin bấm "Tạo tài khoản".
-  await run("INSERT INTO users (username, password_hash, role, agent_code, name, phone, address) VALUES (?, '', 'agent', ?, ?, ?, ?)", [
-    `_${randomBytes(6).toString("hex")}`,
-    code,
-    name,
-    str(form, "phone") || null,
-    str(form, "address") || null,
-  ]);
-  const id = (await first<{ id: number }>("SELECT id FROM users WHERE agent_code = ?", [code]))!.id;
-  go(`/admin/dai-ly/${id}`, { ok: `Đã tạo đại lý ${code}. Bấm "Tạo tài khoản đăng nhập" để lấy username/mật khẩu.` });
+  await run(
+    "INSERT INTO users (username, password_hash, role, agent_code, name, phone, address) VALUES (?, '', 'agent', ?, ?, ?, ?)",
+    [
+      `_${randomBytes(6).toString("hex")}`,
+      code,
+      name,
+      str(form, "phone") || null,
+      str(form, "address") || null,
+    ],
+  );
+  const id = (await first<{ id: number }>(
+    "SELECT id FROM users WHERE agent_code = ?",
+    [code],
+  ))!.id;
+  go(`/admin/dai-ly/${id}`, {
+    ok: `Đã tạo đại lý ${code}. Bấm "Tạo tài khoản đăng nhập" để lấy username/mật khẩu.`,
+  });
 }
 
 /** Sinh username (theo mã đại lý) + mật khẩu ngẫu nhiên. Bấm lại = đặt lại mật khẩu. Mật khẩu chỉ hiện 1 lần. */
-export async function generateAgentLogin(_prev: unknown, form: FormData): Promise<{ username?: string; password?: string; err?: string }> {
+export async function generateAgentLogin(
+  _prev: unknown,
+  form: FormData,
+): Promise<{ username?: string; password?: string; err?: string }> {
   await requireUser("admin");
   const id = Number(form.get("id"));
-  const a = await first<{ username: string; agent_code: string }>("SELECT username, agent_code FROM users WHERE id = ? AND role = 'agent'", [id]);
+  const a = await first<{ username: string; agent_code: string }>(
+    "SELECT username, agent_code FROM users WHERE id = ? AND role = 'agent'",
+    [id],
+  );
   if (!a) return { err: "Không tìm thấy đại lý" };
   let username = a.username;
   if (username.startsWith("_")) {
     username = a.agent_code.toLowerCase().replace(/[^a-z0-9]/g, "") || "daily";
-    if (username.length < 3 || (await first("SELECT 1 AS x FROM users WHERE username = ?", [username]))) username += id;
+    if (
+      username.length < 3 ||
+      (await first("SELECT 1 AS x FROM users WHERE username = ?", [username]))
+    )
+      username += id;
   }
   const abc = "abcdefghjkmnpqrstuvwxyz23456789"; // bỏ ký tự dễ nhầm (i, l, o, 0, 1)
-  const password = Array.from({ length: 8 }, () => abc[randomInt(abc.length)]).join("");
-  await run("UPDATE users SET username = ?, password_hash = ? WHERE id = ?", [username, await hashPassword(password), id]);
+  const password = Array.from(
+    { length: 8 },
+    () => abc[randomInt(abc.length)],
+  ).join("");
+  await run("UPDATE users SET username = ?, password_hash = ? WHERE id = ?", [
+    username,
+    await hashPassword(password),
+    id,
+  ]);
   return { username, password };
 }
 
@@ -172,20 +242,34 @@ export async function updateAgent(form: FormData) {
   const code = str(form, "agent_code").toUpperCase();
   const name = str(form, "name");
   if (!code || !name) go(to, { err: "Mã và tên không được trống" });
-  if (await first("SELECT 1 AS x FROM users WHERE agent_code = ? AND id != ?", [code, id])) go(to, { err: "Mã đại lý đã tồn tại" });
-  await run("UPDATE users SET agent_code = ?, name = ?, phone = ?, address = ?, active = ?, paused = ? WHERE id = ? AND role = 'agent'", [
-    code,
-    name,
-    str(form, "phone") || null,
-    str(form, "address") || null,
-    form.get("active") ? 1 : 0,
-    form.get("paused") ? 1 : 0,
-    id,
-  ]);
+  if (!/^\d{6}$/.test(code))
+    go(to, { err: "Mã đại lý phải gồm đúng 6 chữ số, vd 000001" });
+  if (
+    await first("SELECT 1 AS x FROM users WHERE agent_code = ? AND id != ?", [
+      code,
+      id,
+    ])
+  )
+    go(to, { err: "Mã đại lý đã tồn tại" });
+  await run(
+    "UPDATE users SET agent_code = ?, name = ?, phone = ?, address = ?, active = ?, paused = ? WHERE id = ? AND role = 'agent'",
+    [
+      code,
+      name,
+      str(form, "phone") || null,
+      str(form, "address") || null,
+      form.get("active") ? 1 : 0,
+      form.get("paused") ? 1 : 0,
+      id,
+    ],
+  );
   const password = str(form, "password");
   if (password) {
     if (password.length < 6) go(to, { err: "Mật khẩu tối thiểu 6 ký tự" });
-    await run("UPDATE users SET password_hash = ? WHERE id = ? AND role = 'agent'", [await hashPassword(password), id]);
+    await run(
+      "UPDATE users SET password_hash = ? WHERE id = ? AND role = 'agent'",
+      [await hashPassword(password), id],
+    );
   }
   go(to, { ok: "Đã lưu đại lý" });
 }
@@ -195,11 +279,17 @@ export async function saveAdminBank(form: FormData) {
   await requireUser("admin");
   const bank = (await getBanks()).find((b) => b.bin === str(form, "bank_bin"));
   const accountNo = str(form, "account_no").replace(/\s/g, "");
-  if (!bank || !/^\d{4,20}$/.test(accountNo)) go("/admin/cai-dat", { err: "Chọn ngân hàng và nhập số tài khoản (chỉ chữ số)" });
+  if (!bank || !/^\d{4,20}$/.test(accountNo))
+    go("/admin/cai-dat", {
+      err: "Chọn ngân hàng và nhập số tài khoản (chỉ chữ số)",
+    });
   await setSetting("admin_bank_bin", bank!.bin);
   await setSetting("admin_bank_name", bank!.shortName);
   await setSetting("admin_account_no", accountNo);
-  await setSetting("admin_account_name", str(form, "account_name").toUpperCase());
+  await setSetting(
+    "admin_account_name",
+    str(form, "account_name").toUpperCase(),
+  );
   go("/admin/cai-dat", { ok: "Đã lưu tài khoản nhận tiền" });
 }
 
@@ -207,7 +297,8 @@ export async function saveSeason(form: FormData) {
   await requireUser("admin");
   const start = str(form, "season_start");
   const end = str(form, "season_end");
-  if (!DATE.test(start) || !DATE.test(end) || start > end) go("/admin/cai-dat", { err: "Ngày mùa không hợp lệ" });
+  if (!DATE.test(start) || !DATE.test(end) || start > end)
+    go("/admin/cai-dat", { err: "Ngày mùa không hợp lệ" });
   await setSetting("season_start", start);
   await setSetting("season_end", end);
   go("/admin/cai-dat", { ok: "Đã lưu mùa gameshow" });
@@ -219,19 +310,28 @@ export async function saveOverride(form: FormData) {
   const slot = str(form, "slot");
   const start = str(form, "start");
   const end = str(form, "end");
-  if (!DATE.test(date) || (slot !== "S" && slot !== "C") || !HHMM.test(start) || !HHMM.test(end) || start >= end)
-    go("/admin/cai-dat", { err: "Mốc giờ không hợp lệ (giờ bắt đầu phải trước giờ kết thúc)" });
-  await run("INSERT INTO session_overrides (date, slot, start, end) VALUES (?, ?, ?, ?) ON CONFLICT(date, slot) DO UPDATE SET start = excluded.start, end = excluded.end", [
-    date,
-    slot,
-    start,
-    end,
-  ]);
+  if (
+    !DATE.test(date) ||
+    (slot !== "S" && slot !== "C") ||
+    !HHMM.test(start) ||
+    !HHMM.test(end) ||
+    start >= end
+  )
+    go("/admin/cai-dat", {
+      err: "Mốc giờ không hợp lệ (giờ bắt đầu phải trước giờ kết thúc)",
+    });
+  await run(
+    "INSERT INTO session_overrides (date, slot, start, end) VALUES (?, ?, ?, ?) ON CONFLICT(date, slot) DO UPDATE SET start = excluded.start, end = excluded.end",
+    [date, slot, start, end],
+  );
   go("/admin/cai-dat", { ok: "Đã lưu mốc giờ" });
 }
 
 export async function deleteOverride(form: FormData) {
   await requireUser("admin");
-  await run("DELETE FROM session_overrides WHERE date = ? AND slot = ?", [str(form, "date"), str(form, "slot")]);
+  await run("DELETE FROM session_overrides WHERE date = ? AND slot = ?", [
+    str(form, "date"),
+    str(form, "slot"),
+  ]);
   go("/admin/cai-dat", { ok: "Đã xoá, ngày đó dùng giờ mặc định" });
 }

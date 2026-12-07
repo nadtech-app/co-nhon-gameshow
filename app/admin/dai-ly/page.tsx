@@ -1,20 +1,34 @@
 import Link from "next/link";
-import { btn, Card, Empty, Flash, input, label, param, Title } from "@/components/ui";
+import {
+  btn,
+  Card,
+  Empty,
+  Flash,
+  input,
+  label,
+  param,
+  Title,
+} from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { agentsById } from "@/lib/data";
 import { createAgent } from "../actions";
 
-export default async function DaiLyPage({ searchParams }: PageProps<"/admin/dai-ly">) {
+export default async function DaiLyPage({
+  searchParams,
+}: PageProps<"/admin/dai-ly">) {
   await requireUser("admin");
   const agents = [...(await agentsById()).values()];
   return (
     <>
-      <Flash ok={await param(searchParams, "ok")} err={await param(searchParams, "err")} />
+      <Flash
+        ok={await param(searchParams, "ok")}
+        err={await param(searchParams, "err")}
+      />
       <Card>
         <Title icon="fa-user-plus">Tạo đại lý</Title>
         <form action={createAgent} className="grid gap-3 sm:grid-cols-2">
           {[
-            ["agent_code", "Mã đại lý", "vd A001"],
+            ["agent_code", "Mã đại lý (6 số)", "vd 000001"],
             ["name", "Tên đại lý", ""],
             ["phone", "SĐT", ""],
             ["address", "Địa chỉ", ""],
@@ -28,6 +42,12 @@ export default async function DaiLyPage({ searchParams }: PageProps<"/admin/dai-
                 name={name}
                 placeholder={ph}
                 required={name === "agent_code" || name === "name"}
+                {...(name === "agent_code" && {
+                  pattern: "\\d{6}",
+                  inputMode: "numeric",
+                  maxLength: 6,
+                  title: "6 chữ số, vd 000001",
+                })}
                 autoCapitalize="none"
                 className={input}
               />
@@ -44,13 +64,33 @@ export default async function DaiLyPage({ searchParams }: PageProps<"/admin/dai-
           <ul className="divide-y divide-slate-100 text-sm">
             {agents.map((a) => (
               <li key={a.id}>
-                <Link href={`/admin/dai-ly/${a.id}`} className="flex items-center justify-between gap-2 py-2">
+                <Link
+                  href={`/admin/dai-ly/${a.id}`}
+                  className="flex items-center justify-between gap-2 py-2"
+                >
                   <span className="min-w-0">
-                    <b>{a.agent_code}</b> · {a.name} <span className="text-slate-500">{a.username.startsWith("_") ? "chưa có tài khoản" : `@${a.username}`}</span>
-                    {!a.active && <span className="ml-1 rounded bg-slate-200 px-1 text-xs">Đã khoá</span>}
-                    {!!a.paused && <span className="ml-1 rounded bg-red-100 px-1 text-xs text-red-800">Tạm khoá</span>}
+                    <b>{a.agent_code}</b> · {a.name}{" "}
+                    <span className="text-slate-500">
+                      {a.username.startsWith("_")
+                        ? "chưa có tài khoản"
+                        : `@${a.username}`}
+                    </span>
+                    {!a.active && (
+                      <span className="ml-1 rounded bg-slate-200 px-1 text-xs">
+                        Đã khoá
+                      </span>
+                    )}
+                    {!!a.paused && (
+                      <span className="ml-1 rounded bg-red-100 px-1 text-xs text-red-800">
+                        Tạm khoá
+                      </span>
+                    )}
                   </span>
-                  <span className="shrink-0 text-right text-xs text-slate-500">{a.account_no ? `${a.bank_name} ${a.account_no}` : "chưa có STK"}</span>
+                  <span className="shrink-0 text-right text-xs text-slate-500">
+                    {a.account_no
+                      ? `${a.bank_name} ${a.account_no}`
+                      : "chưa có STK"}
+                  </span>
                 </Link>
               </li>
             ))}
