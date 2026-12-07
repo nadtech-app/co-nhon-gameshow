@@ -10,11 +10,13 @@ import { vietQrUrl } from "@/lib/vietqr";
 
 // Trang in danh sách chi: bấm In → "Lưu thành PDF" hoặc in giấy. Số tiền trong QR = số đã lưu (khớp webhook).
 export default async function InPage({ searchParams }: PageProps<"/admin/in">) {
-  await requireUser("admin");
   const kind = (await param(searchParams, "kind")) === "commission" ? "commission" : "win";
   const ref = (await param(searchParams, "ref")) ?? "";
-  const payouts = await all<Payout>("SELECT * FROM payouts WHERE kind = ? AND ref = ? AND status = 'pending' ORDER BY agent_id", [kind, ref]);
-  const agents = await agentsById();
+  const [, payouts, agents] = await Promise.all([
+    requireUser("admin"),
+    all<Payout>("SELECT * FROM payouts WHERE kind = ? AND ref = ? AND status = 'pending' ORDER BY agent_id", [kind, ref]),
+    agentsById(),
+  ]);
   const title =
     kind === "win" ? `Danh sách chi trúng thưởng — ${sessionLabel(ref)}` : `Danh sách chi hoa hồng — mùa ${ref.replace("season:", "").split("_").map(formatDate).join(" → ")}`;
   const total = payouts.reduce((a, p) => a + p.amount, 0);

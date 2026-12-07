@@ -15,8 +15,7 @@ const Num = ({ v, bold }: { v: number; bold?: boolean }) => (
 );
 
 export default async function HoaHongAgentPage({ params }: PageProps<"/admin/hoa-hong/[id]">) {
-  await requireUser("admin");
-  const s = await getSettings();
+  const [, s] = await Promise.all([requireUser("admin"), getSettings()]);
   if (!s.season_start || !s.season_end) notFound();
   const id = Number((await params).id);
   const [detail, agents] = await Promise.all([seasonCommissionDetail(s.season_start, s.season_end), agentsById()]);

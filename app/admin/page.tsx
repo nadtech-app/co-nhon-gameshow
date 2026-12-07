@@ -34,10 +34,22 @@ import {
 import { setSessionsClosed } from "./actions";
 
 export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
-  await requireUser("admin");
   const now = new Date();
   const today = vnToday(now);
-  const settings = await getSettings();
+  const [, settings, unmatched] = await Promise.all([
+    requireUser("admin"),
+    getSettings(),
+    all<{
+      id: number;
+      direction: string;
+      amount: number;
+      content: string;
+      note: string | null;
+      created_at: string;
+    }>(
+      "SELECT id, direction, amount, content, note, created_at FROM bank_txns WHERE matched_kind IS NULL ORDER BY id DESC LIMIT 20",
+    ),
+  ]);
   // Mọi ngày của mùa (thêm hôm nay nếu nằm ngoài mùa); chưa cấu hình mùa thì chỉ hôm nay.
   const days: string[] = [];
   if (settings.season_start && settings.season_end)
@@ -51,14 +63,12 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
   days.sort();
   const [from, to] = [days[0], days[days.length - 1]];
   const keyRange = [`${from}_`, `${to}_Z`];
-  const overrides = await all<Override>(
-    "SELECT date, slot, start, end FROM session_overrides WHERE date BETWEEN ? AND ?",
-    [from, to],
-  );
-  const open = openSession(now, overrides);
-
-  const [stats, draws, lotoDraws, lotoWins, lotoCount, agents, assigns, cau] =
+  const [overrides, stats, draws, lotoDraws, lotoWins, lotoCount, agents, assigns, cau] =
     await Promise.all([
+      all<Override>(
+        "SELECT date, slot, start, end FROM session_overrides WHERE date BETWEEN ? AND ?",
+        [from, to],
+      ),
       all<{ session_key: string; status: string; n: number; total: number }>(
         "SELECT session_key, status, COUNT(*) AS n, SUM(total) AS total FROM tiches WHERE session_key BETWEEN ? AND ? GROUP BY session_key, status",
         keyRange,
@@ -88,16 +98,7 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
         "SELECT id, content FROM cau_thai ORDER BY id",
       ),
     ]);
-  const unmatched = await all<{
-    id: number;
-    direction: string;
-    amount: number;
-    content: string;
-    note: string | null;
-    created_at: string;
-  }>(
-    "SELECT id, direction, amount, content, note, created_at FROM bank_txns WHERE matched_kind IS NULL ORDER BY id DESC LIMIT 20",
-  );
+  const open = openSession(now, overrides);
   const stat = (key: string, status: string) =>
     stats.find((s) => s.session_key === key && s.status === status);
 

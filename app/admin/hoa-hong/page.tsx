@@ -9,8 +9,7 @@ import { formatDate, vnToday } from "@/lib/time";
 import { generateCommission, markPayoutPaid } from "../actions";
 
 export default async function HoaHongPage({ searchParams }: PageProps<"/admin/hoa-hong">) {
-  await requireUser("admin");
-  const s = await getSettings();
+  const [, s] = await Promise.all([requireUser("admin"), getSettings()]);
   const flash = <Flash ok={await param(searchParams, "ok")} err={await param(searchParams, "err")} />;
   if (!s.season_start || !s.season_end)
     return (

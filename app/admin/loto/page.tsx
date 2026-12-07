@@ -8,12 +8,13 @@ import { lotoQuota } from "@/lib/loto";
 import { formatDate, isSessionClosed, vnToday } from "@/lib/time";
 
 export default async function LotoPage({ searchParams }: PageProps<"/admin/loto">) {
-  await requireUser("admin");
   const date = (await param(searchParams, "date")) || vnToday();
   const self = `/admin/loto?date=${date}`;
-  const drawn = await isLotoDrawn(date);
-  const closed = isSessionClosed(`${date}_C`, new Date(), await getOverrides([date]), (await getSettings()).sessions_closed);
-  const [perAgent, winners, agents] = await Promise.all([
+  const [, drawn, overrides, settings, perAgent, winners, agents] = await Promise.all([
+    requireUser("admin"),
+    isLotoDrawn(date),
+    getOverrides([date]),
+    getSettings(),
     all<{ agent_id: number; active: number; cancelled: number; confirmed: number | null }>(
       `SELECT l.agent_id,
          SUM(l.status = 'active') AS active, SUM(l.status = 'cancelled') AS cancelled,
@@ -24,6 +25,7 @@ export default async function LotoPage({ searchParams }: PageProps<"/admin/loto"
     all<LotoWin>("SELECT * FROM loto_codes WHERE date = ? AND drawn = 1 ORDER BY id", [date]),
     agentsById(),
   ]);
+  const closed = isSessionClosed(`${date}_C`, new Date(), overrides, settings.sessions_closed);
 
   return (
     <>

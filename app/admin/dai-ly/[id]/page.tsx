@@ -15,13 +15,14 @@ export default async function AgentDetailPage({
   params,
   searchParams,
 }: PageProps<"/admin/dai-ly/[id]">) {
-  await requireUser("admin");
-  const a = await first<User>(
-    `SELECT ${USER_COLS} FROM users WHERE id = ? AND role = 'agent'`,
-    [Number((await params).id)],
-  );
+  const id = Number((await params).id);
+  const [, a, encRow] = await Promise.all([
+    requireUser("admin"),
+    first<User>(`SELECT ${USER_COLS} FROM users WHERE id = ? AND role = 'agent'`, [id]),
+    first<{ password_enc: string | null }>("SELECT password_enc FROM users WHERE id = ? AND role = 'agent'", [id]),
+  ]);
   if (!a) notFound();
-  const enc = (await first<{ password_enc: string | null }>("SELECT password_enc FROM users WHERE id = ?", [a.id]))?.password_enc;
+  const enc = encRow?.password_enc;
   const password = enc ? decryptSecret(enc) : null;
   const [tiches, logs] = await Promise.all([
     all<{ id: number; session_key: string; total: number; status: string; txn_id: string; photo_key: string; lines: string; created_at: string }>(

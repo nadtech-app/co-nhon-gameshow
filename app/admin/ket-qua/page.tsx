@@ -8,20 +8,21 @@ import { all } from "@/lib/db";
 import { addDays, isSessionClosed, sessionKey, sessionLabel, vnToday } from "@/lib/time";
 
 export default async function KetQuaPage({ searchParams }: PageProps<"/admin/ket-qua">) {
-  await requireUser("admin");
   const date = (await param(searchParams, "date")) || vnToday();
   const self = `/admin/ket-qua?date=${date}`;
   const keys = [sessionKey(date, "S"), sessionKey(date, "C")];
   const assignKeys = [...keys, sessionKey(addDays(date, 1), "S"), sessionKey(addDays(date, 1), "C")];
-  const overrides = await getOverrides([date]);
-  const adminClosed = (await getSettings()).sessions_closed;
   const now = new Date();
 
-  const [draws, assigns, cau] = await Promise.all([
+  const [, overrides, settings, draws, assigns, cau] = await Promise.all([
+    requireUser("admin"),
+    getOverrides([date]),
+    getSettings(),
     all<{ session_key: string; animal: number; announced_at: string }>("SELECT * FROM draws WHERE session_key IN (?, ?)", keys),
     all<{ session_key: string; cau_id: number }>(`SELECT * FROM cau_thai_assign WHERE session_key IN (?, ?, ?, ?)`, assignKeys),
     all<{ id: number; content: string }>("SELECT id, content FROM cau_thai ORDER BY id"),
   ]);
+  const adminClosed = settings.sessions_closed;
 
   return (
     <>

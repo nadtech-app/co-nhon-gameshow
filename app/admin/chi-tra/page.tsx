@@ -25,29 +25,28 @@ import { confirmTich, markPayoutPaid, regenerateWinPayouts } from "../actions";
 export default async function ChiTraPage({
   searchParams,
 }: PageProps<"/admin/chi-tra">) {
-  await requireUser("admin");
   const date = (await param(searchParams, "date")) || vnToday();
   const slot = ((await param(searchParams, "slot")) || "S") as Slot;
   const key = sessionKey(date, slot);
   const status = (await param(searchParams, "status")) || "";
   const self = `/admin/chi-tra?date=${date}&slot=${slot}&status=${status}`;
 
-  const draw = await first<{ animal: number }>(
-    "SELECT animal FROM draws WHERE session_key = ?",
-    [key],
-  );
-  const payouts = await all<Payout>(
-    "SELECT * FROM payouts WHERE kind = 'win' AND ref = ? ORDER BY status, amount DESC",
-    [key],
-  );
-  const tiches = await all<Tich>(
-    "SELECT * FROM tiches WHERE session_key = ? ORDER BY status DESC, id DESC",
-    [key],
-  );
+  const [, draw, payouts, tiches, agents] = await Promise.all([
+    requireUser("admin"),
+    first<{ animal: number }>("SELECT animal FROM draws WHERE session_key = ?", [key]),
+    all<Payout>(
+      "SELECT * FROM payouts WHERE kind = 'win' AND ref = ? ORDER BY status, amount DESC",
+      [key],
+    ),
+    all<Tich>(
+      "SELECT * FROM tiches WHERE session_key = ? ORDER BY status DESC, id DESC",
+      [key],
+    ),
+    agentsById(),
+  ]);
   const shown = status ? tiches.filter((t) => t.status === status) : tiches;
   const sumTich = (s: string) =>
     tiches.filter((t) => t.status === s).reduce((a, t) => a + t.total, 0);
-  const agents = await agentsById();
   const total = payouts.reduce((a, p) => a + p.amount, 0);
   const paid = payouts
     .filter((p) => p.status === "paid")

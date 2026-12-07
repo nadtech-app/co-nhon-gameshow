@@ -5,8 +5,10 @@ import { all } from "@/lib/db";
 import { saveCauThai } from "../actions";
 
 export default async function CauThaiPage({ searchParams }: PageProps<"/admin/cau-thai">) {
-  await requireUser("admin");
-  const rows = await all<{ id: number; content: string }>("SELECT id, content FROM cau_thai ORDER BY id");
+  const [, rows] = await Promise.all([
+    requireUser("admin"),
+    all<{ id: number; content: string }>("SELECT id, content FROM cau_thai ORDER BY id"),
+  ]);
   return (
     <Card>
       <Title icon="fa-scroll">Ngân hàng câu thai (50 câu)</Title>

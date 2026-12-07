@@ -17,8 +17,8 @@ import { createAgent } from "../actions";
 export default async function DaiLyPage({
   searchParams,
 }: PageProps<"/admin/dai-ly">) {
-  await requireUser("admin");
-  const agents = [...(await agentsById()).values()];
+  const [, byId] = await Promise.all([requireUser("admin"), agentsById()]);
+  const agents = [...byId.values()];
   return (
     <>
       <Flash

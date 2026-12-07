@@ -56,8 +56,7 @@ function FigureTable({ file, sheet, head, rows, total }: { file?: string; sheet:
 }
 
 export default async function BaoCaoPage({ searchParams }: PageProps<"/admin/bao-cao">) {
-  await requireUser("admin");
-  const s = await getSettings();
+  const [, s] = await Promise.all([requireUser("admin"), getSettings()]);
   const from = (await param(searchParams, "from")) || s.season_start || vnToday();
   const to = (await param(searchParams, "to")) || vnToday();
   const slot = (await param(searchParams, "slot")) || "";

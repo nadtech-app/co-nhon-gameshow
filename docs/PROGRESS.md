@@ -1,6 +1,11 @@
 # PROGRESS — Nhật ký bàn giao giữa các phiên
 > Cuối mỗi phiên thêm 1 mục lên ĐẦU. Phiên mới đọc mục trên cùng để làm tiếp.
 
+## 2026-12-07 (lần 20) — Tăng tốc trang admin
+- **Nguyên nhân chậm:** function Vercel chạy ở iad1 (Mỹ) trong khi D1 ở APAC; mỗi câu SQL là 1 HTTP request tới D1 REST API (~0.3–0.6s); các trang chờ query lần lượt (tổng quan 5 lượt).
+- **Đã làm:** `vercel.json` `regions: ["sin1"]`; `getUser` bọc React `cache()` (layout + trang dùng chung 1 query); mọi trang admin gộp `requireUser` + query vào `Promise.all` (tổng quan 5→2 lượt, chi trả/loto/kết quả/tịch/in còn 1 lượt).
+- **Bước tiếp theo:** deploy rồi đo lại (header `x-vercel-id` phải có `sin1`). Còn chậm hoặc gặp lỗi 429 (REST API giới hạn ~1200 req/5 phút) → cân nhắc Worker có binding D1 làm proxy, cần ADR thay ADR 0001.
+
 ## 2026-12-07 (lần 19) — Xuất Excel mọi trang
 - **Đã làm:** nút "Xuất Excel" chung ở layout admin (đầu trang) và đại lý (header), chỉ hiện khi trang có `table[data-sheet]`. `components/export-table.tsx` = bảng ẩn (ô số là số thật). Đã thêm cho: admin tổng quan, tịch, chi trả, kết quả, loto, hoa hồng (+ chi tiết), báo cáo, nhật ký, đại lý (+ chi tiết, không xuất mật khẩu), câu thai; đại lý trang chủ, Mua, nộp tịch, lịch sử, chi tiết tịch. Bỏ qua: đăng nhập, hồ sơ, cài đặt, trang in.
 - **Chưa kiểm:** chưa mở trình duyệt bấm xuất từng trang; lint + build + test qua.

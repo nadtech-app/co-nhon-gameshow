@@ -11,15 +11,17 @@ import { sessionKey, sessionLabel, vnToday, type Slot } from "@/lib/time";
 import { confirmTich } from "../actions";
 
 export default async function AdminTichPage({ searchParams }: PageProps<"/admin/tich">) {
-  await requireUser("admin");
   const date = (await param(searchParams, "date")) || vnToday();
   const slot = ((await param(searchParams, "slot")) || "S") as Slot;
   const status = (await param(searchParams, "status")) || "";
   const key = sessionKey(date, slot);
   const self = `/admin/tich?date=${date}&slot=${slot}&status=${status}`;
 
-  const tiches = await all<Tich>(`SELECT * FROM tiches WHERE session_key = ? ${status ? "AND status = ?" : ""} ORDER BY status DESC, id DESC`, status ? [key, status] : [key]);
-  const agents = await agentsById();
+  const [, tiches, agents] = await Promise.all([
+    requireUser("admin"),
+    all<Tich>(`SELECT * FROM tiches WHERE session_key = ? ${status ? "AND status = ?" : ""} ORDER BY status DESC, id DESC`, status ? [key, status] : [key]),
+    agentsById(),
+  ]);
   const sum = (s: string) => tiches.filter((t) => t.status === s).reduce((a, t) => a + t.total, 0);
 
   return (

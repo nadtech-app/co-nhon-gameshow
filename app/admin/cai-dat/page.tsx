@@ -7,8 +7,8 @@ import { getBanks } from "@/lib/vietqr";
 import { deleteOverride, saveAdminBank, saveOverride, saveSeason } from "../actions";
 
 export default async function CaiDatPage({ searchParams }: PageProps<"/admin/cai-dat">) {
-  await requireUser("admin");
-  const [s, banks, overrides] = await Promise.all([
+  const [, s, banks, overrides] = await Promise.all([
+    requireUser("admin"),
     getSettings(),
     getBanks(),
     all<Override>("SELECT * FROM session_overrides WHERE date >= ? ORDER BY date, slot", [vnToday()]),
