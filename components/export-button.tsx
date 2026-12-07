@@ -33,6 +33,17 @@ export function sheetName(name: string, used: Set<string>) {
   return n;
 }
 
+/** Xuất mọi bảng data-sheet trong trang ra 1 file .xlsx (mỗi bảng 1 sheet). */
+export async function exportTables(pathname: string, fileName?: string) {
+  const XLSX = await loadSheetJs();
+  const tables = [...document.querySelectorAll<HTMLTableElement>(SELECTOR)];
+  const wb = XLSX.utils.book_new();
+  const used = new Set<string>();
+  for (const t of tables) XLSX.utils.book_append_sheet(wb, XLSX.utils.table_to_sheet(t, { raw: true }), sheetName(t.dataset.sheet!, used));
+  const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Ho_Chi_Minh" });
+  XLSX.writeFile(wb, fileName ?? tables[0]?.dataset.file ?? `${pathname.split("/").filter(Boolean).join("_") || "trang-chu"}_${today}.xlsx`);
+}
+
 /**
  * Nút xuất Excel dùng chung ở layout: gom mọi bảng có data-sheet trong trang (mỗi bảng 1 sheet).
  * Trang không có bảng nào → không hiện nút. Tên file lấy từ data-file của bảng đầu, mặc định theo đường dẫn.
@@ -53,13 +64,7 @@ export function ExportButton({ className }: { className: string }) {
   async function onClick() {
     setBusy(true);
     try {
-      const XLSX = await loadSheetJs();
-      const tables = [...document.querySelectorAll<HTMLTableElement>(SELECTOR)];
-      const wb = XLSX.utils.book_new();
-      const used = new Set<string>();
-      for (const t of tables) XLSX.utils.book_append_sheet(wb, XLSX.utils.table_to_sheet(t, { raw: true }), sheetName(t.dataset.sheet!, used));
-      const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Ho_Chi_Minh" });
-      XLSX.writeFile(wb, tables[0]?.dataset.file ?? `${pathname.split("/").filter(Boolean).join("_") || "trang-chu"}_${today}.xlsx`);
+      await exportTables(pathname);
     } catch (e) {
       alert((e as Error).message);
     } finally {

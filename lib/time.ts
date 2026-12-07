@@ -84,3 +84,9 @@ export function sessionLabel(key: string): string {
 }
 
 export const formatDate = (date: string) => date.split("-").reverse().join("/");
+
+/** Tên file Excel tịch mới: `08-12-2026 A001 - Sáng - 0042.xlsx` (id tịch, đủ 4 số; trên 9999 thì dài hơn, vẫn duy nhất). */
+export function tichFileName(date: string, slot: Slot, agentCode: string | null | undefined, id: number): string {
+  const [y, m, d] = date.split("-");
+  return `${d}-${m}-${y} ${agentCode ?? ""} - ${SLOT_LABEL[slot]} - ${String(id).padStart(4, "0")}.xlsx`;
+}

@@ -1,3 +1,5 @@
+import { AutoExportNewTich } from "@/components/auto-export-tich";
+import { AutoRefresh } from "@/components/auto-refresh";
 import { ConfirmButton } from "@/components/confirm-button";
 import { ExportTable } from "@/components/export-table";
 import { SessionPicker } from "@/components/session-picker";
@@ -7,7 +9,7 @@ import { requireUser, STAFF } from "@/lib/auth";
 import { agentScope, agentsById, type Tich } from "@/lib/data";
 import { all } from "@/lib/db";
 import { parseLines } from "@/lib/settlement";
-import { sessionKey, sessionLabel, vnToday, type Slot } from "@/lib/time";
+import { sessionKey, sessionLabel, tichFileName, vnToday, type Slot } from "@/lib/time";
 import { confirmTich } from "../actions";
 
 export default async function AdminTichPage({ searchParams }: PageProps<"/admin/tich">) {
@@ -23,6 +25,7 @@ export default async function AdminTichPage({ searchParams }: PageProps<"/admin/
     all<Tich>(`SELECT * FROM tiches WHERE session_key = ?${scope} ORDER BY status DESC, id DESC`, [key, ...sp]),
     agentsById(u),
   ]);
+  const newest = allTiches.reduce<Tich | undefined>((m, t) => (!m || t.id > m.id ? t : m), undefined);
   const sum = (s: string) => allTiches.filter((t) => t.status === s).reduce((a, t) => a + t.total, 0);
   // Bắt buộc: hiện mọi đại lý, chưa nộp thì ghi "Chưa nộp tịch" — chỉ lọc khi người dùng tự chọn.
   const submitted = new Set(allTiches.map((t) => t.agent_id));
@@ -35,6 +38,8 @@ export default async function AdminTichPage({ searchParams }: PageProps<"/admin/
       <Title icon="fa-file-invoice-dollar">Tịch {sessionLabel(key)}</Title>
       <Flash ok={await param(searchParams, "ok")} err={await param(searchParams, "err")} />
       <SessionPicker date={date} slot={slot} />
+      {date === vnToday() && <AutoRefresh />}
+      <AutoExportNewTich userId={u.id} maxId={newest?.id ?? 0} fileName={newest ? tichFileName(date, slot, agents.get(newest.agent_id)?.agent_code, newest.id) : ""} />
       <div className="mb-3 flex flex-wrap gap-2 text-sm">
         {[
           ["", "Tất cả"],

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { isCauThaiVisible, isSessionClosed, openSession, prevSessionKey, vnParts } from "./time";
+import { isCauThaiVisible, isSessionClosed, openSession, prevSessionKey, tichFileName, vnParts } from "./time";
 
 // Giờ VN → Date (UTC = VN − 7h)
 const vn = (date: string, hhmm: string) => new Date(`${date}T${hhmm}:00+07:00`);
@@ -61,4 +61,9 @@ describe("câu thai", () => {
     expect(isCauThaiVisible("2027-01-01_C", new Set(), "2027-01-01")).toBe(false);
     expect(isCauThaiVisible("2026-12-31_C", new Set(), "2027-01-01")).toBe(false);
   });
+});
+
+test("tên file Excel tịch mới", () => {
+  expect(tichFileName("2026-12-08", "S", "A001", 42)).toBe("08-12-2026 A001 - Sáng - 0042.xlsx");
+  expect(tichFileName("2026-12-08", "C", "A001", 12345)).toBe("08-12-2026 A001 - Chiều - 12345.xlsx");
 });
