@@ -1,17 +1,19 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { deleteLog } from "../actions";
 import { animalLabel, linesLabel } from "@/lib/animals";
 import { formatVnd } from "@/lib/money";
 import type { AgentEvent } from "@/lib/firestore";
 
-type Doc = { agent_code: string; agent_name: string; events?: (AgentEvent & { at: string })[] };
+type Doc = { id: string; agent_code: string; agent_name: string; events?: (AgentEvent & { at: string })[] };
 
 const TYPE: Record<AgentEvent["type"], [string, string]> = {
   bet: ["Bán cược", "bg-green-100 text-green-800"],
   delete_bet: ["Xoá cược", "bg-red-100 text-red-800"],
   edit_code: ["Sửa mã", "bg-amber-100 text-amber-800"],
   tich: ["Nộp tịch", "bg-blue-100 text-blue-800"],
+  bank_in: ["Tiền vào", "bg-emerald-100 text-emerald-800"],
 };
 
 /** Nghe SSE /admin/nhat-ky/stream. Lỗi chỉ hiện trạng thái, không ảnh hưởng trang khác. */
@@ -35,8 +37,14 @@ export function LiveLog({ date }: { date: string }) {
   }, [date]);
 
   const rows = docs
-    .flatMap((d) => (d.events ?? []).map((e) => ({ ...e, agent: `${d.agent_code} · ${d.agent_name}` })))
+    .flatMap((d) => (d.events ?? []).map((e) => ({ ...e, docId: d.id, agent: `${d.agent_code} · ${d.agent_name}` })))
     .sort((a, b) => b.at.localeCompare(a.at));
+
+  async function remove(docId: string, at: string, type: string) {
+    if (!confirm("Xoá dòng log này?")) return;
+    const err = await deleteLog(docId, at, type);
+    if (err) alert(`Xoá không được: ${err}`);
+  }
 
   return (
     <>
@@ -54,10 +62,17 @@ export function LiveLog({ date }: { date: string }) {
                   <span className={`mr-1 rounded px-1.5 py-0.5 text-xs font-semibold ${TYPE[r.type][1]}`}>{TYPE[r.type][0]}</span>
                   <b>{r.agent}</b>
                 </span>
-                <time className="text-xs text-slate-500">{new Date(r.at).toLocaleTimeString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}</time>
+                <span className="flex shrink-0 items-center gap-2">
+                  <time className="text-xs text-slate-500">{new Date(r.at).toLocaleTimeString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}</time>
+                  <button type="button" onClick={() => remove(r.docId, r.at, r.type)} className="rounded px-1.5 text-slate-400 hover:bg-red-50 hover:text-red-700" aria-label="Xoá log">
+                    <i className="fa-solid fa-trash-can text-xs" aria-hidden="true" />
+                  </button>
+                </span>
               </div>
               <p className="mt-1 text-slate-700">
-                {r.type === "edit_code"
+                {r.type === "bank_in"
+                  ? `${formatVnd(r.amount)} · "${r.content}" · ${r.status === "matched" ? "Đã khớp tịch" : r.note ?? "Chưa khớp"}`
+                  : r.type === "edit_code"
                   ? `Mã ${r.numbers} → ${r.player_name} (${r.player_phone})`
                   : r.type === "tich"
                   ? `Mã GD ${r.txn_id} · ${linesLabel(r.lines)} · ${formatVnd(r.amount)}`

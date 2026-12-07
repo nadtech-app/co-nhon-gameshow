@@ -54,11 +54,12 @@ export function openSession(now: Date, overrides: Override[]): SessionInfo | nul
   return sessionsFor(date, overrides).find((s) => minutes >= toMinutes(s.start) && minutes < toMinutes(s.end)) ?? null;
 }
 
-export function isSessionClosed(key: string, now: Date, overrides: Override[]): boolean {
+/** `adminClosed`: admin đang đóng phiên → đợt đã bắt đầu coi như kết thúc (được công bố, chi trả). */
+export function isSessionClosed(key: string, now: Date, overrides: Override[], adminClosed = false): boolean {
   const s = sessionInfo(key, overrides);
   if (!s) return false;
   const { date, minutes } = vnParts(now);
-  return date > s.date || (date === s.date && minutes >= toMinutes(s.end));
+  return date > s.date || (date === s.date && minutes >= toMinutes(adminClosed ? s.start : s.end));
 }
 
 export function prevSessionKey(key: string): string {

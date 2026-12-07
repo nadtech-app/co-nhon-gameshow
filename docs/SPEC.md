@@ -26,7 +26,7 @@ Web app nội bộ quản lý gameshow Cổ Nhơn cho **Admin** và **Đại lý
 - **Chi hoa hồng cuối mùa:** sau khi mùa kết thúc, admin xuất danh sách chi hoa hồng cho từng đại lý (PDF + QR + transaction id, webhook tiền ra → "đã chi"), giống chi trả trúng thưởng.
 - **Admin** (tài khoản cố định `admin@gmail.com`) tạo đại lý: mã đại lý, thông tin; sau đó bấm nút sinh username (theo mã đại lý) + mật khẩu ngẫu nhiên, mật khẩu chỉ hiện 1 lần (bấm lại = đặt lại). **Đại lý** tự cập nhật: SĐT Zalo, SĐT, email, ngân hàng (**dropdown**, không nhập tay), STK nhận tiền, địa chỉ (tùy chọn), ảnh CCCD (tùy chọn).
 
-- **Đóng phiên khẩn cấp + tạm khoá đại lý:** admin bấm "Đóng phiên" ở trang tổng quan → mọi đại lý không ghi cược, nộp tịch, sửa mã loto được (vẫn xem lịch sử, kết quả) cho tới khi admin "Mở lại phiên"; mở lại vẫn theo khung giờ. Admin "Tạm khoá thao tác" từng đại lý (nghi gian lận) → đại lý đó bị chặn giống vậy, vẫn đăng nhập xem được. Không ảnh hưởng tiền: tịch đã nộp vẫn được webhook xác nhận, kết toán/chi trả/hoa hồng giữ nguyên.
+- **Đóng phiên khẩn cấp + tạm khoá đại lý:** admin bấm "Đóng phiên" ở trang tổng quan → mọi đại lý không ghi cược, nộp tịch, sửa mã loto được (vẫn xem lịch sử, kết quả) cho tới khi admin "Mở lại phiên"; mở lại vẫn theo khung giờ. Admin "Tạm khoá thao tác" từng đại lý (nghi gian lận) → đại lý đó bị chặn giống vậy, vẫn đăng nhập xem được. Không ảnh hưởng tiền: tịch đã nộp vẫn được webhook xác nhận, kết toán/chi trả/hoa hồng giữ nguyên. Khi đang đóng phiên, đợt đã bắt đầu coi như đã kết thúc: admin công bố kết quả (sinh chi trả thưởng) / xổ loto được ngay, không phải chờ hết giờ.
 
 - **Nhật ký realtime + thông báo** ([ADR 0006](adr/0006-firebase-log-va-thong-bao.md)): bán cược, xoá dòng ghi cược, sửa tên/SĐT trên mã loto, nộp tịch được sao lên Firestore (1 doc / đại lý / ngày); admin xem trang Nhật ký cập nhật trực tiếp. Thông báo FCM: đại lý nộp tịch → admin; khoản chi "đã chi" → đại lý. Firebase lỗi không được ảnh hưởng chức năng khác.
 
@@ -84,6 +84,8 @@ Web app nội bộ quản lý gameshow Cổ Nhơn cho **Admin** và **Đại lý
 | 2026-12-07 | Ghi cược không ràng buộc khi submit: họ tên/SĐT/con/tiền đều tuỳ chọn, nhập tự do (migration 0003 nới CHECK bet_logs) | Chủ dự án |
 | 2026-12-07 | Ghi cược: 1 người chơi nhập tiền nhiều con trên lưới 36 ô, lưu 1 lần → 1 dòng sổ (`lines` JSON, migration 0004); số mã loto = floor(**tổng tiền** lần ghi/100K); xoá dòng = huỷ cả lần ghi + mã | Chủ dự án |
 | 2026-12-07 | Admin đóng phiên khẩn cấp (mọi đại lý) + tạm khoá thao tác từng đại lý; chỉ chặn ghi cược/nộp tịch/sửa mã loto, không đổi tiền | Chủ dự án |
+| 2026-12-07 | Đang đóng phiên khẩn cấp → đợt đã bắt đầu coi như kết thúc, được công bố kết quả và chi trả thưởng | Chủ dự án |
+| 2026-12-07 | Webhook luôn lưu giao dịch bất kể trạng thái phiên/đại lý; GD không khớp lưu lý do (`bank_txns.note`, migration 0005) hiện ở danh sách chưa khớp; mọi GD tiền vào mới ghi log realtime ("Tiền vào"); admin xoá được từng dòng nhật ký realtime | Chủ dự án |
 | 2026-12-07 | Log hoạt động đại lý lên Firestore + trang Nhật ký realtime; thông báo FCM (nộp tịch → admin, đã chi → đại lý); Firebase lỗi không chặn app | [ADR 0006](adr/0006-firebase-log-va-thong-bao.md) |
 
 ## Câu hỏi mở

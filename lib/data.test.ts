@@ -63,6 +63,8 @@ describe("webhook tiền vào → xác nhận tịch", () => {
     await addTich("2027-01-01_S", { 3: 50_000 }, "222222");
     expect((await bank("r2", "in", 49_000, "222222")).status).toBe("unmatched");
     expect((await first<{ status: string }>("SELECT status FROM tiches WHERE txn_id = '222222'"))?.status).toBe("pending");
+    expect((await first<{ note: string }>("SELECT note FROM bank_txns WHERE ref = 'r2'"))?.note).toMatch(/^Sai số tiền: mã 222222/);
+    expect((await bank("r3", "in", 10_000, "chuyen tien")).note).toBe("Nội dung không có mã 6 số");
   });
 });
 

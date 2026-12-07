@@ -13,6 +13,7 @@ import {
   setSetting,
 } from "@/lib/data";
 import { first, run } from "@/lib/db";
+import { deleteLogEvent } from "@/lib/firestore";
 import { hashPassword } from "@/lib/password";
 import { notifyPayoutPaid } from "@/lib/push";
 import { isSessionClosed, parseSessionKey, vnToday } from "@/lib/time";
@@ -47,6 +48,18 @@ export async function confirmTich(form: FormData) {
   );
 }
 
+// ---------- nhật ký realtime ----------
+/** Gọi từ client (LiveLog); trả lỗi thay vì redirect để trang SSE không bị tải lại. */
+export async function deleteLog(id: string, at: string, type: string): Promise<string | null> {
+  await requireUser("admin");
+  try {
+    await deleteLogEvent(id, at, type);
+    return null;
+  } catch (e) {
+    return (e as Error).message;
+  }
+}
+
 // ---------- đóng/mở phiên khẩn cấp ----------
 export async function setSessionsClosed(form: FormData) {
   await requireUser("admin");
@@ -67,7 +80,7 @@ export async function announceDraw(form: FormData) {
   const to = back(form, "/admin/ket-qua");
   const p = parseSessionKey(key);
   if (!p || !isAnimal(animal)) go(to, { err: "Chọn con trúng" });
-  if (!isSessionClosed(key, new Date(), await getOverrides([p!.date])))
+  if (!isSessionClosed(key, new Date(), await getOverrides([p!.date]), (await getSettings()).sessions_closed === "1"))
     go(to, { err: "Đợt chưa đóng, chưa được công bố" });
   const r = await run(
     "INSERT OR IGNORE INTO draws (session_key, animal, announced_by) VALUES (?, ?, ?)",
@@ -151,7 +164,7 @@ export async function drawLotoAction(form: FormData) {
   const date = str(form, "date");
   const to = back(form, `/admin/loto?date=${date}`);
   if (!DATE.test(date)) go("/admin/loto", { err: "Ngày không hợp lệ" });
-  if (!isSessionClosed(`${date}_C`, new Date(), await getOverrides([date])))
+  if (!isSessionClosed(`${date}_C`, new Date(), await getOverrides([date]), (await getSettings()).sessions_closed === "1"))
     go(to, { err: "Đợt chiều chưa đóng, chưa xổ loto được" });
   let n = 0;
   try {

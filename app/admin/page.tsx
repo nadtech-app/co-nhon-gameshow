@@ -91,9 +91,10 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
     direction: string;
     amount: number;
     content: string;
+    note: string | null;
     created_at: string;
   }>(
-    "SELECT id, direction, amount, content, created_at FROM bank_txns WHERE matched_kind IS NULL ORDER BY id DESC LIMIT 20",
+    "SELECT id, direction, amount, content, note, created_at FROM bank_txns WHERE matched_kind IS NULL ORDER BY id DESC LIMIT 20",
   );
   const stat = (key: string, status: string) =>
     stats.find((s) => s.session_key === key && s.status === status);
@@ -176,7 +177,7 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
               {sessionsFor(date, overrides).map((s) => {
                 const upcoming =
                   open?.key !== s.key &&
-                  !isSessionClosed(s.key, now, overrides);
+                  !isSessionClosed(s.key, now, overrides, closed);
                 const draw = draws.find((d) => d.session_key === s.key);
                 const pending = stat(s.key, "pending");
                 const confirmed = stat(s.key, "confirmed");
@@ -202,7 +203,7 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
                             <span className="font-semibold text-green-700">
                               Đang mở
                             </span>
-                          ) : isSessionClosed(s.key, now, overrides) ? (
+                          ) : isSessionClosed(s.key, now, overrides, closed) ? (
                             <span className="text-slate-500">Đã đóng</span>
                           ) : (
                             <span className="text-slate-500">Chưa mở</span>
@@ -247,7 +248,7 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
                             sessionKey={s.key}
                             back="/admin"
                             drawn={draw?.animal}
-                            closed={isSessionClosed(s.key, now, overrides)}
+                            closed={isSessionClosed(s.key, now, overrides, closed)}
                           />
                         </div>
                         {s.slot === "C" && (
@@ -261,7 +262,7 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
                               date={date}
                               back="/admin"
                               drawn={lotoDrawn}
-                              closed={isSessionClosed(s.key, now, overrides)}
+                              closed={isSessionClosed(s.key, now, overrides, closed)}
                               hasCodes={
                                 (lotoCount.find((l) => l.date === date)?.n ??
                                   0) > 0
@@ -338,6 +339,7 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
                     aria-hidden="true"
                   />
                   {t.content}
+                  {t.note && <span className="block text-xs text-red-700">{t.note}</span>}
                   <span className="block text-xs text-slate-500">
                     {t.created_at} UTC
                   </span>

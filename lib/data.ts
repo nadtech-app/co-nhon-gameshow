@@ -1,5 +1,7 @@
 import { randomInt } from "node:crypto";
 import { all, first, run } from "./db";
+import { BANK_LOG_AGENT, logAgentEvent } from "./firestore";
+import { formatVnd } from "./money";
 import { notifyPayoutPaid } from "./push";
 import { idsOverQuota, LOTO_PICK, lotoCount, lotoQuota, pickRandom, randomLotoNumbers } from "./loto";
 import { commissionLines, linesTotal, parseLines, sumLines, winAmount, type Lines } from "./settlement";
@@ -102,13 +104,14 @@ export async function reserveTxnCode(kind: "tich" | "payout"): Promise<string> {
 
 // ---------- khớp giao dịch ngân hàng ----------
 export type BankTxn = { provider: string; ref: string; direction: "in" | "out"; amount: number; content: string; raw: string };
-export type MatchResult = { status: "duplicate" | "matched" | "unmatched"; kind?: "tich" | "payout"; id?: number };
+export type MatchResult = { status: "duplicate" | "matched" | "unmatched"; kind?: "tich" | "payout"; id?: number; note?: string };
 
 /** Mọi dãy đúng 6 chữ số trong nội dung chuyển khoản (ngân hàng hay chèn thêm chữ). */
 export const extractCodes = (content: string) => [...new Set(content.match(/(?<!\d)\d{6}(?!\d)/g) ?? [])];
 
+/** Luôn lưu giao dịch (kể cả khi đóng phiên/khoá đại lý/không khớp); tiền vào mới nhận thì ghi log realtime. */
 export async function processBankTxn(t: BankTxn): Promise<MatchResult> {
-  await run("INSERT OR IGNORE INTO bank_txns (provider, ref, direction, amount, content, raw) VALUES (?, ?, ?, ?, ?, ?)", [
+  const ins = await run("INSERT OR IGNORE INTO bank_txns (provider, ref, direction, amount, content, raw) VALUES (?, ?, ?, ?, ?, ?)", [
     t.provider,
     t.ref,
     t.direction,
@@ -116,6 +119,15 @@ export async function processBankTxn(t: BankTxn): Promise<MatchResult> {
     t.content,
     t.raw,
   ]);
+  const res = await matchBankTxn(t);
+  if (t.direction === "in" && ins.changes) {
+    const { amount, content, ref, provider } = t;
+    logAgentEvent(BANK_LOG_AGENT, vnToday(), { type: "bank_in", provider, ref, amount, content, status: res.status, note: res.note ?? null });
+  }
+  return res;
+}
+
+async function matchBankTxn(t: BankTxn): Promise<MatchResult> {
   const logged = await first<{ matched_kind: string | null }>("SELECT matched_kind FROM bank_txns WHERE provider = ? AND ref = ?", [
     t.provider,
     t.ref,
@@ -127,7 +139,8 @@ export async function processBankTxn(t: BankTxn): Promise<MatchResult> {
     kind === "tich"
       ? "UPDATE tiches SET status = 'confirmed', confirmed_at = CURRENT_TIMESTAMP, confirmed_by = 'bank', bank_ref = ? WHERE txn_id = ? AND total = ? AND status = 'pending' RETURNING id"
       : "UPDATE payouts SET status = 'paid', paid_at = CURRENT_TIMESTAMP, paid_by = 'bank', bank_ref = ? WHERE txn_id = ? AND amount = ? AND status = 'pending' RETURNING id";
-  for (const code of extractCodes(t.content)) {
+  const codes = extractCodes(t.content);
+  for (const code of codes) {
     const [hit] = await all<{ id: number }>(sql, [t.ref, code, t.amount]);
     if (hit) {
       await run("UPDATE bank_txns SET matched_kind = ?, matched_id = ? WHERE provider = ? AND ref = ?", [kind, hit.id, t.provider, t.ref]);
@@ -135,7 +148,22 @@ export async function processBankTxn(t: BankTxn): Promise<MatchResult> {
       return { status: "matched", kind, id: hit.id };
     }
   }
-  return { status: "unmatched" };
+  const note = await unmatchedNote(kind, codes, t.amount);
+  await run("UPDATE bank_txns SET note = ? WHERE provider = ? AND ref = ?", [note, t.provider, t.ref]);
+  return { status: "unmatched", note };
+}
+
+async function unmatchedNote(kind: "tich" | "payout", codes: string[], amount: number): Promise<string> {
+  if (!codes.length) return "Nội dung không có mã 6 số";
+  const [table, total] = kind === "tich" ? ["tiches", "total"] : ["payouts", "amount"];
+  const rows = await all<{ txn_id: string; total: number; status: string }>(
+    `SELECT txn_id, ${total} AS total, status FROM ${table} WHERE txn_id IN (${codes.map(() => "?").join(",")})`,
+    codes,
+  );
+  if (!rows.length) return `Mã ${codes.join(", ")} không khớp ${kind === "tich" ? "tịch" : "khoản chi"} nào`;
+  const pending = rows.find((r) => r.status === "pending");
+  if (pending) return `Sai số tiền: mã ${pending.txn_id} cần ${formatVnd(pending.total)}, nhận ${formatVnd(amount)}`;
+  return `Mã ${rows[0].txn_id} đã ${kind === "tich" ? "xác nhận" : "chi"} trước đó`;
 }
 
 // ---------- tịch ----------

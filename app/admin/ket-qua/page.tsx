@@ -2,7 +2,7 @@ import { AnnounceForm, CauThaiForm } from "@/components/draw-forms";
 import { btnSm, Card, Flash, input, param, Title } from "@/components/ui";
 import { animalLabel } from "@/lib/animals";
 import { requireUser } from "@/lib/auth";
-import { getOverrides } from "@/lib/data";
+import { getOverrides, getSettings } from "@/lib/data";
 import { all } from "@/lib/db";
 import { addDays, isSessionClosed, sessionKey, sessionLabel, vnToday } from "@/lib/time";
 
@@ -13,6 +13,7 @@ export default async function KetQuaPage({ searchParams }: PageProps<"/admin/ket
   const keys = [sessionKey(date, "S"), sessionKey(date, "C")];
   const assignKeys = [...keys, sessionKey(addDays(date, 1), "S"), sessionKey(addDays(date, 1), "C")];
   const overrides = await getOverrides([date]);
+  const adminClosed = (await getSettings()).sessions_closed === "1";
   const now = new Date();
 
   const [draws, assigns, cau] = await Promise.all([
@@ -31,7 +32,7 @@ export default async function KetQuaPage({ searchParams }: PageProps<"/admin/ket
 
       {keys.map((key) => {
         const draw = draws.find((d) => d.session_key === key);
-        const closed = isSessionClosed(key, now, overrides);
+        const closed = isSessionClosed(key, now, overrides, adminClosed);
         return (
           <Card key={key}>
             <Title icon="fa-trophy">Kết quả {sessionLabel(key)}</Title>

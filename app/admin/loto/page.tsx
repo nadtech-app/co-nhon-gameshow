@@ -1,7 +1,7 @@
 import { LotoDrawForm, type LotoWin, LotoWinners } from "@/components/draw-forms";
 import { btnSm, Card, Empty, Flash, input, param, Title } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
-import { agentsById, getOverrides, isLotoDrawn } from "@/lib/data";
+import { agentsById, getOverrides, getSettings, isLotoDrawn } from "@/lib/data";
 import { all } from "@/lib/db";
 import { lotoQuota } from "@/lib/loto";
 import { formatDate, isSessionClosed, vnToday } from "@/lib/time";
@@ -11,7 +11,7 @@ export default async function LotoPage({ searchParams }: PageProps<"/admin/loto"
   const date = (await param(searchParams, "date")) || vnToday();
   const self = `/admin/loto?date=${date}`;
   const drawn = await isLotoDrawn(date);
-  const closed = isSessionClosed(`${date}_C`, new Date(), await getOverrides([date]));
+  const closed = isSessionClosed(`${date}_C`, new Date(), await getOverrides([date]), (await getSettings()).sessions_closed === "1");
   const [perAgent, winners, agents] = await Promise.all([
     all<{ agent_id: number; active: number; cancelled: number; confirmed: number | null }>(
       `SELECT l.agent_id,

@@ -30,7 +30,7 @@ export async function GET(req: Request) {
         .collection(LOG_COLLECTION)
         .where("date", "==", day)
         .onSnapshot(
-          (snap) => send("logs", snap.docs.map((d) => d.data())),
+          (snap) => send("logs", snap.docs.map((d) => ({ ...d.data(), id: d.id }))),
           (err) => {
             console.error("[firestore] onSnapshot lỗi", err);
             send("fail", "Mất kết nối Firestore");
