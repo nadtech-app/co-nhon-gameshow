@@ -1,6 +1,7 @@
 "use server";
 
 import { randomBytes, randomInt } from "node:crypto";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { isAnimal } from "@/lib/animals";
 import { requireUser } from "@/lib/auth";
@@ -14,7 +15,7 @@ import {
 } from "@/lib/data";
 import { first, run } from "@/lib/db";
 import { deleteLogEvent } from "@/lib/firestore";
-import { hashPassword } from "@/lib/password";
+import { encryptSecret, hashPassword } from "@/lib/password";
 import { notifyPayoutPaid } from "@/lib/push";
 import { isSessionClosed, parseSessionKey, vnToday } from "@/lib/time";
 import { getBanks } from "@/lib/vietqr";
@@ -214,7 +215,7 @@ export async function createAgent(form: FormData) {
   });
 }
 
-/** Sinh username (theo mã đại lý) + mật khẩu ngẫu nhiên. Bấm lại = đặt lại mật khẩu. Mật khẩu chỉ hiện 1 lần. */
+/** Sinh username (theo mã đại lý) + mật khẩu ngẫu nhiên. Bấm lại = đặt lại mật khẩu. Lưu thêm bản mã hoá để admin xem lại (ADR 0008). */
 export async function generateAgentLogin(
   _prev: unknown,
   form: FormData,
@@ -240,11 +241,13 @@ export async function generateAgentLogin(
     { length: 8 },
     () => abc[randomInt(abc.length)],
   ).join("");
-  await run("UPDATE users SET username = ?, password_hash = ? WHERE id = ?", [
+  await run("UPDATE users SET username = ?, password_hash = ?, password_enc = ? WHERE id = ?", [
     username,
     await hashPassword(password),
+    encryptSecret(password),
     id,
   ]);
+  revalidatePath(`/admin/dai-ly/${id}`);
   return { username, password };
 }
 

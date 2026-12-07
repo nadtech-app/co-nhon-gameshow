@@ -5,6 +5,7 @@ import { sessionLabel } from "@/lib/time";
 import { requireUser } from "@/lib/auth";
 import { USER_COLS, type User } from "@/lib/data";
 import { all, first } from "@/lib/db";
+import { decryptSecret } from "@/lib/password";
 import { AgentLoginButton } from "@/components/agent-login-button";
 import { updateAgent } from "../../actions";
 
@@ -18,9 +19,11 @@ export default async function AgentDetailPage({
     [Number((await params).id)],
   );
   if (!a) notFound();
+  const enc = (await first<{ password_enc: string | null }>("SELECT password_enc FROM users WHERE id = ?", [a.id]))?.password_enc;
+  const password = enc ? decryptSecret(enc) : null;
   const [tiches, logs] = await Promise.all([
-    all<{ id: number; session_key: string; total: number; status: string; txn_id: string; photo_key: string; created_at: string }>(
-      "SELECT id, session_key, total, status, txn_id, photo_key, created_at FROM tiches WHERE agent_id = ? ORDER BY id DESC LIMIT 100",
+    all<{ id: number; session_key: string; total: number; status: string; txn_id: string; photo_key: string; lines: string; created_at: string }>(
+      "SELECT id, session_key, total, status, txn_id, photo_key, lines, created_at FROM tiches WHERE agent_id = ? ORDER BY id DESC LIMIT 100",
       [a.id],
     ),
     all<{ id: number; session_key: string; player_name: string; player_phone: string; lines: string; amount: number; deleted: number }>(
@@ -95,6 +98,16 @@ export default async function AgentDetailPage({
       </Card>
       <Card>
         <Title icon="fa-key">Tài khoản đăng nhập</Title>
+        {!a.username.startsWith("_") && (
+          <dl className="mb-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+            <dt className="text-slate-500">Username</dt>
+            <dd className="font-mono font-bold select-all">{a.username}</dd>
+            <dt className="text-slate-500">Mật khẩu</dt>
+            <dd className={password ? "font-mono font-bold select-all" : "text-slate-500"}>
+              {password ?? "chưa lưu (tạo trước khi có tính năng xem lại) — bấm Tạo lại mật khẩu"}
+            </dd>
+          </dl>
+        )}
         <AgentLoginButton id={a.id} hasLogin={!a.username.startsWith("_")} />
       </Card>
       <Card>
@@ -136,6 +149,7 @@ export default async function AgentDetailPage({
                       ảnh tịch
                     </a>
                   </span>
+                  <span className="block text-slate-700">{linesLabel(JSON.parse(t.lines))}</span>
                 </span>
                 <span className="flex shrink-0 items-center gap-2">
                   {formatVnd(t.total)} <Badge status={t.status} />

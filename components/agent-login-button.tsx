@@ -5,7 +5,7 @@ import { useActionState } from "react";
 import { generateAgentLogin } from "@/app/admin/actions";
 import { btn } from "@/components/ui";
 
-/** Sinh username/mật khẩu cho đại lý; mật khẩu chỉ hiện ngay sau khi bấm (DB chỉ lưu hash). */
+/** Sinh username/mật khẩu cho đại lý; admin xem lại ở trang chi tiết đại lý. */
 export function AgentLoginButton({ id, hasLogin }: { id: number; hasLogin: boolean }) {
   const [state, action, pending] = useActionState(generateAgentLogin, {});
   return (
@@ -20,8 +20,7 @@ export function AgentLoginButton({ id, hasLogin }: { id: number; hasLogin: boole
           <p>
             Mật khẩu: <b className="font-mono select-all">{state.password}</b>
           </p>
-          <p className="mt-1 text-xs">Gửi cho đại lý ngay — mật khẩu sẽ không hiện lại.</p>
-        </div>
+                  </div>
       )}
       {state.err && <p className="text-sm text-red-700">{state.err}</p>}
       <button

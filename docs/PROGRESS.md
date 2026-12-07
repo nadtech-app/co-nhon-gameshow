@@ -1,6 +1,11 @@
 # PROGRESS — Nhật ký bàn giao giữa các phiên
 > Cuối mỗi phiên thêm 1 mục lên ĐẦU. Phiên mới đọc mục trên cùng để làm tiếp.
 
+## 2026-12-07 (lần 11) — Admin xem lại mật khẩu đại lý
+- **Đã làm:** [ADR 0008](adr/0008-admin-xem-lai-mat-khau.md): cột `users.password_enc` (migration 0006), mật khẩu đại lý mã hoá AES-256-GCM (khoá từ `SESSION_SECRET`); trang chi tiết đại lý hiện username + mật khẩu. Đại lý cũ hiện "chưa lưu" → bấm Tạo lại mật khẩu. Kèm: danh sách tịch ở chi tiết đại lý hiện các con.
+- **Bước tiếp:** chạy `npm run db:migrate` (0006) trên D1 **trước** khi deploy.
+- **Chưa kiểm:** chưa mở trình duyệt; lint + build + test qua.
+
 ## 2026-12-07 (lần 10) — Nhật ký realtime có nộp tịch
 - **Đã làm:** `submitTich` trước đây không ghi log Firestore → thêm event `tich` (mã GD, các con, tổng), trang Nhật ký hiện nhãn "Nộp tịch". SPEC mục Nhật ký thêm "nộp tịch".
 - **FCM:** kiểm tra bằng script: 2 token admin hợp lệ, gửi thử thành công 2/2. Lưu ý: token gắn theo thiết bị — đăng nhập đại lý trên cùng trình duyệt với admin sẽ chuyển token đó sang đại lý, admin không còn nhận thông báo trên máy đó.
