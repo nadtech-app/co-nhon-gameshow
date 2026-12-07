@@ -27,6 +27,13 @@ describe("khung giờ đợt", () => {
     expect(vnParts(vn("2027-01-02", "00:30")).date).toBe("2027-01-02");
   });
 
+  test("admin chỉnh giờ chiều chồng lên giờ sáng: đợt chiều mở", () => {
+    const o = [{ date: "2027-01-01", slot: "S" as const, start: "08:00", end: "15:00" }, { date: "2027-01-01", slot: "C" as const, start: "13:00", end: "18:00" }];
+    expect(openSession(vn("2027-01-01", "12:00"), o)?.slot).toBe("S");
+    expect(openSession(vn("2027-01-01", "13:00"), o)?.slot).toBe("C");
+    expect(openSession(vn("2027-01-01", "17:59"), o)?.slot).toBe("C");
+  });
+
   test("đợt đã đóng", () => {
     expect(isSessionClosed("2027-01-01_S", vn("2027-01-01", "13:29"), [])).toBe(false);
     expect(isSessionClosed("2027-01-01_S", vn("2027-01-01", "13:31"), [])).toBe(true);

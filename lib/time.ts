@@ -48,10 +48,10 @@ export function sessionInfo(key: string, overrides: Override[]): SessionInfo | n
   return p ? (sessionsFor(p.date, overrides).find((s) => s.slot === p.slot) ?? null) : null;
 }
 
-/** Đợt đang mở nhận cược, hoặc null. Mở từ start (gồm) tới end (không gồm). */
+/** Đợt đang mở nhận cược, hoặc null. Mở từ start (gồm) tới end (không gồm). Giờ 2 đợt chồng nhau thì đợt chiều thắng (chiều đã bắt đầu = sáng hết). */
 export function openSession(now: Date, overrides: Override[]): SessionInfo | null {
   const { date, minutes } = vnParts(now);
-  return sessionsFor(date, overrides).find((s) => minutes >= toMinutes(s.start) && minutes < toMinutes(s.end)) ?? null;
+  return sessionsFor(date, overrides).reverse().find((s) => minutes >= toMinutes(s.start) && minutes < toMinutes(s.end)) ?? null;
 }
 
 /** `closedKey`: đợt admin đã bấm đóng (settings.sessions_closed) → đợt đó coi như kết thúc ngay (được công bố, chi trả). */
