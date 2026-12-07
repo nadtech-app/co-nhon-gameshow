@@ -40,7 +40,7 @@ export default async function HoaHongPage({ searchParams }: PageProps<"/admin/ho
       <Title icon="fa-percent">Hoa hồng đại lý · mùa {formatDate(s.season_start)} → {formatDate(s.season_end)}</Title>
       {flash}
       <p className="mb-3 text-xs text-slate-500">
-        10% trên các con có tiền ≤ ngưỡng (con nhỏ nhất × 100/15, làm tròn lên nghìn), chỉ đợt có ≥ 21 con. Tính theo từng đợt, cộng dồn cả mùa, chi 1 lần sau khi mùa kết thúc.
+        10% trên các con có tiền ≤ ngưỡng (con nhỏ nhất × 100/15, làm tròn lên nghìn), chỉ đợt có ≥ 21 con. Tính theo từng đợt, cộng dồn cả mùa, chi 1 lần sau khi mùa kết thúc. Bấm tên đại lý để xem chi tiết từng con/phiên và xuất Excel.
       </p>
       <p className="mb-3 text-sm">
         Tạm tính: <b>{formatVnd(total)}</b> cho {preview.size} đại lý
@@ -68,7 +68,9 @@ export default async function HoaHongPage({ searchParams }: PageProps<"/admin/ho
             return (
               <li key={id} className="flex items-center justify-between gap-2 py-2">
                 <span className="min-w-0">
-                  <b>{a?.agent_code}</b> {a?.name}
+                  <Link href={`/admin/hoa-hong/${id}`} className="underline">
+                    <b>{a?.agent_code}</b> {a?.name}
+                  </Link>
                   {p && <span className="block font-mono text-xs text-slate-500">mã CK {p.txn_id}</span>}
                 </span>
                 <span className="flex shrink-0 items-center gap-2">

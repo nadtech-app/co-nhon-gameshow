@@ -1,6 +1,10 @@
 # PROGRESS — Nhật ký bàn giao giữa các phiên
 > Cuối mỗi phiên thêm 1 mục lên ĐẦU. Phiên mới đọc mục trên cùng để làm tiếp.
 
+## 2026-12-07 (lần 18) — Excel chi tiết hoa hồng từng đại lý
+- **Đã làm:** `/admin/hoa-hong` bấm tên đại lý → `/admin/hoa-hong/[id]`: bảng theo Ngày → phiên Sáng/Chiều → từng con (tiền mua, % HH 10%/0%, tiền HH), dòng tổng phiên, tổng ngày, tổng cả mùa; nút "Xuất Excel" (1 file/đại lý, ô tiền là số). Hàm mới `seasonCommissionDetail` trong `lib/data.ts`, `seasonCommissions` dùng lại nó.
+- **Chưa kiểm:** chưa mở trình duyệt / mở file Excel thật; lint + build + test qua.
+
 ## 2026-12-07 (lần 17) — Chi trả hiện tịch chưa xác nhận
 - **Đã làm:** `/admin/chi-tra` hiện mọi tịch của đợt (đại lý, mã GD, tiền, trạng thái, nút Xác nhận tay cho tịch chờ, link sang `/admin/tich`), lọc Tất cả / Đang chờ / Đã xác nhận (`?status=`), hiện cả khi đợt chưa công bố kết quả. Xác nhận sau khi đã công bố thì vẫn phải bấm "Tính lại" để cập nhật chi trả.
 - **Chưa kiểm:** chưa mở trình duyệt; lint + build + test qua.

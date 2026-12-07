@@ -14,6 +14,7 @@
 - Upload giấy phép tổ chức.
 
 ## Đã xong
+- [x] T26 Chi tiết hoa hồng từng đại lý `/admin/hoa-hong/[id]`: theo ngày → phiên → từng con (tiền mua, % HH, tiền HH), tổng phiên/ngày/cả mùa, xuất Excel (mỗi đại lý 1 file). — 2026-12-07
 - [x] T25 Đóng phiên khẩn cấp (setting `sessions_closed`, nút ở `/admin`) + tạm khoá thao tác đại lý (cột `users.paused`, migration `0002_pause.sql`). Chặn ở server action + ẩn form. Test trong `lib/data.test.ts`. Đã migrate D1. — 2026-12-07
 - [x] T23 Deploy Vercel: https://conhon-gameshow.vercel.app (`conhon.vercel.app` đã có người dùng). Đủ env (D1 token, R2, Firebase). Admin `admin@gmail.com` đã tạo trên D1. Kiểm trên production: đăng nhập admin, tạo đại lý + sinh tài khoản, đại lý đăng nhập/ghi cược/sửa mã/xoá cược. — 2026-12-07
 - [x] T02 Hạ tầng Cloudflare. **Đã tạo** (2026-12-05, vùng APAC): D1 `co-nhon-gameshow` (id `d4aef257-fa34-4537-9f04-fabe898bac96`), bucket R2 `co-nhon-gameshow`. Còn: tạo API token quyền D1 edit cho Vercel; key S3 cho R2 (dùng `R2_*` của nad-company-1 nếu cùng account, không thì tạo mới); ghi vào `.env.local` + `.env.example` (không commit secret). Kiểm: query `SELECT 1` qua D1 REST API và upload/đọc 1 file R2 từ local. — 2026-12-05

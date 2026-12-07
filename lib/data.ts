@@ -216,19 +216,26 @@ async function upsertPayout(kind: Payout["kind"], ref: string, agentId: number, 
 export const seasonRef = (start: string, end: string) => `season:${start}_${end}`;
 
 /** Hoa hồng đại lý cả mùa: tính theo từng đợt rồi cộng dồn; chỉ chi sau khi mùa kết thúc. */
-export async function seasonCommissions(start: string, end: string): Promise<Map<number, number>> {
+/** Chi tiết hoa hồng cả mùa: đại lý → từng đợt (theo thứ tự) → tổng mua + hoa hồng từng con. */
+export async function seasonCommissionDetail(start: string, end: string) {
   const tiches = await confirmedTiches("AND session_key >= ? AND session_key <= ?", [`${start}_`, `${end}_Z`]);
   const groups = new Map<string, Lines[]>();
   for (const t of tiches) {
     const k = `${t.agent_id}|${t.session_key}`;
     groups.set(k, [...(groups.get(k) ?? []), parseLines(t.lines)]);
   }
-  const out = new Map<number, number>();
+  const out = new Map<number, { sessionKey: string; bought: Lines; commission: Lines }[]>();
   for (const [k, list] of groups) {
-    const agentId = Number(k.split("|")[0]);
-    out.set(agentId, (out.get(agentId) ?? 0) + linesTotal(commissionLines(sumLines(list))));
+    const [id, sessionKey] = k.split("|");
+    const bought = sumLines(list);
+    out.set(Number(id), [...(out.get(Number(id)) ?? []), { sessionKey, bought, commission: commissionLines(bought) }]);
   }
   return out;
+}
+
+export async function seasonCommissions(start: string, end: string): Promise<Map<number, number>> {
+  const detail = await seasonCommissionDetail(start, end);
+  return new Map([...detail].map(([id, list]) => [id, list.reduce((a, s) => a + linesTotal(s.commission), 0)]));
 }
 
 export async function generateCommissionPayouts(start: string, end: string) {
