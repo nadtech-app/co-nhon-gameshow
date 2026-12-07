@@ -130,6 +130,18 @@ describe("loto", () => {
     expect(rows.filter((r) => r.drawn === 1)).toHaveLength(20);
     await expect(drawLoto(date, adminId)).rejects.toThrow("đã xổ");
   });
+
+  test("ít hơn 20 mã hợp lệ → xổ lấy tất cả", async () => {
+    const date = "2027-01-06";
+    await addTich(`${date}_S`, { 1: 700_000 }, "555555", "confirmed");
+    const log = await run("INSERT INTO bet_logs (agent_id, session_key, player_name, player_phone, animal, amount) VALUES (?, ?, 'Khách', '090', 1, 700000)", [
+      agentId,
+      `${date}_S`,
+    ]);
+    await createLotoCodes(log.lastRowId, agentId, date, 700_000, "Khách", "090");
+    expect(await drawLoto(date, adminId)).toBe(7);
+    expect(await all("SELECT id FROM loto_codes WHERE date = ? AND drawn = 1", [date])).toHaveLength(7);
+  });
 });
 
 describe("đóng phiên khẩn cấp + tạm khoá đại lý", () => {

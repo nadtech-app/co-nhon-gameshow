@@ -1,6 +1,11 @@
 # PROGRESS — Nhật ký bàn giao giữa các phiên
 > Cuối mỗi phiên thêm 1 mục lên ĐẦU. Phiên mới đọc mục trên cùng để làm tiếp.
 
+## 2026-12-07 (lần 30) — Xổ loto: 20 mã dự thưởng, giải do admin gán
+- **Đã làm:** Xác nhận `drawLoto` chọn 20 mã, ít hơn thì lấy hết (thêm test 7 mã → xổ 7). Sửa câu chữ nút/xác nhận/thông báo: "mã dự thưởng (ít hơn 20 thì lấy tất cả)". Giải vẫn gõ tự do, admin gán bao nhiêu giải cũng được (chủ dự án chốt, cập nhật SPEC).
+- **Đang dở:** không.
+- **Bước tiếp theo:** như mục lần 29.
+
 ## 2026-12-07 (lần 29) — Tịch theo phiên hiện mọi đại lý
 - **Đã làm:** `/admin/tich` (danh sách + Excel) mặc định "Tất cả" liệt kê mọi đại lý trong phạm vi: tịch đã nộp như cũ + đại lý chưa nộp (nhãn đỏ "Chưa nộp tịch"). Thêm bộ lọc "Chưa nộp tịch (n)". Tổng đã xác nhận/chờ luôn tính trên toàn phiên.
 - **Chưa kiểm:** chưa mở trình duyệt. Lint + build + test qua.

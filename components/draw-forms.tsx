@@ -34,10 +34,10 @@ export function LotoDrawForm({ date, back, drawn, closed, hasCodes }: { date: st
       )}
       <fieldset disabled={drawn || !closed || !hasCodes}>
         <ConfirmButton
-          message={`Xổ loto ngày ${formatDate(date)}? Mã vượt quota sẽ bị huỷ, chọn ngẫu nhiên ${LOTO_PICK} mã. Chỉ xổ 1 lần.`}
+          message={`Xổ loto ngày ${formatDate(date)}? Mã vượt quota sẽ bị huỷ, chọn ngẫu nhiên ${LOTO_PICK} mã dự thưởng (ít hơn ${LOTO_PICK} thì lấy tất cả). Chỉ xổ 1 lần.`}
           className={`${btn} w-full`}
         >
-          <i className="fa-solid fa-shuffle" aria-hidden="true" /> {drawn ? "Đã xổ" : `Xổ loto: chọn ngẫu nhiên ${LOTO_PICK} mã`}
+          <i className="fa-solid fa-shuffle" aria-hidden="true" /> {drawn ? "Đã xổ" : `Xổ loto: chọn ngẫu nhiên ${LOTO_PICK} mã (ít hơn thì lấy tất cả)`}
         </ConfirmButton>
       </fieldset>
     </form>

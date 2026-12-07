@@ -180,7 +180,7 @@ export async function drawLotoAction(form: FormData) {
   } catch (e) {
     go(to, { err: (e as Error).message });
   }
-  go(to, { ok: `Đã chọn ${n} mã trúng` });
+  go(to, { ok: `Đã chọn ${n} mã dự thưởng` });
 }
 
 export async function setLotoPrize(form: FormData) {
