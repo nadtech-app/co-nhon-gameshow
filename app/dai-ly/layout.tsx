@@ -13,8 +13,8 @@ export default async function AgentLayout({
   const u = await requireUser("agent");
   const { open, blocked } = await agentSession(u);
   return (
-    <div className="mx-auto flex w-full max-w-lg flex-1 flex-col pb-20">
-      <header className={`sticky top-0 z-10 overflow-hidden px-4 py-3 ${tetBg}`}>
+    <div className="mx-auto flex w-full max-w-lg flex-1 flex-col">
+      <header className={`overflow-hidden px-4 py-3 ${tetBg}`}>
         <TetDeco />
         <p className="mb-1 text-center text-xs font-semibold uppercase tracking-widest text-amber-100">
           Cổ Nhơn Bồng Sơn · <span className="font-extrabold text-amber-300">Tết Đinh Mùi</span>
@@ -53,7 +53,7 @@ export default async function AgentLayout({
         </p>
       </header>
       <main className="flex-1 space-y-4 p-4">{children}</main>
-      <nav className="fixed inset-x-0 bottom-0 z-10 mx-auto flex max-w-lg border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)]">
+      <nav className="flex border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)]">
         <NavLink variant="bottom" href="/dai-ly" icon="fa-house" exact>
           Trang chủ
         </NavLink>
