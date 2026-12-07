@@ -1,6 +1,10 @@
 # PROGRESS — Nhật ký bàn giao giữa các phiên
 > Cuối mỗi phiên thêm 1 mục lên ĐẦU. Phiên mới đọc mục trên cùng để làm tiếp.
 
+## 2026-12-07 (lần 6) — Nút công bố/xổ luôn hiện
+- **Đã làm:** `/admin/ket-qua`: lưới chọn con + nút "Công bố con trúng" luôn hiện, bị khoá (fieldset disabled) khi đợt chưa đóng hoặc đã công bố. `/admin/loto`: nút "Xổ" luôn hiện, khoá khi đợt chiều chưa đóng / chưa có mã / đã xổ; thẻ "Mã trúng · gán giải" luôn hiện. Server action vẫn tự kiểm tra như cũ.
+- Trang tổng quan `/admin` làm được hết, không cần vào trang con: thẻ mỗi đợt có ô chọn câu thai + lưới chọn con + nút "Công bố con trúng", vẫn giữ link Xem tịch/Công bố/Loto/Chi trả để xem lịch sử; thẻ đợt chiều có nút xổ loto + danh sách mã trúng gán giải tại chỗ. Form dùng chung ở `components/draw-forms.tsx` (cả trang Kết quả/Loto dùng lại); `drawLotoAction` nhận `back`.
+
 ## 2026-12-07 (lần 5) — Sửa responsive + thanh loading
 - **Đã làm:** Hết tràn ngang mobile (nguyên nhân: nội dung CK dài không khoảng trắng ở "Giao dịch chưa khớp" làm cả trang rộng 736px): `body { overflow-wrap: break-word }` + `min-w-0`/`shrink-0` ở các hàng flex có tiền/badge; `main` admin bỏ `w-full` (tràn ngang desktop 768–1264px do cộng `md:ml-60`); Badge không xuống dòng; nút "Nộp tịch & lấy mã QR" trước bị chữ trắng trên nền trắng; form lọc Báo cáo/Đổi giờ 3 cột tới `xl`. `components/nav-progress.tsx` (gắn ở root layout): thanh loading trên cùng khi bấm link nội bộ/submit form, khoá nút form đang gửi; form `useActionState` gắn `data-no-progress` (tự hiện spinner).
 - **Kiểm tra:** Playwright quét mọi trang admin + đại lý ở 400/768/1024/1440px với dữ liệu dài: scrollWidth = viewport; thanh loading bật/tắt đúng với link, server action (kể cả redirect về cùng URL), form GET, nút back.

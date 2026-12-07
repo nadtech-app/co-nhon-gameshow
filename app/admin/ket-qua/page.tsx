@@ -1,12 +1,10 @@
-import { AnimalPicker } from "@/components/animal-picker";
-import { ConfirmButton } from "@/components/confirm-button";
-import { btn, btnSm, Card, Flash, input, param, Title } from "@/components/ui";
+import { AnnounceForm, CauThaiForm } from "@/components/draw-forms";
+import { btnSm, Card, Flash, input, param, Title } from "@/components/ui";
 import { animalLabel } from "@/lib/animals";
 import { requireUser } from "@/lib/auth";
 import { getOverrides } from "@/lib/data";
 import { all } from "@/lib/db";
 import { addDays, isSessionClosed, sessionKey, sessionLabel, vnToday } from "@/lib/time";
-import { announceDraw, assignCauThai } from "../actions";
 
 export default async function KetQuaPage({ searchParams }: PageProps<"/admin/ket-qua">) {
   await requireUser("admin");
@@ -37,23 +35,13 @@ export default async function KetQuaPage({ searchParams }: PageProps<"/admin/ket
         return (
           <Card key={key}>
             <Title icon="fa-trophy">Kết quả {sessionLabel(key)}</Title>
-            {draw ? (
-              <p className="rounded-xl bg-green-50 p-3 text-lg font-bold text-green-800">
+            {draw && (
+              <p className="mb-3 rounded-xl bg-green-50 p-3 text-lg font-bold text-green-800">
                 {animalLabel(draw.animal)}
                 <span className="block text-xs font-normal">Công bố lúc {draw.announced_at} UTC</span>
               </p>
-            ) : !closed ? (
-              <p className="text-sm text-slate-500">Đợt chưa đóng — công bố sau khi hết giờ nhận cược.</p>
-            ) : (
-              <form action={announceDraw} className="space-y-3">
-                <input type="hidden" name="session_key" value={key} />
-                <input type="hidden" name="back" value={self} />
-                <AnimalPicker name="animal" />
-                <ConfirmButton message={`Công bố kết quả ${sessionLabel(key)}? Không sửa được sau khi công bố.`} className={`${btn} w-full`}>
-                  <i className="fa-solid fa-bullhorn" aria-hidden="true" /> Công bố con trúng
-                </ConfirmButton>
-              </form>
             )}
+            <AnnounceForm sessionKey={key} back={self} drawn={draw?.animal} closed={closed} />
           </Card>
         );
       })}
@@ -65,22 +53,12 @@ export default async function KetQuaPage({ searchParams }: PageProps<"/admin/ket
           {assignKeys.map((key) => {
             const a = assigns.find((x) => x.session_key === key);
             return (
-              <form key={key} action={assignCauThai} className="flex items-center gap-2">
-                <input type="hidden" name="session_key" value={key} />
-                <input type="hidden" name="back" value={self} />
+              <div key={key} className="flex items-center gap-2">
                 <span className="w-32 shrink-0 text-sm font-medium">{sessionLabel(key)}</span>
-                <select name="cau_id" defaultValue={a?.cau_id ?? ""} className={`${input} py-2 text-sm`} aria-label={`Câu thai ${sessionLabel(key)}`}>
-                  <option value="">— Chưa chọn —</option>
-                  {cau.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      Câu {c.id}: {c.content ? c.content.slice(0, 50) : "(trống)"}
-                    </option>
-                  ))}
-                </select>
-                <button className={`${btnSm} bg-blue-900 text-white`} aria-label="Lưu câu thai">
-                  <i className="fa-solid fa-check" aria-hidden="true" />
-                </button>
-              </form>
+                <div className="min-w-0 flex-1">
+                  <CauThaiForm sessionKey={key} back={self} value={a?.cau_id} cau={cau} />
+                </div>
+              </div>
             );
           })}
         </div>

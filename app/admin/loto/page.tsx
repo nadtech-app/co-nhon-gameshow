@@ -1,19 +1,17 @@
-import { ConfirmButton } from "@/components/confirm-button";
-import { btn, btnSm, Card, Empty, Flash, input, param, Title } from "@/components/ui";
+import { LotoDrawForm, type LotoWin, LotoWinners } from "@/components/draw-forms";
+import { btnSm, Card, Empty, Flash, input, param, Title } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
-import { agentsById, isLotoDrawn } from "@/lib/data";
+import { agentsById, getOverrides, isLotoDrawn } from "@/lib/data";
 import { all } from "@/lib/db";
-import { LOTO_PICK, lotoQuota } from "@/lib/loto";
-import { formatDate, vnToday } from "@/lib/time";
-import { drawLotoAction, setLotoPrize } from "../actions";
-
-type Code = { id: number; agent_id: number; numbers: string; player_name: string; player_phone: string; prize: string | null };
+import { lotoQuota } from "@/lib/loto";
+import { formatDate, isSessionClosed, vnToday } from "@/lib/time";
 
 export default async function LotoPage({ searchParams }: PageProps<"/admin/loto">) {
   await requireUser("admin");
   const date = (await param(searchParams, "date")) || vnToday();
   const self = `/admin/loto?date=${date}`;
   const drawn = await isLotoDrawn(date);
+  const closed = isSessionClosed(`${date}_C`, new Date(), await getOverrides([date]));
   const [perAgent, winners, agents] = await Promise.all([
     all<{ agent_id: number; active: number; cancelled: number; confirmed: number | null }>(
       `SELECT l.agent_id,
@@ -22,7 +20,7 @@ export default async function LotoPage({ searchParams }: PageProps<"/admin/loto"
        FROM loto_codes l WHERE l.date = ? GROUP BY l.agent_id`,
       [`${date}_S`, `${date}_C`, date],
     ),
-    all<Code>("SELECT * FROM loto_codes WHERE date = ? AND drawn = 1 ORDER BY id", [date]),
+    all<LotoWin>("SELECT * FROM loto_codes WHERE date = ? AND drawn = 1 ORDER BY id", [date]),
     agentsById(),
   ]);
 
@@ -63,48 +61,15 @@ export default async function LotoPage({ searchParams }: PageProps<"/admin/loto"
         ) : (
           <Empty>Không có mã loto</Empty>
         )}
-        {!drawn && perAgent.length > 0 && (
-          <form action={drawLotoAction} className="mt-3">
-            <input type="hidden" name="date" value={date} />
-            <ConfirmButton
-              message={`Xổ loto ngày ${formatDate(date)}? Mã vượt quota sẽ bị huỷ, chọn ngẫu nhiên ${LOTO_PICK} mã. Chỉ xổ 1 lần.`}
-              className={`${btn} w-full`}
-            >
-              <i className="fa-solid fa-shuffle" aria-hidden="true" /> Xổ: chọn ngẫu nhiên {LOTO_PICK} mã
-            </ConfirmButton>
-          </form>
-        )}
+        <div className="mt-3">
+          <LotoDrawForm date={date} back={self} drawn={drawn} closed={closed} hasCodes={perAgent.length > 0} />
+        </div>
       </Card>
 
-      {drawn && (
-        <Card>
+      <Card>
           <Title icon="fa-trophy">Mã trúng · gán giải</Title>
-          {winners.length ? (
-            <ul className="space-y-2">
-              {winners.map((w) => (
-                <li key={w.id} className="rounded-xl p-2 ring-1 ring-slate-200">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-mono text-base font-bold">{w.numbers}</span>
-                    <span className="text-sm">
-                      {agents.get(w.agent_id)?.agent_code} · {w.player_name} · {w.player_phone}
-                    </span>
-                  </div>
-                  <form action={setLotoPrize} className="mt-1 flex gap-1">
-                    <input type="hidden" name="id" value={w.id} />
-                    <input type="hidden" name="back" value={self} />
-                    <input name="prize" defaultValue={w.prize ?? ""} placeholder="vd Giải nhất" className={`${input} py-2 text-sm`} aria-label={`Giải cho mã ${w.numbers}`} />
-                    <button className={`${btnSm} bg-blue-900 text-white`} aria-label="Lưu giải">
-                      <i className="fa-solid fa-check" aria-hidden="true" />
-                    </button>
-                  </form>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <Empty>Không có mã hợp lệ để xổ</Empty>
-          )}
+          <LotoWinners winners={winners} agents={agents} back={self} drawn={drawn} />
         </Card>
-      )}
     </>
   );
 }

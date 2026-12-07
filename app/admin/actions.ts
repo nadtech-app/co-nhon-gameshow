@@ -111,7 +111,7 @@ export async function generateCommission(form: FormData) {
 export async function drawLotoAction(form: FormData) {
   const u = await requireUser("admin");
   const date = str(form, "date");
-  const to = `/admin/loto?date=${date}`;
+  const to = back(form, `/admin/loto?date=${date}`);
   if (!DATE.test(date)) go("/admin/loto", { err: "Ngày không hợp lệ" });
   if (!isSessionClosed(`${date}_C`, new Date(), await getOverrides([date]))) go(to, { err: "Đợt chiều chưa đóng, chưa xổ loto được" });
   let n = 0;

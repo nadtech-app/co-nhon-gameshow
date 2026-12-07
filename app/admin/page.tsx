@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { ConfirmButton } from "@/components/confirm-button";
+import { AnnounceForm, CauThaiForm, type LotoWin, LotoDrawForm, LotoWinners } from "@/components/draw-forms";
 import { btnSm, Card, Empty, Flash, formatVnd, param, Title } from "@/components/ui";
 import { animalLabel } from "@/lib/animals";
 import { requireUser } from "@/lib/auth";
-import { getOverrides, getSettings } from "@/lib/data";
+import { agentsById, getOverrides, getSettings, isLotoDrawn } from "@/lib/data";
 import { all } from "@/lib/db";
 import { isSessionClosed, openSession, sessionsFor, vnToday } from "@/lib/time";
 import { setSessionsClosed } from "./actions";
@@ -22,6 +23,14 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
     sessions.map((s) => s.key),
   );
   const draws = await all<{ session_key: string; animal: number }>("SELECT session_key, animal FROM draws WHERE session_key IN (?, ?)", sessions.map((s) => s.key));
+  const lotoDrawn = await isLotoDrawn(today);
+  const [lotoWins, lotoCount, agents, assigns, cau] = await Promise.all([
+    all<LotoWin>("SELECT * FROM loto_codes WHERE date = ? AND drawn = 1 ORDER BY id", [today]),
+    all<{ n: number }>("SELECT COUNT(*) AS n FROM loto_codes WHERE date = ?", [today]),
+    agentsById(),
+    all<{ session_key: string; cau_id: number }>("SELECT * FROM cau_thai_assign WHERE session_key IN (?, ?)", sessions.map((s) => s.key)),
+    all<{ id: number; content: string }>("SELECT id, content FROM cau_thai ORDER BY id"),
+  ]);
   const unmatched = await all<{ id: number; direction: string; amount: number; content: string; created_at: string }>(
     "SELECT id, direction, amount, content, created_at FROM bank_txns WHERE matched_kind IS NULL ORDER BY id DESC LIMIT 20",
   );
@@ -85,15 +94,33 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
                 <dd className="text-right font-semibold">
                   {confirmed?.n ?? 0} · {formatVnd(confirmed?.total ?? 0)}
                 </dd>
-                <dt className="text-slate-500">Kết quả</dt>
-                <dd className="text-right font-semibold">{draw ? animalLabel(draw.animal) : "Chưa công bố"}</dd>
               </dl>
-              <div className="mt-3 flex gap-2 text-sm">
+              <div className="mt-3">
+                <p className="mb-1 text-sm font-semibold text-slate-700">Câu thai</p>
+                <CauThaiForm sessionKey={s.key} back="/admin" value={assigns.find((a) => a.session_key === s.key)?.cau_id} cau={cau} />
+              </div>
+              <div className={`mt-3 rounded-xl p-3 ${draw ? "bg-green-50" : "bg-slate-50"}`}>
+                <p className={`mb-2 ${draw ? "text-lg font-bold text-green-800" : "text-sm font-semibold text-slate-700"}`}>
+                  {draw ? `Con trúng: ${animalLabel(draw.animal)}` : "Chọn con trúng"}
+                </p>
+                <AnnounceForm sessionKey={s.key} back="/admin" drawn={draw?.animal} closed={isSessionClosed(s.key, now, overrides)} />
+              </div>
+              {s.slot === "C" && (
+                <div className={`mt-2 space-y-2 rounded-xl p-3 ${lotoDrawn ? "bg-amber-50" : "bg-slate-50"}`}>
+                  <p className="text-sm font-semibold text-slate-700">Loto hôm nay</p>
+                  <LotoDrawForm date={today} back="/admin" drawn={lotoDrawn} closed={isSessionClosed(s.key, now, overrides)} hasCodes={(lotoCount[0]?.n ?? 0) > 0} />
+                  <LotoWinners winners={lotoWins} agents={agents} back="/admin" drawn={lotoDrawn} />
+                </div>
+              )}
+              <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-sm">
                 <Link href={`/admin/tich?date=${today}&slot=${s.slot}`} className="text-blue-800 underline">
                   Xem tịch
                 </Link>
                 <Link href={`/admin/ket-qua?date=${today}`} className="text-blue-800 underline">
                   Công bố
+                </Link>
+                <Link href={`/admin/loto?date=${today}`} className="text-blue-800 underline">
+                  Loto
                 </Link>
                 <Link href={`/admin/chi-tra?date=${today}&slot=${s.slot}`} className="text-blue-800 underline">
                   Chi trả
