@@ -1,6 +1,11 @@
 # PROGRESS — Nhật ký bàn giao giữa các phiên
 > Cuối mỗi phiên thêm 1 mục lên ĐẦU. Phiên mới đọc mục trên cùng để làm tiếp.
 
+## 2026-12-07 (lần 13) — Nộp tịch điền sẵn + sửa chọn ảnh trên mobile
+- **Đã làm:** `/dai-ly/nop-tich` điền sẵn grid = sổ ghi cược của đợt − tịch đã nộp đợt đó (`unpaidLines` trong `lib/settlement.ts`, có test); đại lý vẫn sửa/thêm được.
+- **Sửa ảnh phải chọn 2 lần (`components/image-input.tsx`):** (1) nén ảnh bằng `<img>` thay `createImageBitmap` (Safari iOS cũ lỗi → ảnh không hiện preview); lỗi nén thì dùng ảnh gốc; (2) huỷ hộp chọn ảnh lần 2 không còn xoá ảnh đã chọn; (3) nộp tịch lỗi → React reset form làm mất file nhưng preview vẫn hiện, bấm nộp lại bị chặn im lặng → giờ gắn lại file sau reset.
+- **Chưa kiểm:** chưa thử trên điện thoại thật; lint + build + test qua.
+
 ## 2026-12-07 (lần 12) — Gán câu thai cho đợt sắp tới ở Tổng quan
 - **Đã làm:** thẻ đợt "Chưa diễn ra" ở `/admin` vẫn khoá/blur, nhưng ô chọn câu thai nằm ngoài lớp khoá → hết phiên/đóng phiên là gán ngay câu thai cho đợt sau được.
 - **Chưa kiểm:** chưa mở trình duyệt; lint + build + test qua.

@@ -10,6 +10,14 @@ export function parseLines(json: string): Lines {
   return out;
 }
 
+/** Tiền đã bán trong đợt còn chưa nộp tịch: bán − đã nộp, theo từng con (bỏ con ≤ 0). Dùng điền sẵn form nộp tịch. */
+export function unpaidLines(sold: Lines[], paid: Lines[]): Lines {
+  const out = sumLines(sold);
+  for (const [k, v] of Object.entries(sumLines(paid))) out[Number(k)] = (out[Number(k)] ?? 0) - v;
+  for (const k of Object.keys(out)) if (out[Number(k)] <= 0) delete out[Number(k)];
+  return out;
+}
+
 export const linesTotal = (lines: Lines) => Object.values(lines).reduce((a, b) => a + b, 0);
 
 export function sumLines(list: Lines[]): Lines {

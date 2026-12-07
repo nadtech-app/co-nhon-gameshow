@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { buildReport } from "./report";
-import { commissionLines, commissionThreshold, linesTotal, winAmount, type Lines } from "./settlement";
+import { commissionLines, commissionThreshold, linesTotal, unpaidLines, winAmount, type Lines } from "./settlement";
 
 /** n con đầu, mỗi con `amount`, ghi đè thêm `extra`. */
 const lines = (n: number, amount: number, extra: Lines = {}): Lines => {
@@ -68,4 +68,8 @@ describe("báo cáo", () => {
     expect(r.byAgent.get(1)?.revenue).toBe(10_000);
     expect(r.byAnimal.get(2)).toBeUndefined();
   });
+});
+
+test("điền sẵn tịch = bán − đã nộp", () => {
+  expect(unpaidLines([{ 1: 10000, 2: 20000 }, { 1: 5000 }], [{ 1: 15000, 2: 5000 }, { 3: 1000 }])).toEqual({ 2: 15000 });
 });

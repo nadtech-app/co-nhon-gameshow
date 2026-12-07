@@ -8,9 +8,9 @@ import { btn, formatVnd } from "@/components/ui";
 import { submitTich, type TichState } from "../actions";
 
 /** Lưới 36 con như tờ tịch giấy: nhập tiền (nghìn đồng) cho từng con, tự cộng tổng. */
-export function TichForm() {
+export function TichForm({ initial }: { initial: Record<number, string> }) {
   const [state, action, pending] = useActionState<TichState, FormData>(submitTich, {});
-  const [values, setValues] = useState<Record<number, string>>({});
+  const [values, setValues] = useState<Record<number, string>>(initial);
   const amounts = Object.values(values).map((v) => Math.round(Number(v) * 1000) || 0);
   const total = amounts.reduce((a, b) => a + b, 0);
   const count = amounts.filter((a) => a > 0).length;
