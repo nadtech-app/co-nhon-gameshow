@@ -9,6 +9,7 @@ import { first } from "@/lib/db";
 import { parseLines } from "@/lib/settlement";
 import { sessionLabel } from "@/lib/time";
 import { vietQrUrl } from "@/lib/vietqr";
+import { QrDownloadButton } from "@/components/qr-download-button";
 
 export default async function TichPage({ params }: PageProps<"/dai-ly/tich/[id]">) {
   const u = await requireUser("agent");
@@ -19,6 +20,7 @@ export default async function TichPage({ params }: PageProps<"/dai-ly/tich/[id]"
   const count = Object.values(lines).filter((a) => a > 0).length;
   // Webhook chỉ cần mã 6 số + số tiền (lib/data.ts extractCodes), nên đại lý gõ tay sai phần chữ vẫn khớp.
   const content = `CONHON ${u.agent_code ?? ""} ${t.txn_id}`.replace(/\s+/g, " ");
+  const qr = s.admin_bank_bin && s.admin_account_no ? vietQrUrl({ bin: s.admin_bank_bin, accountNo: s.admin_account_no, accountName: s.admin_account_name, amount: t.total, content }) : "";
 
   return (
     <>
@@ -39,10 +41,11 @@ export default async function TichPage({ params }: PageProps<"/dai-ly/tich/[id]"
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={vietQrUrl({ bin: s.admin_bank_bin, accountNo: s.admin_account_no, accountName: s.admin_account_name, amount: t.total, content })}
+              src={qr}
               alt={`QR chuyển ${formatVnd(t.total)} nội dung ${content}`}
               className="mx-auto w-full max-w-xs rounded-xl ring-1 ring-slate-200"
             />
+            <QrDownloadButton src={qr} fileName={`QR_${t.txn_id}.png`} />
             <dl className="mt-3 grid grid-cols-2 gap-y-1 text-sm">
               <dt className="text-slate-500">Ngân hàng</dt>
               <dd className="text-right font-medium">{s.admin_bank_name}</dd>
