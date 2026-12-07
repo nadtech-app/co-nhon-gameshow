@@ -99,7 +99,7 @@ export async function submitTich(_prev: TichState, form: FormData): Promise<Tich
   const total = Object.values(lines).reduce((a, b) => a + b, 0);
   if (total <= 0) return { error: "Tịch chưa có con nào" };
   const photo = form.get("photo");
-  if (!(photo instanceof File) || photo.size === 0) return { error: "Bắt buộc chụp ảnh tờ tịch" };
+  if (!(photo instanceof File) || photo.size === 0) return { error: "Bạn chưa chụp ảnh tờ tịch. Bấm vào khung có hình máy ảnh để chụp rồi nộp lại." };
 
   let id: number;
   let txn: string;

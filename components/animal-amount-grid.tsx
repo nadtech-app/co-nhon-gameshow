@@ -25,7 +25,7 @@ export function AnimalAmountGrid({
             <span className="text-sm font-bold text-blue-900">{String(a.n).padStart(2, "0")}</span>
             <span className="truncate text-[10px] leading-tight text-slate-600">{a.name}</span>
           </span>
-          <span className="block truncate text-[10px] text-slate-500">{a.animal}</span>
+          <span className="block truncate text-sm font-bold leading-tight text-slate-900">{a.animal}</span>
           <input
             name={`a${a.n}`}
             type="number"

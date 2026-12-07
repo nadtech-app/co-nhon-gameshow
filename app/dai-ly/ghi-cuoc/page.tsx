@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ConfirmButton } from "@/components/confirm-button";
-import { Badge, btnSm, Card, Empty, Flash, formatVnd, input, param, Title } from "@/components/ui";
+import { Badge, btnSm, Card, Empty, Flash, formatVnd, input, param, TetBanner, Title } from "@/components/ui";
 import { ANIMALS, linesLabel } from "@/lib/animals";
 import { requireUser } from "@/lib/auth";
 import { agentSession, confirmedTotalOnDate, isLotoDrawn } from "@/lib/data";
@@ -47,7 +47,7 @@ export default async function GhiCuocPage({ searchParams }: PageProps<"/dai-ly/g
   return (
     <>
       <Flash ok={await param(searchParams, "ok")} err={await param(searchParams, "err")} />
-      {bill && <Receipt bill={bill} turn={billTurn} codes={billCodes.map((c) => c.numbers)} agent={`${u.agent_code ?? ""} ${u.name}`.trim()} />}
+      {bill && <Receipt bill={bill} turn={billTurn} codes={billCodes.map((c) => c.numbers)} agentCode={u.agent_code ?? ""} agent={u.name} />}
 
       <Card>
         <Title icon="fa-pen-to-square">Mua cho người chơi</Title>
@@ -146,15 +146,19 @@ export default async function GhiCuocPage({ searchParams }: PageProps<"/dai-ly/g
 }
 
 /** Hoá đơn sau khi lưu mua: để đại lý chụp màn hình gửi người chơi. */
-function Receipt({ bill, turn, codes, agent }: { bill: Log & { created_at: string }; turn: number; codes: string[]; agent: string }) {
+function Receipt({ bill, turn, codes, agentCode, agent }: { bill: Log & { created_at: string }; turn: number; codes: string[]; agentCode: string; agent: string }) {
   const lines = Object.entries(JSON.parse(bill.lines) as Record<string, number>);
   const at = new Date(`${bill.created_at.replace(" ", "T")}Z`).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" });
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/60 p-4">
       <div role="dialog" aria-modal="true" aria-labelledby="bill-title" className="w-full max-w-sm rounded-2xl bg-white p-4 shadow-xl">
-        <div className="text-center">
+        <TetBanner />
+        <div className="mt-3 text-center">
           <i className="fa-solid fa-circle-check text-3xl text-green-600" aria-hidden="true" />
-          <p className="mt-1 inline-block rounded-full bg-blue-900 px-3 py-0.5 text-sm font-bold text-white">Lượt {turn}</p>
+          <p className="mt-1 flex justify-center gap-2">
+            {agentCode && <span className="rounded-full bg-amber-400 px-3 py-0.5 text-sm font-bold text-blue-950">Mã ĐL {agentCode}</span>}
+            <span className="rounded-full bg-blue-900 px-3 py-0.5 text-sm font-bold text-white">Lượt {turn}</span>
+          </p>
           <h2 id="bill-title" className="mt-1 text-lg font-bold">
             Đã mua {lines.length} con · {formatVnd(bill.amount)}
           </h2>

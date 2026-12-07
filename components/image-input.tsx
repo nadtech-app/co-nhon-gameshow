@@ -50,6 +50,7 @@ export function ImageInput({ name, required, label }: { name: string; required?:
 
   async function onChange(e: React.ChangeEvent<HTMLInputElement>) {
     const f = e.currentTarget.files?.[0];
+    e.currentTarget.setCustomValidity("");
     if (!f) return restore(); // huỷ hộp chọn ảnh: giữ ảnh cũ
     setBusy(true);
     try {
@@ -69,7 +70,9 @@ export function ImageInput({ name, required, label }: { name: string; required?:
     <>
       {busy && <LoadingOverlay />}
       <label className="block cursor-pointer rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-3 text-center text-sm text-slate-600">
-      <input ref={input} type="file" name={name} accept="image/*" capture="environment" required={required} onChange={onChange} className="sr-only" />
+      <input ref={input} type="file" name={name} accept="image/*" capture="environment" required={required} onChange={onChange}
+        // thay câu mặc định khó hiểu của trình duyệt ("Please select a file")
+        onInvalid={(e) => e.currentTarget.setCustomValidity("Bạn chưa chụp ảnh. Bấm vào khung có hình máy ảnh để chụp rồi nộp lại.")} className="sr-only" />
       {preview ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={preview} alt="Ảnh đã chọn" className="mx-auto max-h-56 rounded-lg" />
