@@ -33,6 +33,14 @@ export async function confirmTich(form: FormData) {
   go(back(form, "/admin/tich"), r.changes ? { ok: "Đã xác nhận tịch" } : { err: "Tịch đã được xác nhận trước đó" });
 }
 
+// ---------- đóng/mở phiên khẩn cấp ----------
+export async function setSessionsClosed(form: FormData) {
+  await requireUser("admin");
+  const closed = form.get("closed") === "1";
+  await setSetting("sessions_closed", closed ? "1" : "0");
+  go("/admin", { ok: closed ? "Đã đóng phiên: đại lý không ghi cược/nộp tịch được" : "Đã mở lại phiên" });
+}
+
 // ---------- kết quả + câu thai ----------
 export async function announceDraw(form: FormData) {
   const u = await requireUser("admin");
@@ -165,12 +173,13 @@ export async function updateAgent(form: FormData) {
   const name = str(form, "name");
   if (!code || !name) go(to, { err: "Mã và tên không được trống" });
   if (await first("SELECT 1 AS x FROM users WHERE agent_code = ? AND id != ?", [code, id])) go(to, { err: "Mã đại lý đã tồn tại" });
-  await run("UPDATE users SET agent_code = ?, name = ?, phone = ?, address = ?, active = ? WHERE id = ? AND role = 'agent'", [
+  await run("UPDATE users SET agent_code = ?, name = ?, phone = ?, address = ?, active = ?, paused = ? WHERE id = ? AND role = 'agent'", [
     code,
     name,
     str(form, "phone") || null,
     str(form, "address") || null,
     form.get("active") ? 1 : 0,
+    form.get("paused") ? 1 : 0,
     id,
   ]);
   const password = str(form, "password");

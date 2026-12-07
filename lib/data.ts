@@ -3,7 +3,7 @@ import { all, first, run } from "./db";
 import { notifyPayoutPaid } from "./push";
 import { idsOverQuota, LOTO_PICK, lotoCount, lotoQuota, pickRandom, randomLotoNumbers } from "./loto";
 import { commissionLines, linesTotal, parseLines, sumLines, winAmount, type Lines } from "./settlement";
-import { addDays, type Override } from "./time";
+import { addDays, openSession, vnToday, type Override } from "./time";
 
 export type User = {
   id: number;
@@ -21,6 +21,7 @@ export type User = {
   address: string | null;
   cccd_key: string | null;
   active: number;
+  paused: number;
 };
 
 export type Tich = {
@@ -51,7 +52,7 @@ export type Payout = {
 };
 
 export const USER_COLS =
-  "id, username, role, agent_code, name, zalo, phone, email, bank_bin, bank_name, account_no, account_name, address, cccd_key, active";
+  "id, username, role, agent_code, name, zalo, phone, email, bank_bin, bank_name, account_no, account_name, address, cccd_key, active, paused";
 
 // ---------- cài đặt ----------
 export type Settings = {
@@ -61,6 +62,8 @@ export type Settings = {
   admin_account_name?: string;
   season_start?: string;
   season_end?: string;
+  /** "1" = admin đóng phiên khẩn cấp: mọi đại lý không ghi cược/nộp tịch được. */
+  sessions_closed?: string;
 };
 
 export async function getSettings(): Promise<Settings> {
@@ -79,6 +82,13 @@ export async function getOverrides(dates: string[]): Promise<Override[]> {
 
 /** Override quanh 1 ngày (hôm trước/hôm nay/hôm sau) — đủ cho mọi phép kiểm khung giờ. */
 export const overridesAround = (date: string) => getOverrides([addDays(date, -1), date, addDays(date, 1)]);
+
+/** Đợt đại lý được thao tác (ghi cược, nộp tịch, sửa mã loto). `open` null kèm lý do: tạm khoá, admin đóng phiên, ngoài giờ. */
+export async function agentSession(u: Pick<User, "paused">, now = new Date()) {
+  const blocked = u.paused ? "Tài khoản đang bị admin tạm khoá" : (await getSettings()).sessions_closed === "1" ? "Admin đã tạm đóng phiên" : null;
+  const open = blocked ? null : openSession(now, await overridesAround(vnToday(now)));
+  return { open, blocked, reason: blocked ?? (open ? null : "Ngoài giờ nhận cược") };
+}
 
 // ---------- mã giao dịch 6 số ----------
 export async function reserveTxnCode(kind: "tich" | "payout"): Promise<string> {

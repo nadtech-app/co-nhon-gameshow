@@ -1,16 +1,15 @@
 import { NavLink } from "@/components/nav-link";
 import { PushRegister } from "@/components/push-register";
 import { requireUser } from "@/lib/auth";
-import { overridesAround } from "@/lib/data";
-import { openSession, SLOT_LABEL, vnToday } from "@/lib/time";
+import { agentSession } from "@/lib/data";
+import { SLOT_LABEL } from "@/lib/time";
 import { logout } from "../login/actions";
 
 export default async function AgentLayout({
   children,
 }: LayoutProps<"/dai-ly">) {
   const u = await requireUser("agent");
-  const now = new Date();
-  const open = openSession(now, await overridesAround(vnToday(now)));
+  const { open, blocked } = await agentSession(u);
   return (
     <div className="mx-auto flex w-full max-w-lg flex-1 flex-col pb-20">
       <header className="sticky top-0 z-10 bg-blue-900 px-4 py-3 text-white">
@@ -43,7 +42,7 @@ export default async function AgentLayout({
           />
           {open
             ? `Đang nhận cược đợt ${SLOT_LABEL[open.slot]} (${open.start}–${open.end})`
-            : "Ngoài giờ nhận cược — chỉ xem lịch sử, kết quả"}
+            : `${blocked ?? "Ngoài giờ nhận cược"} — chỉ xem lịch sử, kết quả`}
         </p>
       </header>
       <main className="flex-1 space-y-4 p-4">{children}</main>

@@ -44,6 +44,9 @@ export default async function AgentDetailPage({ params, searchParams }: PageProp
           <label className="flex items-center gap-2 self-end py-3 text-sm">
             <input type="checkbox" name="active" defaultChecked={!!a.active} className="h-5 w-5" /> Đang hoạt động (bỏ chọn để khoá đăng nhập)
           </label>
+          <label className="flex items-center gap-2 py-3 text-sm font-medium text-red-700">
+            <input type="checkbox" name="paused" defaultChecked={!!a.paused} className="h-5 w-5" /> Tạm khoá thao tác (vẫn xem được, không ghi cược/nộp tịch/sửa mã loto)
+          </label>
           <button className={`${btn} sm:col-span-2`}>
             <i className="fa-solid fa-floppy-disk" aria-hidden="true" /> Lưu
           </button>

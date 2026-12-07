@@ -2,13 +2,13 @@
 
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
-import { createLotoCodes, getSettings, isLotoDrawn, overridesAround, reserveTxnCode } from "@/lib/data";
+import { agentSession, createLotoCodes, getSettings, isLotoDrawn, reserveTxnCode } from "@/lib/data";
 import { all, first, run } from "@/lib/db";
 import { logAgentEvent } from "@/lib/firestore";
 import { notifyTichSubmitted } from "@/lib/push";
 import { isAnimal } from "@/lib/animals";
 import { saveImage } from "@/lib/storage";
-import { openSession, vnToday } from "@/lib/time";
+import { vnToday } from "@/lib/time";
 import { getBanks } from "@/lib/vietqr";
 
 const go = (path: string, msg: { ok?: string; err?: string }): never =>
@@ -17,17 +17,11 @@ const go = (path: string, msg: { ok?: string; err?: string }): never =>
 const str = (form: FormData, key: string) => String(form.get(key) ?? "").trim();
 const PHONE = /^0\d{9,10}$/;
 
-/** Đợt đang mở theo giờ server; ngoài giờ trả null (quy tắc 1 của SPEC). */
-async function currentSession() {
-  const now = new Date();
-  return openSession(now, await overridesAround(vnToday(now)));
-}
-
 // ---------- sổ ghi cược + mã loto ----------
 export async function addBetLog(form: FormData) {
   const u = await requireUser("agent");
-  const s = await currentSession();
-  if (!s) go("/dai-ly/ghi-cuoc", { err: "Ngoài giờ nhận cược" });
+  const { open: s, reason } = await agentSession(u);
+  if (!s) go("/dai-ly/ghi-cuoc", { err: reason! });
   const name = str(form, "player_name");
   const phone = str(form, "player_phone").replace(/\s/g, "");
   const animal = Number(form.get("animal"));
@@ -51,7 +45,7 @@ export async function addBetLog(form: FormData) {
 
 export async function deleteBetLog(form: FormData) {
   const u = await requireUser("agent");
-  const s = await currentSession();
+  const { open: s } = await agentSession(u);
   const id = Number(form.get("id"));
   const log = await first<{ session_key: string; player_name: string; animal: number; amount: number }>("SELECT session_key, player_name, animal, amount FROM bet_logs WHERE id = ? AND agent_id = ? AND deleted = 0", [id, u.id]);
   if (!log || !s || log.session_key !== s.key) go("/dai-ly/ghi-cuoc", { err: "Chỉ xoá được dòng ghi cược của đợt đang mở" });
@@ -70,6 +64,8 @@ export async function updateLotoCode(form: FormData) {
   const name = str(form, "player_name");
   const phone = str(form, "player_phone").replace(/\s/g, "");
   const back = "/dai-ly/ghi-cuoc";
+  const { blocked } = await agentSession(u);
+  if (blocked) go(back, { err: blocked });
   if (!name || !PHONE.test(phone)) go(back, { err: "Nhập họ tên và SĐT hợp lệ" });
   const today = vnToday();
   const code = await first<{ date: string; numbers: string }>("SELECT date, numbers FROM loto_codes WHERE id = ? AND agent_id = ? AND status = 'active'", [id, u.id]);
@@ -85,8 +81,8 @@ export type TichState = { error?: string };
 
 export async function submitTich(_prev: TichState, form: FormData): Promise<TichState> {
   const u = await requireUser("agent");
-  const s = await currentSession();
-  if (!s) return { error: "Ngoài giờ nộp tịch" };
+  const { open: s, reason } = await agentSession(u);
+  if (!s) return { error: reason! };
   const settings = await getSettings();
   if (!settings.admin_bank_bin || !settings.admin_account_no) return { error: "Admin chưa cấu hình tài khoản nhận tiền" };
 

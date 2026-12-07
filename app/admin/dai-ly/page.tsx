@@ -48,6 +48,7 @@ export default async function DaiLyPage({ searchParams }: PageProps<"/admin/dai-
                   <span className="min-w-0">
                     <b>{a.agent_code}</b> · {a.name} <span className="text-slate-500">{a.username.startsWith("_") ? "chưa có tài khoản" : `@${a.username}`}</span>
                     {!a.active && <span className="ml-1 rounded bg-slate-200 px-1 text-xs">Đã khoá</span>}
+                    {!!a.paused && <span className="ml-1 rounded bg-red-100 px-1 text-xs text-red-800">Tạm khoá</span>}
                   </span>
                   <span className="shrink-0 text-right text-xs text-slate-500">{a.account_no ? `${a.bank_name} ${a.account_no}` : "chưa có STK"}</span>
                 </Link>

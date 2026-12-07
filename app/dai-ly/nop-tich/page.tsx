@@ -1,13 +1,11 @@
 import { Card, Empty, Title } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
-import { getSettings, overridesAround } from "@/lib/data";
-import { openSession, SLOT_LABEL, vnToday } from "@/lib/time";
+import { agentSession, getSettings } from "@/lib/data";
+import { SLOT_LABEL } from "@/lib/time";
 import { TichForm } from "./tich-form";
 
 export default async function NopTichPage() {
-  await requireUser("agent");
-  const now = new Date();
-  const open = openSession(now, await overridesAround(vnToday(now)));
+  const { open, reason } = await agentSession(await requireUser("agent"));
   const settings = await getSettings();
 
   return (
@@ -15,7 +13,7 @@ export default async function NopTichPage() {
       <Title icon="fa-file-invoice-dollar">Nộp tịch {open && `đợt ${SLOT_LABEL[open.slot]}`}</Title>
       {!open ? (
         <Empty>
-          <i className="fa-solid fa-lock mr-1" aria-hidden="true" /> Ngoài giờ nộp tịch
+          <i className="fa-solid fa-lock mr-1" aria-hidden="true" /> {reason}
         </Empty>
       ) : !settings.admin_bank_bin ? (
         <Empty>Admin chưa cấu hình tài khoản nhận tiền. Vui lòng liên hệ admin.</Empty>

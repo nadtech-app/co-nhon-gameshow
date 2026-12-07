@@ -3,10 +3,10 @@ import { ConfirmButton } from "@/components/confirm-button";
 import { Badge, btn, btnSm, Card, Empty, Flash, formatVnd, input, label, param, Title } from "@/components/ui";
 import { animalLabel } from "@/lib/animals";
 import { requireUser } from "@/lib/auth";
-import { confirmedTotalOnDate, isLotoDrawn, overridesAround } from "@/lib/data";
+import { agentSession, confirmedTotalOnDate, isLotoDrawn } from "@/lib/data";
 import { all } from "@/lib/db";
 import { LOTO_BLOCK, lotoQuota } from "@/lib/loto";
-import { openSession, sessionKey, sessionLabel, vnToday } from "@/lib/time";
+import { sessionKey, sessionLabel, vnToday } from "@/lib/time";
 import { addBetLog, deleteBetLog, updateLotoCode } from "../actions";
 
 type Log = { id: number; session_key: string; player_name: string; player_phone: string; animal: number; amount: number; deleted: number };
@@ -16,7 +16,7 @@ export default async function GhiCuocPage({ searchParams }: PageProps<"/dai-ly/g
   const u = await requireUser("agent");
   const now = new Date();
   const today = vnToday(now);
-  const open = openSession(now, await overridesAround(today));
+  const { open, blocked, reason } = await agentSession(u, now);
   const q = (await param(searchParams, "q"))?.replace(/\D/g, "");
 
   const logs = q
@@ -69,7 +69,7 @@ export default async function GhiCuocPage({ searchParams }: PageProps<"/dai-ly/g
           </form>
         ) : (
           <Empty>
-            <i className="fa-solid fa-lock mr-1" aria-hidden="true" /> Ngoài giờ nhận cược
+            <i className="fa-solid fa-lock mr-1" aria-hidden="true" /> {reason}
           </Empty>
         )}
       </Card>
@@ -91,7 +91,7 @@ export default async function GhiCuocPage({ searchParams }: PageProps<"/dai-ly/g
                     <Badge status={c.status} />
                   </span>
                 </div>
-                {c.status === "active" && !drawn ? (
+                {c.status === "active" && !drawn && !blocked ? (
                   <form action={updateLotoCode} className="mt-2 flex gap-1">
                     <input type="hidden" name="id" value={c.id} />
                     <input name="player_name" defaultValue={c.player_name} aria-label="Họ tên" required className={`${input} py-2 text-sm`} />

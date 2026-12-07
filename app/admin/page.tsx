@@ -1,12 +1,14 @@
 import Link from "next/link";
-import { Card, Empty, formatVnd, Title } from "@/components/ui";
+import { ConfirmButton } from "@/components/confirm-button";
+import { btnSm, Card, Empty, Flash, formatVnd, param, Title } from "@/components/ui";
 import { animalLabel } from "@/lib/animals";
 import { requireUser } from "@/lib/auth";
 import { getOverrides, getSettings } from "@/lib/data";
 import { all } from "@/lib/db";
 import { isSessionClosed, openSession, sessionsFor, vnToday } from "@/lib/time";
+import { setSessionsClosed } from "./actions";
 
-export default async function AdminHome() {
+export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
   await requireUser("admin");
   const now = new Date();
   const today = vnToday(now);
@@ -25,8 +27,27 @@ export default async function AdminHome() {
   );
   const stat = (key: string, status: string) => stats.find((s) => s.session_key === key && s.status === status);
 
+  const closed = settings.sessions_closed === "1";
+
   return (
     <>
+      <Flash ok={await param(searchParams, "ok")} err={await param(searchParams, "err")} />
+      <form
+        action={setSessionsClosed}
+        className={`flex items-center justify-between gap-2 rounded-xl p-3 text-sm ring-1 ${closed ? "bg-red-50 text-red-900 ring-red-200" : "bg-white ring-slate-200"}`}
+      >
+        <span>
+          <i className={`fa-solid ${closed ? "fa-ban" : "fa-circle-check text-green-700"} mr-1`} aria-hidden="true" />
+          {closed ? "Phiên đang bị đóng khẩn cấp — đại lý không ghi cược/nộp tịch được" : "Phiên hoạt động bình thường theo khung giờ"}
+        </span>
+        <input type="hidden" name="closed" value={closed ? "0" : "1"} />
+        <ConfirmButton
+          message={closed ? "Mở lại phiên cho đại lý?" : "Đóng phiên ngay? Mọi đại lý sẽ không ghi cược/nộp tịch được cho tới khi mở lại."}
+          className={`${btnSm} shrink-0 ${closed ? "bg-green-700 text-white" : "bg-red-700 text-white"}`}
+        >
+          {closed ? "Mở lại phiên" : "Đóng phiên"}
+        </ConfirmButton>
+      </form>
       {(!settings.admin_bank_bin || !settings.season_start) && (
         <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-amber-200">
           <i className="fa-solid fa-triangle-exclamation mr-1" aria-hidden="true" />

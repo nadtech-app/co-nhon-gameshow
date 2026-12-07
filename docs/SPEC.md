@@ -26,6 +26,8 @@ Web app nội bộ quản lý gameshow Cổ Nhơn cho **Admin** và **Đại lý
 - **Chi hoa hồng cuối mùa:** sau khi mùa kết thúc, admin xuất danh sách chi hoa hồng cho từng đại lý (PDF + QR + transaction id, webhook tiền ra → "đã chi"), giống chi trả trúng thưởng.
 - **Admin** (tài khoản cố định `admin@gmail.com`) tạo đại lý: mã đại lý, thông tin; sau đó bấm nút sinh username (theo mã đại lý) + mật khẩu ngẫu nhiên, mật khẩu chỉ hiện 1 lần (bấm lại = đặt lại). **Đại lý** tự cập nhật: SĐT Zalo, SĐT, email, ngân hàng (**dropdown**, không nhập tay), STK nhận tiền, địa chỉ (tùy chọn), ảnh CCCD (tùy chọn).
 
+- **Đóng phiên khẩn cấp + tạm khoá đại lý:** admin bấm "Đóng phiên" ở trang tổng quan → mọi đại lý không ghi cược, nộp tịch, sửa mã loto được (vẫn xem lịch sử, kết quả) cho tới khi admin "Mở lại phiên"; mở lại vẫn theo khung giờ. Admin "Tạm khoá thao tác" từng đại lý (nghi gian lận) → đại lý đó bị chặn giống vậy, vẫn đăng nhập xem được. Không ảnh hưởng tiền: tịch đã nộp vẫn được webhook xác nhận, kết toán/chi trả/hoa hồng giữ nguyên.
+
 - **Nhật ký realtime + thông báo** ([ADR 0006](adr/0006-firebase-log-va-thong-bao.md)): bán cược, xoá dòng ghi cược, sửa tên/SĐT trên mã loto được sao lên Firestore (1 doc / đại lý / ngày); admin xem trang Nhật ký cập nhật trực tiếp. Thông báo FCM: đại lý nộp tịch → admin; khoản chi "đã chi" → đại lý. Firebase lỗi không được ảnh hưởng chức năng khác.
 
 **KHÔNG làm:** tài khoản cho người chơi; tiền giữa người chơi và đại lý; app native; đọc SMS hoặc scrape internet banking.
@@ -78,6 +80,7 @@ Web app nội bộ quản lý gameshow Cổ Nhơn cho **Admin** và **Đại lý
 | 2026-12-05 | HH hội xuân 6% × doanh thu; HH đại lý trả cuối mùa (~10 ngày); công thức lợi nhuận; chi tiết mã loto | [ADR 0005](adr/0005-chot-hoa-hong-loto.md) |
 | 2026-12-07 | Admin cố định `admin@gmail.com`; tạo đại lý xong bấm nút sinh username/mật khẩu | Chủ dự án yêu cầu |
 | 2026-12-07 | Nhận giao dịch tiền vào/ra qua Pay2S webhook, thay VietinBank | [ADR 0007](adr/0007-pay2s-webhook.md) |
+| 2026-12-07 | Admin đóng phiên khẩn cấp (mọi đại lý) + tạm khoá thao tác từng đại lý; chỉ chặn ghi cược/nộp tịch/sửa mã loto, không đổi tiền | Chủ dự án |
 | 2026-12-07 | Log hoạt động đại lý lên Firestore + trang Nhật ký realtime; thông báo FCM (nộp tịch → admin, đã chi → đại lý); Firebase lỗi không chặn app | [ADR 0006](adr/0006-firebase-log-va-thong-bao.md) |
 
 ## Câu hỏi mở

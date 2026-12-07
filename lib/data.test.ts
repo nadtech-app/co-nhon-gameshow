@@ -1,6 +1,7 @@
 // Chạy trên SQLite in-memory với đúng file migration của D1.
 import { beforeAll, describe, expect, test } from "vitest";
 import {
+  agentSession,
   createLotoCodes,
   drawLoto,
   extractCodes,
@@ -120,5 +121,24 @@ describe("loto", () => {
     expect(rows.slice(25).every((r) => r.status === "cancelled" && r.drawn === 0)).toBe(true);
     expect(rows.filter((r) => r.drawn === 1)).toHaveLength(20);
     await expect(drawLoto(date, adminId)).rejects.toThrow("đã xổ");
+  });
+});
+
+describe("đóng phiên khẩn cấp + tạm khoá đại lý", () => {
+  const inHours = new Date("2026-12-10T03:00:00Z"); // 10:00 giờ VN, đợt sáng đang mở
+  test("bình thường trong giờ thì mở", async () => {
+    await run("DELETE FROM settings WHERE key = 'sessions_closed'");
+    expect((await agentSession({ paused: 0 }, inHours)).open?.slot).toBe("S");
+  });
+  test("đại lý tạm khoá bị chặn dù trong giờ", async () => {
+    const r = await agentSession({ paused: 1 }, inHours);
+    expect(r.open).toBeNull();
+    expect(r.blocked).toMatch("tạm khoá");
+  });
+  test("admin đóng phiên chặn mọi đại lý, mở lại thì dùng tiếp", async () => {
+    await run("INSERT INTO settings (key, value) VALUES ('sessions_closed', '1') ON CONFLICT(key) DO UPDATE SET value = excluded.value");
+    expect((await agentSession({ paused: 0 }, inHours)).blocked).toMatch("đóng phiên");
+    await run("UPDATE settings SET value = '0' WHERE key = 'sessions_closed'");
+    expect((await agentSession({ paused: 0 }, inHours)).open).not.toBeNull();
   });
 });
