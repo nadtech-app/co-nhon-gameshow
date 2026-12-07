@@ -12,7 +12,7 @@ Web app nội bộ quản lý gameshow Cổ Nhơn cho **Admin**, **Moderator** v
 - **Mùa gameshow** khoảng 10 ngày; admin cấu hình ngày bắt đầu và kết thúc.
 - 36 con vật theo mẫu tịch (cả con 25; dấu gạch trên mẫu là lỗi in), chọn dạng grid.
 - **Đợt** = ngày + buổi. Sáng 08:30–13:30, Chiều 15:00–20:00 (giờ VN). Admin sửa mốc theo từng ngày, không sửa thì dùng mặc định.
-- **Sổ ghi cược (chỉ để tra lại):** đại lý ghi họ tên, SĐT người chơi, con, số tiền — **không ràng buộc khi submit**: mọi ô bỏ trống được (con = 0 là chưa chọn, tiền trống = 0 → không sinh mã loto), họ tên/SĐT nhập tự do, cập nhật sau trên mã loto. Sổ này **không** tính vào tịch hay kết toán.
+- **Sổ ghi cược (chỉ để tra lại):** đại lý ghi họ tên, SĐT người chơi, con, số tiền — **phải có ít nhất 1 con có tiền > 0** mới lưu được (con bỏ trống thì bỏ qua; tổng dưới 100K → không sinh mã loto), họ tên/SĐT nhập tự do, cập nhật sau trên mã loto. Sổ này **không** tính vào tịch hay kết toán.
 - **Tịch:** đại lý chọn từng con trên grid 36 con và nhập tổng tiền cho con đó → app hiện tổng phải nộp + QR + bắt buộc ảnh chụp tờ tịch giấy. Nộp nhiều lần trong đợt được. Tịch đã nộp **không sửa được**, chỉ nộp bù bằng tịch mới. Grid được điền sẵn tiền bán trong đợt (sổ ghi cược − các tịch đã nộp của đợt, theo từng con); đại lý sửa/thêm trước khi nộp.
 - **Nộp tiền:** mỗi tịch có transaction id **6 số, duy nhất** và QR VietQR tới **STK admin** (admin cấu hình) đúng số tiền, nội dung = transaction id. Trạng thái: chờ duyệt → đã xác nhận.
 - **Xác nhận tự động:** thông báo tiền vào từ ngân hàng khớp **số tiền + transaction id** → tịch "đã xác nhận". Các trường hợp tiền về trễ sau giờ, chuyển thiếu hoặc dư: đại lý gọi admin, admin bấm "Xác nhận tịch" bằng tay (ghi lại người duyệt và thời điểm).
@@ -86,6 +86,7 @@ Web app nội bộ quản lý gameshow Cổ Nhơn cho **Admin**, **Moderator** v
 | 2026-12-07 | Nhận giao dịch tiền vào/ra qua Pay2S webhook, thay VietinBank | [ADR 0007](adr/0007-pay2s-webhook.md) |
 | 2026-12-07 | Ghi cược không ràng buộc khi submit: họ tên/SĐT/con/tiền đều tuỳ chọn, nhập tự do (migration 0003 nới CHECK bet_logs) | Chủ dự án |
 | 2026-12-07 | Ghi cược: 1 người chơi nhập tiền nhiều con trên lưới 36 ô, lưu 1 lần → 1 dòng sổ (`lines` JSON, migration 0004); số mã loto = floor(**tổng tiền** lần ghi/100K); xoá dòng = huỷ cả lần ghi + mã | Chủ dự án |
+| 2026-12-07 | Ghi cược bắt buộc ít nhất 1 con có tiền > 0 (tổng 0đ không lưu); họ tên/SĐT vẫn tuỳ chọn — thay dòng "không ràng buộc khi submit" | Chủ dự án |
 | 2026-12-07 | Admin đóng phiên khẩn cấp (mọi đại lý) + tạm khoá thao tác từng đại lý; chỉ chặn ghi cược/nộp tịch/sửa mã loto, không đổi tiền | Chủ dự án |
 | 2026-12-07 | Đang đóng phiên khẩn cấp → đợt đã bắt đầu coi như kết thúc, được công bố kết quả và chi trả thưởng | Chủ dự án |
 | 2026-12-07 | Webhook luôn lưu giao dịch bất kể trạng thái phiên/đại lý; GD không khớp lưu lý do (`bank_txns.note`, migration 0005) hiện ở danh sách chưa khớp; mọi GD tiền vào mới ghi log realtime ("Tiền vào"); admin xoá được từng dòng nhật ký realtime | Chủ dự án |

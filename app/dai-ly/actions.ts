@@ -23,7 +23,7 @@ export async function addBetLog(form: FormData) {
   if (!s) go("/dai-ly/ghi-cuoc", { err: reason! });
   const name = str(form, "player_name");
   const phone = str(form, "player_phone");
-  // không ràng buộc khi submit: con nào trống thì bỏ; 1 lần ghi = 1 dòng, mã loto tính theo tổng tiền
+  // con nào trống thì bỏ, nhưng phải có ít nhất 1 con có tiền; 1 lần ghi = 1 dòng, mã loto tính theo tổng tiền
   const lines: Record<number, number> = {};
   for (let n = 1; n <= 36; n++) {
     const k = Math.round(Number(form.get(`a${n}`)) * 1000);
@@ -31,6 +31,7 @@ export async function addBetLog(form: FormData) {
     if (Number.isFinite(k) && k > 0) lines[n] = k;
   }
   const amount = Object.values(lines).reduce((a, b) => a + b, 0);
+  if (!amount) go("/dai-ly/ghi-cuoc", { err: "Chưa nhập tiền con nào" });
 
   const log = await run("INSERT INTO bet_logs (agent_id, session_key, player_name, player_phone, animal, amount, lines) VALUES (?, ?, ?, ?, 0, ?, ?)", [
     u.id,

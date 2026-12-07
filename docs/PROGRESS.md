@@ -1,6 +1,10 @@
 # PROGRESS — Nhật ký bàn giao giữa các phiên
 > Cuối mỗi phiên thêm 1 mục lên ĐẦU. Phiên mới đọc mục trên cùng để làm tiếp.
 
+## 2026-12-07 (lần 22) — Màn Mua của đại lý
+- **Đã làm:** khung Bán không còn sticky, nằm cuối form. Chặn lưu khi tổng 0đ: nút Bán mờ (disabled) + server action báo "Chưa nhập tiền con nào". SPEC đã sửa theo (chủ dự án đồng ý).
+- **Chưa kiểm:** chưa thử trên điện thoại thật; lint + build + test qua.
+
 ## 2026-12-07 (lần 21) — Moderator
 - **Đã làm:** [ADR 0010](adr/0010-moderator.md). Role `mod` + cột `users.moderator_id` (migration `0007_moderator.sql` dựng lại bảng users, đã thử trên DB có dữ liệu: giữ id, không lỗi khoá ngoại). `agentScope(u)` + `agentsById(u)` trong `lib/data.ts` lọc theo đại lý được giao; `requireUser(STAFF)` cho trang/action dùng chung. Trang `/admin/moderator`: tạo, sinh mật khẩu, khoá, tick giao đại lý. Moderator vào `/admin/tich`; menu ẩn mục chỉ admin. Nhật ký SSE lọc theo đại lý; ảnh `/api/files` cho moderator xem ảnh đại lý của mình; FCM nộp tịch gửi cả moderator. Test phạm vi trong `lib/data.test.ts`.
 - **Bước tiếp:** chạy `npm run db:migrate` (0007) trên D1 **trước** khi deploy.

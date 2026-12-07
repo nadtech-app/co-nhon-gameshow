@@ -54,7 +54,7 @@ export function BetForm() {
             </button>
           ))}
         </div>
-        <button className={`${btn.replace("bg-blue-900 text-white", "bg-white text-blue-900").replace("text-sm", "text-[24px]")} mt-2 w-full`}>
+        <button disabled={!total} className={`${btn.replace("bg-blue-900 text-white", "bg-white text-blue-900").replace("text-sm", "text-[24px]")} mt-2 w-full disabled:opacity-40`}>
           <i className="fa-solid fa-cart-shopping" aria-hidden="true" /> Bán
         </button>
       </div>
