@@ -45,4 +45,10 @@ describe("câu thai", () => {
     expect(isCauThaiVisible("2027-01-01_C", new Set())).toBe(false);
     expect(isCauThaiVisible("2027-01-01_C", new Set(["2027-01-01_S"]))).toBe(true);
   });
+
+  test("đợt đầu mùa hiện câu thai ngay, đợt trước mùa thì không", () => {
+    expect(isCauThaiVisible("2027-01-01_S", new Set(), "2027-01-01")).toBe(true);
+    expect(isCauThaiVisible("2027-01-01_C", new Set(), "2027-01-01")).toBe(false);
+    expect(isCauThaiVisible("2026-12-31_C", new Set(), "2027-01-01")).toBe(false);
+  });
 });

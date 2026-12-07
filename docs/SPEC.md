@@ -18,7 +18,7 @@ Web app nội bộ quản lý gameshow Cổ Nhơn cho **Admin** và **Đại lý
 - **Xác nhận tự động:** thông báo tiền vào từ ngân hàng khớp **số tiền + transaction id** → tịch "đã xác nhận". Các trường hợp tiền về trễ sau giờ, chuyển thiếu hoặc dư: đại lý gọi admin, admin bấm "Xác nhận tịch" bằng tay (ghi lại người duyệt và thời điểm).
 - **Ngoài giờ:** đại lý không ghi cược hay nộp tịch được, nhưng **xem được** lịch sử, kết quả và tiền được chi. Riêng thông tin mã loto thì sửa được cả ngày. Admin dùng được mọi lúc.
 - **Công bố:** sau khi đợt đóng, admin chọn con trúng trên grid (1 kết quả/đợt).
-- **Câu Thai:** ngân hàng 50 câu (1–50, nội dung trống, admin sửa). Admin gán câu thai cho từng đợt (ngày, sáng/chiều) và có thể gán trước. Đại lý chỉ thấy câu thai của đợt N **sau khi đợt liền trước đã công bố kết quả**.
+- **Câu Thai:** ngân hàng 50 câu (1–50, nội dung trống, admin sửa). Admin gán câu thai cho từng đợt (ngày, sáng/chiều) và có thể gán trước. Đại lý chỉ thấy câu thai của đợt N **sau khi đợt liền trước đã công bố kết quả**; riêng đợt đầu tiên của mùa (sáng ngày bắt đầu mùa) hiện câu thai ngay từ trước phiên.
 - **Kết toán:** chỉ tính tịch đã xác nhận. Tiền chi = tiền đặt vào con trúng × 28; riêng con 5 Chí Cao (Con Trùn) × 68; con trật = 0. Đặt 1 đồng trúng thì nhận 28 đồng (hoặc 68 với con 5). Cộng lại thành tiền admin phải chi cho từng đại lý.
 - **Chi trả:** mỗi khoản chi cho đại lý có transaction id 6 số và QR VietQR tới **STK đại lý**. PDF in gồm: tên đại lý, mã đại lý, con đặt, tiền đặt, tiền trúng, tổng, QR. Thông báo tiền ra từ ngân hàng khớp số tiền + transaction id → "đã chi". Có nút đánh dấu tay để dự phòng.
 - **Mã dự thưởng loto** ([ADR 0004](adr/0004-ma-du-thuong-loto.md)): mỗi lần ghi cược sinh `floor(tiền/100K)` mã (phần dư bỏ). Mỗi mã gồm 5 số khác nhau trong 1–90, xếp tăng dần, không trùng trong ngày, gắn họ tên + SĐT người mua (1 người có thể có nhiều mã). Đại lý sửa họ tên/SĐT cả ngày (khoá sau khi xổ). Xoá/sửa dòng ghi cược → huỷ mã của dòng đó. Mã hợp lệ tối đa `floor(tổng tịch đã xác nhận trong ngày/100K)`; mã vượt (tạo sau cùng) bị huỷ ngay trước khi xổ ([ADR 0005](adr/0005-chot-hoa-hong-loto.md)). Qua ngày thì mã hết hạn. Khoảng 20h–21h admin random 20 mã hợp lệ của ngày, gán giải (khoảng 10 giải). Hệ thống lưu mã trúng, đại lý, họ tên, SĐT, giải; liên hệ trao giải làm offline. Đại lý xem được kết quả.
@@ -63,6 +63,7 @@ Web app nội bộ quản lý gameshow Cổ Nhơn cho **Admin** và **Đại lý
 | 2026-12-05 | Sổ ghi cược chỉ là log; tịch nhập lại theo grid, bất biến, chỉ nộp bù | [ADR 0002](adr/0002-mo-hinh-tich.md) |
 | 2026-12-05 | Tiền trễ/sai → admin xác nhận tay | Chủ dự án |
 | 2026-12-05 | Câu thai gán theo đợt, chỉ hiện sau khi đợt trước công bố | Chủ dự án |
+| 2026-12-07 | Đợt đầu tiên của mùa hiện câu thai ngay (không có đợt trước để chờ) | Chủ dự án |
 | 2026-12-05 | Vercel + Cloudflare D1 + R2 | [ADR 0001](adr/0001-ha-tang-vercel-d1-r2.md) |
 | 2026-12-05 | Ưu tiên Open API trực tiếp của ngân hàng, hạn chế trung gian | Chủ dự án |
 | 2026-12-05 | Thêm trang báo cáo doanh thu/lợi nhuận có lọc đại lý/con | Chủ dự án |

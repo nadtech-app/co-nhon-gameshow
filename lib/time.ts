@@ -67,8 +67,12 @@ export function prevSessionKey(key: string): string {
   return p.slot === "C" ? sessionKey(p.date, "S") : sessionKey(addDays(p.date, -1), "C");
 }
 
-/** Câu thai của đợt chỉ hiện cho đại lý khi đợt liền trước đã công bố kết quả. */
-export const isCauThaiVisible = (key: string, drawnKeys: Set<string>) => drawnKeys.has(prevSessionKey(key));
+/** Câu thai của đợt chỉ hiện cho đại lý khi đợt liền trước đã công bố kết quả;
+ *  đợt đầu mùa (đợt trước nằm ngoài mùa, không bao giờ xổ) thì hiện luôn. */
+export const isCauThaiVisible = (key: string, drawnKeys: Set<string>, seasonStart?: string) => {
+  const prev = prevSessionKey(key);
+  return drawnKeys.has(prev) || (!!seasonStart && prev.slice(0, 10) < seasonStart && key.slice(0, 10) >= seasonStart);
+};
 
 export function sessionLabel(key: string): string {
   const p = parseSessionKey(key);

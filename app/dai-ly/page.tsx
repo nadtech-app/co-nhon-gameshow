@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Badge, btn, Card, Empty, formatVnd, Title } from "@/components/ui";
 import { animalLabel } from "@/lib/animals";
 import { requireUser } from "@/lib/auth";
+import { getSettings } from "@/lib/data";
 import { all } from "@/lib/db";
 import { addDays, isCauThaiVisible, prevSessionKey, sessionKey, sessionLabel, vnToday } from "@/lib/time";
 
@@ -19,7 +20,8 @@ export default async function AgentHome() {
   ))
     drawn.add(d.session_key);
 
-  const visible = upcoming.filter((k) => isCauThaiVisible(k, drawn));
+  const { season_start: seasonStart } = await getSettings();
+  const visible = upcoming.filter((k) => isCauThaiVisible(k, drawn, seasonStart));
   const cauThai = visible.length
     ? await all<{ session_key: string; id: number; content: string }>(
         `SELECT a.session_key, c.id, c.content FROM cau_thai_assign a JOIN cau_thai c ON c.id = a.cau_id WHERE a.session_key IN (${visible.map(() => "?").join(",")})`,
