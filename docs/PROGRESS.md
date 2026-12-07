@@ -1,6 +1,10 @@
 # PROGRESS — Nhật ký bàn giao giữa các phiên
 > Cuối mỗi phiên thêm 1 mục lên ĐẦU. Phiên mới đọc mục trên cùng để làm tiếp.
 
+## 2026-12-07 (lần 3) — Sidebar admin + GitHub
+- **Đã làm:** Menu admin thành sidebar bên trái (`components/admin-sidebar.tsx`), mobile dùng hamburger mở drawer. `git init`, repo private `nadtech-app/co-nhon-gameshow`, Vercel project đã link GitHub → push `main` là tự deploy production.
+- **Bước tiếp theo:** như mục dưới (xác nhận thông báo đại lý, xoá dữ liệu thử `TEST01`).
+
 ## 2026-12-07 (lần 2) — Firestore log + FCM + deploy
 - **Đã làm:** ADR 0006. Firebase project `co-nhon-gameshow` (Firestore asia-southeast1, FCM, service account key trong `.env.local` + Vercel env). Log bán cược/xoá cược/sửa mã → `agent_logs` (`lib/firestore.ts`), trang `/admin/nhat-ky` (SSE + onSnapshot). FCM: `lib/push.ts`, `components/push-register.tsx` (xin quyền lúc bấm Đăng nhập, vào app tự lưu token vào Firestore, đăng xuất xoá token; nút chuông ở header), `public/firebase-messaging-sw.js`; nộp tịch → admin, đã chi → đại lý. API key chỉ cho `conhon-gameshow.vercel.app` + localhost. Deploy production, alias `conhon-gameshow.vercel.app` (`conhon.vercel.app` đã bị người khác dùng).
 - **Kết quả:** lint + build + 27 test qua; thử thật: ghi Firestore → onSnapshot nhận; server gọi FCM thành công (token giả bị từ chối đúng mã lỗi).
