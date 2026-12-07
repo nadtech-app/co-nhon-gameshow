@@ -5,10 +5,9 @@
 - [ ] T24 Firebase log + FCM ([ADR 0006](adr/0006-firebase-log-va-thong-bao.md)): code xong, lint/build/test qua, đã thử ghi + onSnapshot Firestore thật và gọi FCM từ server. Đã kiểm trên production: log 3 loại lên Nhật ký realtime; token admin lưu Firestore khi đăng nhập; FCM gửi tới máy admin. **Còn:** xác nhận thông báo hiện trên máy đại lý (`npm run push-test`).
 
 ## Chờ làm
-- [ ] T22 Adapter VietinBank (notify biến động nợ/có): đăng ký Open API doanh nghiệp, xác thực chứng thư số. Kiểm: giao dịch thật 1.000đ vào/ra được khớp. *(chặn bởi hồ sơ đăng ký với VietinBank)*
+- [ ] T22 Adapter Pay2S ([ADR 0007](adr/0007-pay2s-webhook.md)): code + test xong (`/api/webhooks/pay2s`). **Còn:** tạo Hook trên Pay2S, đặt `PAY2S_WEBHOOK_TOKEN` trên Vercel, giao dịch thật 1.000đ vào/ra được khớp (xác nhận `transferType` tiền ra).
 
 ## Cần chủ dự án quyết định (chặn task)
-- T22: hoàn tất đăng ký Open API với VietinBank (tài khoản doanh nghiệp). Song song hỏi Techcombank xem có API không.
 
 ## Để sau
 - Nhập nội dung 50 câu thai (admin).

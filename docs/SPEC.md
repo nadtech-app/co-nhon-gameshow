@@ -64,7 +64,7 @@ Web app nội bộ quản lý gameshow Cổ Nhơn cho **Admin** và **Đại lý
 | 2026-12-05 | Vercel + Cloudflare D1 + R2 | [ADR 0001](adr/0001-ha-tang-vercel-d1-r2.md) |
 | 2026-12-05 | Ưu tiên Open API trực tiếp của ngân hàng, hạn chế trung gian | Chủ dự án |
 | 2026-12-05 | Thêm trang báo cáo doanh thu/lợi nhuận có lọc đại lý/con | Chủ dự án |
-| 2026-12-05 | Ngân hàng tích hợp: VietinBank (tạm); chuyển Techcombank nếu có API | Chủ dự án |
+| 2026-12-05 | Ngân hàng tích hợp: VietinBank (tạm); chuyển Techcombank nếu có API — *bị thay bởi ADR 0007* | Chủ dự án |
 | 2026-12-05 | Báo cáo lọc theo khoảng ngày + buổi (sáng/chiều/cả hai), xuất Excel (.xlsx) | Chủ dự án |
 | 2026-12-05 | Tạo D1/R2 bằng `wrangler login` | Chủ dự án |
 | 2026-12-05 | Mã dự thưởng loto theo ngày, xổ 20 mã buổi tối | [ADR 0004](adr/0004-ma-du-thuong-loto.md) |
@@ -77,7 +77,8 @@ Web app nội bộ quản lý gameshow Cổ Nhơn cho **Admin** và **Đại lý
 | 2026-12-05 | Sửa số tiền dòng ghi cược = xoá dòng (huỷ mã loto) rồi ghi lại | Agent: tương đương ADR 0005 |
 | 2026-12-05 | HH hội xuân 6% × doanh thu; HH đại lý trả cuối mùa (~10 ngày); công thức lợi nhuận; chi tiết mã loto | [ADR 0005](adr/0005-chot-hoa-hong-loto.md) |
 | 2026-12-07 | Admin cố định `admin@gmail.com`; tạo đại lý xong bấm nút sinh username/mật khẩu | Chủ dự án yêu cầu |
+| 2026-12-07 | Nhận giao dịch tiền vào/ra qua Pay2S webhook, thay VietinBank | [ADR 0007](adr/0007-pay2s-webhook.md) |
 | 2026-12-07 | Log hoạt động đại lý lên Firestore + trang Nhật ký realtime; thông báo FCM (nộp tịch → admin, đã chi → đại lý); Firebase lỗi không chặn app | [ADR 0006](adr/0006-firebase-log-va-thong-bao.md) |
 
 ## Câu hỏi mở
-1. Techcombank: chưa tìm được Open API/webhook công khai. Cần liên hệ bộ phận khách hàng doanh nghiệp của Techcombank để hỏi. Trong lúc chờ thì làm với VietinBank.
+1. Techcombank: chưa tìm được Open API/webhook công khai. Cần liên hệ bộ phận khách hàng doanh nghiệp của Techcombank để hỏi. Hiện dùng Pay2S (ADR 0007).

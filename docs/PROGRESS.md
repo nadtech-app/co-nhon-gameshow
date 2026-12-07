@@ -1,6 +1,11 @@
 # PROGRESS — Nhật ký bàn giao giữa các phiên
 > Cuối mỗi phiên thêm 1 mục lên ĐẦU. Phiên mới đọc mục trên cùng để làm tiếp.
 
+## 2026-12-07 (lần 4) — Webhook Pay2S
+- **Đã làm:** ADR 0007 (Pay2S thay VietinBank). `POST /api/webhooks/pay2s` (`lib/pay2s.ts` + test): Bearer token `PAY2S_WEBHOOK_TOKEN`, IN → tịch, OUT → chi trả, dùng lại `processBankTxn` (chống trùng + khớp mã/số tiền). Git author repo = `nadtech-app` (Vercel chặn commit của tác giả khác).
+- **Đang dở:** chủ dự án tạo Hook trên Pay2S + thêm `PAY2S_WEBHOOK_TOKEN` vào Vercel; thử giao dịch thật vào/ra.
+- **Lưu ý:** docs Pay2S không ghi giá trị `transferType` tiền ra — đang giả định "OUT"; giá trị khác bị bỏ qua (log `console.warn` trên Vercel).
+
 ## 2026-12-07 (lần 3) — Sidebar admin + GitHub
 - **Đã làm:** Menu admin thành sidebar bên trái (`components/admin-sidebar.tsx`), mobile dùng hamburger mở drawer. `git init`, repo private `nadtech-app/co-nhon-gameshow`, Vercel project đã link GitHub → push `main` là tự deploy production.
 - **Bước tiếp theo:** như mục dưới (xác nhận thông báo đại lý, xoá dữ liệu thử `TEST01`).
