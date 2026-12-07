@@ -42,7 +42,7 @@ export async function addBetLog(form: FormData) {
   ]);
   const codes = await createLotoCodes(log.lastRowId, u.id, s!.date, amount, name, phone);
   logAgentEvent(u, s!.date, { type: "bet", bet_log_id: log.lastRowId, player_name: name, player_phone: phone, lines, amount, codes });
-  go("/dai-ly/ghi-cuoc", { ok: `Đã ghi cược${name ? ` cho ${name}` : ""}, ${codes.length} mã loto` });
+  redirect(`/dai-ly/ghi-cuoc?bill=${log.lastRowId}`);
 }
 
 export async function deleteBetLog(form: FormData) {
