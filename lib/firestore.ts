@@ -6,8 +6,8 @@ import { after } from "next/server";
 export const LOG_COLLECTION = "agent_logs";
 
 export type AgentEvent =
-  | { type: "bet"; bet_log_id: number; player_name: string; player_phone: string; animal: number; amount: number; codes: string[] }
-  | { type: "delete_bet"; bet_log_id: number; player_name: string; animal: number; amount: number; codes: string[] }
+  | { type: "bet"; bet_log_id: number; player_name: string; player_phone: string; lines: Record<number, number>; amount: number; codes: string[] }
+  | { type: "delete_bet"; bet_log_id: number; player_name: string; lines: Record<number, number>; amount: number; codes: string[] }
   | { type: "edit_code"; code_id: number; numbers: string; player_name: string; player_phone: string };
 
 /** Firestore admin; null nếu chưa cấu hình hoặc khởi tạo lỗi. Import động để lỗi module cũng không làm hỏng trang. */

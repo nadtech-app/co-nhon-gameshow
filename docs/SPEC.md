@@ -82,6 +82,7 @@ Web app nội bộ quản lý gameshow Cổ Nhơn cho **Admin** và **Đại lý
 | 2026-12-07 | Admin cố định `admin@gmail.com`; tạo đại lý xong bấm nút sinh username/mật khẩu | Chủ dự án yêu cầu |
 | 2026-12-07 | Nhận giao dịch tiền vào/ra qua Pay2S webhook, thay VietinBank | [ADR 0007](adr/0007-pay2s-webhook.md) |
 | 2026-12-07 | Ghi cược không ràng buộc khi submit: họ tên/SĐT/con/tiền đều tuỳ chọn, nhập tự do (migration 0003 nới CHECK bet_logs) | Chủ dự án |
+| 2026-12-07 | Ghi cược: 1 người chơi nhập tiền nhiều con trên lưới 36 ô, lưu 1 lần → 1 dòng sổ (`lines` JSON, migration 0004); số mã loto = floor(**tổng tiền** lần ghi/100K); xoá dòng = huỷ cả lần ghi + mã | Chủ dự án |
 | 2026-12-07 | Admin đóng phiên khẩn cấp (mọi đại lý) + tạm khoá thao tác từng đại lý; chỉ chặn ghi cược/nộp tịch/sửa mã loto, không đổi tiền | Chủ dự án |
 | 2026-12-07 | Log hoạt động đại lý lên Firestore + trang Nhật ký realtime; thông báo FCM (nộp tịch → admin, đã chi → đại lý); Firebase lỗi không chặn app | [ADR 0006](adr/0006-firebase-log-va-thong-bao.md) |
 

@@ -46,3 +46,9 @@ export const animalLabel = (n: number) => {
 };
 
 export const isAnimal = (n: number) => Number.isInteger(n) && n >= 1 && n <= 36;
+
+/** Các con của 1 lần ghi cược, vd "01 Chiếm Khôi 100K · 02 Bản Quế 10K". */
+export const linesLabel = (lines: Record<string, number>) =>
+  Object.entries(lines)
+    .map(([n, a]) => `${n.padStart(2, "0")} ${ANIMALS[Number(n) - 1]?.name ?? ""} ${(a / 1000).toLocaleString("vi-VN")}K`)
+    .join(" · ") || "Chưa chọn con";

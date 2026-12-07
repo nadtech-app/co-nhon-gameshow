@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { animalLabel } from "@/lib/animals";
+import { animalLabel, linesLabel } from "@/lib/animals";
 import { formatVnd } from "@/lib/money";
 import type { AgentEvent } from "@/lib/firestore";
 
@@ -58,7 +58,7 @@ export function LiveLog({ date }: { date: string }) {
               <p className="mt-1 text-slate-700">
                 {r.type === "edit_code"
                   ? `Mã ${r.numbers} → ${r.player_name} (${r.player_phone})`
-                  : `${r.player_name}${r.type === "bet" ? ` (${r.player_phone})` : ""} · ${animalLabel(r.animal)} · ${formatVnd(r.amount)}`}
+                  : `${r.player_name}${r.type === "bet" ? ` (${r.player_phone})` : ""} · ${r.lines ? linesLabel(r.lines) : animalLabel((r as unknown as { animal: number }).animal) /* event cũ trước 0004 */} · ${formatVnd(r.amount)}`}
               </p>
               {r.type !== "edit_code" && r.codes.length > 0 && (
                 <p className={`mt-1 font-mono text-xs ${r.type === "delete_bet" ? "text-red-700 line-through" : "text-slate-500"}`}>{r.codes.join(" | ")}</p>

@@ -2,11 +2,11 @@
 
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
+import { MAX_K } from "@/lib/money";
 import { agentSession, createLotoCodes, getSettings, isLotoDrawn, reserveTxnCode } from "@/lib/data";
 import { all, first, run } from "@/lib/db";
 import { logAgentEvent } from "@/lib/firestore";
 import { notifyTichSubmitted } from "@/lib/push";
-import { isAnimal } from "@/lib/animals";
 import { saveImage } from "@/lib/storage";
 import { vnToday } from "@/lib/time";
 import { getBanks } from "@/lib/vietqr";
@@ -23,36 +23,39 @@ export async function addBetLog(form: FormData) {
   if (!s) go("/dai-ly/ghi-cuoc", { err: reason! });
   const name = str(form, "player_name");
   const phone = str(form, "player_phone");
-  // không ràng buộc khi submit: thiếu con/tiền thì lưu 0
-  const n = Number(form.get("animal"));
-  const animal = isAnimal(n) ? n : 0;
-  const k = Math.round(Number(form.get("amount_k")) * 1000);
-  const amount = Number.isFinite(k) && k > 0 ? k : 0;
+  // không ràng buộc khi submit: con nào trống thì bỏ; 1 lần ghi = 1 dòng, mã loto tính theo tổng tiền
+  const lines: Record<number, number> = {};
+  for (let n = 1; n <= 36; n++) {
+    const k = Math.round(Number(form.get(`a${n}`)) * 1000);
+    if (k > MAX_K * 1000) go("/dai-ly/ghi-cuoc", { err: `Số tiền con ${n} quá lớn (tối đa 6 chữ số nghìn đồng)` });
+    if (Number.isFinite(k) && k > 0) lines[n] = k;
+  }
+  const amount = Object.values(lines).reduce((a, b) => a + b, 0);
 
-  const log = await run("INSERT INTO bet_logs (agent_id, session_key, player_name, player_phone, animal, amount) VALUES (?, ?, ?, ?, ?, ?)", [
+  const log = await run("INSERT INTO bet_logs (agent_id, session_key, player_name, player_phone, animal, amount, lines) VALUES (?, ?, ?, ?, 0, ?, ?)", [
     u.id,
     s!.key,
     name,
     phone,
-    animal,
     amount,
+    JSON.stringify(lines),
   ]);
   const codes = await createLotoCodes(log.lastRowId, u.id, s!.date, amount, name, phone);
-  logAgentEvent(u, s!.date, { type: "bet", bet_log_id: log.lastRowId, player_name: name, player_phone: phone, animal, amount, codes });
-  go("/dai-ly/ghi-cuoc", { ok: name ? `Đã ghi cược cho ${name}` : "Đã ghi cược" });
+  logAgentEvent(u, s!.date, { type: "bet", bet_log_id: log.lastRowId, player_name: name, player_phone: phone, lines, amount, codes });
+  go("/dai-ly/ghi-cuoc", { ok: `Đã ghi cược${name ? ` cho ${name}` : ""}, ${codes.length} mã loto` });
 }
 
 export async function deleteBetLog(form: FormData) {
   const u = await requireUser("agent");
   const { open: s } = await agentSession(u);
   const id = Number(form.get("id"));
-  const log = await first<{ session_key: string; player_name: string; animal: number; amount: number }>("SELECT session_key, player_name, animal, amount FROM bet_logs WHERE id = ? AND agent_id = ? AND deleted = 0", [id, u.id]);
+  const log = await first<{ session_key: string; player_name: string; lines: string; amount: number }>("SELECT session_key, player_name, lines, amount FROM bet_logs WHERE id = ? AND agent_id = ? AND deleted = 0", [id, u.id]);
   if (!log || !s || log.session_key !== s.key) go("/dai-ly/ghi-cuoc", { err: "Chỉ xoá được dòng ghi cược của đợt đang mở" });
   await run("UPDATE bet_logs SET deleted = 1 WHERE id = ?", [id]);
   const drawn = await isLotoDrawn(s!.date);
   const codes = drawn ? [] : (await all<{ numbers: string }>("SELECT numbers FROM loto_codes WHERE bet_log_id = ? AND status = 'active'", [id])).map((c) => c.numbers);
   if (!drawn) await run("UPDATE loto_codes SET status = 'cancelled' WHERE bet_log_id = ?", [id]);
-  logAgentEvent(u, s!.date, { type: "delete_bet", bet_log_id: id, player_name: log!.player_name, animal: log!.animal, amount: log!.amount, codes });
+  logAgentEvent(u, s!.date, { type: "delete_bet", bet_log_id: id, player_name: log!.player_name, lines: JSON.parse(log!.lines), amount: log!.amount, codes });
   go("/dai-ly/ghi-cuoc", { ok: "Đã xoá dòng ghi cược và huỷ mã loto của dòng đó" });
 }
 
@@ -90,6 +93,7 @@ export async function submitTich(_prev: TichState, form: FormData): Promise<Tich
     if (!raw) continue;
     const amount = Math.round(Number(raw) * 1000);
     if (!Number.isInteger(amount) || amount < 0) return { error: `Số tiền con ${n} không hợp lệ` };
+    if (amount > MAX_K * 1000) return { error: `Số tiền con ${n} quá lớn (tối đa 6 chữ số nghìn đồng)` };
     if (amount > 0) lines[n] = amount;
   }
   const total = Object.values(lines).reduce((a, b) => a + b, 0);

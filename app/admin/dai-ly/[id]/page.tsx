@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { Badge, btn, Card, Empty, Flash, formatVnd, input, label, param, Title } from "@/components/ui";
-import { animalLabel } from "@/lib/animals";
+import { linesLabel } from "@/lib/animals";
 import { sessionLabel } from "@/lib/time";
 import { requireUser } from "@/lib/auth";
 import { USER_COLS, type User } from "@/lib/data";
@@ -23,8 +23,8 @@ export default async function AgentDetailPage({
       "SELECT id, session_key, total, status, txn_id, photo_key, created_at FROM tiches WHERE agent_id = ? ORDER BY id DESC LIMIT 100",
       [a.id],
     ),
-    all<{ id: number; session_key: string; player_name: string; player_phone: string; animal: number; amount: number; deleted: number }>(
-      "SELECT id, session_key, player_name, player_phone, animal, amount, deleted FROM bet_logs WHERE agent_id = ? ORDER BY id DESC LIMIT 200",
+    all<{ id: number; session_key: string; player_name: string; player_phone: string; lines: string; amount: number; deleted: number }>(
+      "SELECT id, session_key, player_name, player_phone, lines, amount, deleted FROM bet_logs WHERE agent_id = ? ORDER BY id DESC LIMIT 200",
       [a.id],
     ),
   ]);
@@ -158,7 +158,7 @@ export default async function AgentDetailPage({
                   <span className="block text-xs text-slate-500">{sessionLabel(l.session_key)}</span>
                 </span>
                 <span className="shrink-0 text-right">
-                  {animalLabel(l.animal)} · <b>{formatVnd(l.amount)}</b>
+                  {linesLabel(JSON.parse(l.lines))} · <b>{formatVnd(l.amount)}</b>
                 </span>
               </li>
             ))}

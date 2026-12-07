@@ -1,15 +1,15 @@
-import { AnimalPicker } from "@/components/animal-picker";
 import { ConfirmButton } from "@/components/confirm-button";
-import { Badge, btn, btnSm, Card, Empty, Flash, formatVnd, input, label, param, Title } from "@/components/ui";
-import { animalLabel } from "@/lib/animals";
+import { Badge, btnSm, Card, Empty, Flash, formatVnd, input, param, Title } from "@/components/ui";
+import { linesLabel } from "@/lib/animals";
 import { requireUser } from "@/lib/auth";
 import { agentSession, confirmedTotalOnDate, isLotoDrawn } from "@/lib/data";
 import { all } from "@/lib/db";
 import { LOTO_BLOCK, lotoQuota } from "@/lib/loto";
+import { BetForm } from "./bet-form";
 import { sessionKey, sessionLabel, vnToday } from "@/lib/time";
-import { addBetLog, deleteBetLog, updateLotoCode } from "../actions";
+import { deleteBetLog, updateLotoCode } from "../actions";
 
-type Log = { id: number; session_key: string; player_name: string; player_phone: string; animal: number; amount: number; deleted: number };
+type Log = { id: number; session_key: string; player_name: string; player_phone: string; lines: string; amount: number; deleted: number };
 type Code = { id: number; bet_log_id: number; numbers: string; player_name: string; player_phone: string; status: string; drawn: number; prize: string | null };
 
 export default async function GhiCuocPage({ searchParams }: PageProps<"/dai-ly/ghi-cuoc">) {
@@ -38,35 +38,10 @@ export default async function GhiCuocPage({ searchParams }: PageProps<"/dai-ly/g
       <Card>
         <Title icon="fa-pen-to-square">Ghi cược cho người chơi</Title>
         <p className="mb-3 text-xs text-slate-500">
-          Sổ ghi cược chỉ để tra lại, không tính vào tịch. Mỗi {formatVnd(LOTO_BLOCK)} trong 1 lần ghi được 1 mã loto.
+          Sổ ghi cược chỉ để tra lại, không tính vào tịch. Mỗi {formatVnd(LOTO_BLOCK)} tổng tiền 1 lần ghi được 1 mã loto.
         </p>
         {open ? (
-          <form action={addBetLog} className="space-y-3">
-            <div className="grid grid-cols-2 gap-2">
-              <div>
-                <label htmlFor="player_name" className={label}>
-                  Họ tên
-                </label>
-                <input id="player_name" name="player_name" placeholder="Tuỳ chọn" className={input} />
-              </div>
-              <div>
-                <label htmlFor="player_phone" className={label}>
-                  SĐT
-                </label>
-                <input id="player_phone" name="player_phone" placeholder="Tuỳ chọn" className={input} />
-              </div>
-            </div>
-            <AnimalPicker name="animal" required={false} />
-            <div>
-              <label htmlFor="amount_k" className={label}>
-                Số tiền (nghìn đồng)
-              </label>
-              <input id="amount_k" name="amount_k" type="number" inputMode="decimal" step="any" className={input} placeholder="vd 100 = 100.000đ" />
-            </div>
-            <button className={`${btn} w-full`}>
-              <i className="fa-solid fa-floppy-disk" aria-hidden="true" /> Lưu
-            </button>
-          </form>
+          <BetForm />
         ) : (
           <Empty>
             <i className="fa-solid fa-lock mr-1" aria-hidden="true" /> {reason}
@@ -130,7 +105,7 @@ export default async function GhiCuocPage({ searchParams }: PageProps<"/dai-ly/g
                     {[l.player_name, l.player_phone].filter(Boolean).join(" · ") || "(không tên)"}
                   </p>
                   <p className="text-xs text-slate-500">
-                    {sessionLabel(l.session_key)} · {animalLabel(l.animal)}
+                    {sessionLabel(l.session_key)} · {linesLabel(JSON.parse(l.lines))}
                   </p>
                 </div>
                 <div className="flex items-center gap-2">

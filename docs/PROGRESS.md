@@ -1,6 +1,12 @@
 # PROGRESS — Nhật ký bàn giao giữa các phiên
 > Cuối mỗi phiên thêm 1 mục lên ĐẦU. Phiên mới đọc mục trên cùng để làm tiếp.
 
+## 2026-12-07 (lần 9) — Ghi cược nhiều con 1 lần
+- **Đã làm:** form ghi cược đổi từ "chọn 1 con + 1 ô tiền" sang lưới 36 con có ô tiền từng con (tách `components/animal-amount-grid.tsx`, dùng chung với nộp tịch), thanh tổng dính đáy, bấm Lưu 1 lần. 1 lần ghi = 1 dòng `bet_logs` với cột mới `lines` (JSON {con: tiền}), `amount` = tổng, mã loto = floor(tổng/100K). Migration `0004_bet_log_lines.sql` chép con/tiền dòng cũ vào `lines`. Sổ ghi cược, chi tiết đại lý, nhật ký realtime hiện danh sách con. Event Firestore `bet`/`delete_bet` đổi `animal` → `lines` (live-log vẫn đọc được event cũ).
+- Ô tiền (ghi cược + nộp tịch) tối đa 6 chữ số nghìn đồng (`MAX_K` trong `lib/money.ts`, chặn cả client và server). Ghi cược có badge 10K/20K/50K/100K: chạm ô con rồi chạm badge để điền.
+- **Bước tiếp:** chạy `npm run db:migrate` trên D1 **trước** khi deploy.
+- **Chưa kiểm:** chưa mở trình duyệt (cần tài khoản đại lý); lint + build + test qua.
+
 ## 2026-12-07 (lần 8) — Sửa lỗi đại lý không đăng nhập được
 - **Nguyên nhân:** form sửa đại lý có ô "Đặt lại mật khẩu" (type=password); trình duyệt tự điền/gợi ý mật khẩu vào đó, admin bấm "Lưu" → ghi đè mật khẩu vừa sinh. Đã bỏ ô này + nhánh đổi mật khẩu trong `updateAgent`; đặt lại mật khẩu chỉ qua nút "Tạo lại mật khẩu" (đúng SPEC).
 - **Kiểm:** Playwright trên SQLite tạm: tạo đại lý 6 số → sinh tài khoản → bấm Lưu form → đăng nhập đại lý vào `/dai-ly`. lint + build + test qua.
