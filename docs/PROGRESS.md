@@ -1,6 +1,14 @@
 # PROGRESS — Nhật ký bàn giao giữa các phiên
 > Cuối mỗi phiên thêm 1 mục lên ĐẦU. Phiên mới đọc mục trên cùng để làm tiếp.
 
+## 2026-12-07 (lần 16) — Nộp tịch hiện 36 con, bỏ chữ "cược"
+- **Đã làm:** trang nộp tịch báo "Đã nộp N tịch trong đợt" + tổng từng con đủ 36 con (con không có = 0đ); chi tiết tịch cũng liệt kê đủ 36 con. Chữ hiển thị "ghi cược"/"cược" đổi thành "Mua"/"bán" (menu, tiêu đề, thông báo, nhật ký). Route `/dai-ly/ghi-cuoc` và tên bảng/biến giữ nguyên.
+- **Chưa kiểm:** chưa mở trình duyệt; lint + build + test qua.
+
+## 2026-12-07 (lần 15) — Banner Tết
+- **Đã làm:** `TetBanner` trong `components/ui.tsx` ("Cổ Nhơn Bồng Sơn · Tết Đinh Mùi", nền đỏ chữ vàng), hiện đầu trang chủ đại lý (`/dai-ly`) và admin (`/admin`).
+- **Chưa kiểm:** chưa mở trình duyệt; lint + build + test qua.
+
 ## 2026-12-07 (lần 14) — Lượt mua trên hoá đơn, nút Bán, hoa hồng ≥ 21 con
 - **Đã làm:** hoá đơn ghi cược hiện badge "Lượt N" (lần ghi thứ N trong ngày của đại lý, tính cả dòng đã xoá); nút "Lưu" ghi cược đổi thành "Bán". [ADR 0009](adr/0009-hoa-hong-21-con.md): hoa hồng cần ≥ 21 con (`MIN_ANIMALS_FOR_COMMISSION`), form nộp tịch hiện cảnh báo vàng khi ≤ 20 con; test cập nhật theo ngưỡng mới.
 - **Lưu ý:** báo cáo/hoa hồng của đợt cũ tính lại theo ngưỡng mới (đợt đúng 20 con giờ = 0).

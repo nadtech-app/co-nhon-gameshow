@@ -14,6 +14,7 @@ import {
   Flash,
   formatVnd,
   param,
+  TetBanner,
   Title,
 } from "@/components/ui";
 import { animalLabel } from "@/lib/animals";
@@ -104,6 +105,7 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
 
   return (
     <>
+      <TetBanner />
       <Flash
         ok={await param(searchParams, "ok")}
         err={await param(searchParams, "err")}
@@ -118,7 +120,7 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
             aria-hidden="true"
           />
           {closed
-            ? "Đợt đang mở đã bị đóng — đại lý không ghi cược/nộp tịch được tới đợt sau"
+            ? "Đợt đang mở đã bị đóng — đại lý không mua/nộp tịch được tới đợt sau"
             : "Phiên hoạt động bình thường theo khung giờ"}
         </span>
         <input type="hidden" name="closed" value={closed ? "0" : "1"} />
@@ -126,7 +128,7 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
           message={
             closed
               ? "Mở lại phiên cho đại lý?"
-              : "Đóng đợt đang mở ngay? Đại lý không ghi cược/nộp tịch được cho đợt này; đợt sau tự mở theo giờ."
+              : "Đóng đợt đang mở ngay? Đại lý không mua/nộp tịch được cho đợt này; đợt sau tự mở theo giờ."
           }
           className={`${btnSm} shrink-0 ${closed ? "bg-green-700 text-white" : "bg-red-700 text-white"}`}
         >

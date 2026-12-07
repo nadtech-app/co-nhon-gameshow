@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Badge, btn, Card, Empty, formatVnd, Title } from "@/components/ui";
+import { Badge, btn, Card, Empty, formatVnd, TetBanner, Title } from "@/components/ui";
 import { animalLabel } from "@/lib/animals";
 import { requireUser } from "@/lib/auth";
 import { getSettings } from "@/lib/data";
@@ -36,6 +36,7 @@ export default async function AgentHome() {
 
   return (
     <>
+      <TetBanner />
       <Card>
         <Title icon="fa-scroll">Câu thai</Title>
         {cauThai.length ? (

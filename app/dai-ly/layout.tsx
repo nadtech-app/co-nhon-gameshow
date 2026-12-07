@@ -41,8 +41,8 @@ export default async function AgentLayout({
             aria-hidden="true"
           />
           {open
-            ? `Đang nhận cược đợt ${SLOT_LABEL[open.slot]} (${open.start}–${open.end})`
-            : `${blocked ?? "Ngoài giờ nhận cược"} — chỉ xem lịch sử, kết quả`}
+            ? `Đang bán đợt ${SLOT_LABEL[open.slot]} (${open.start}–${open.end})`
+            : `${blocked ?? "Ngoài giờ bán"} — chỉ xem lịch sử, kết quả`}
         </p>
       </header>
       <main className="flex-1 space-y-4 p-4">{children}</main>
@@ -55,7 +55,7 @@ export default async function AgentLayout({
           href="/dai-ly/ghi-cuoc"
           icon="fa-pen-to-square"
         >
-          Ghi cược
+          Mua
         </NavLink>
         <NavLink
           variant="bottom"

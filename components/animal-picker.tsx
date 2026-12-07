@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ANIMALS } from "@/lib/animals";
 
-/** Lưới 36 con, chọn 1 con (radio). Dùng cho ghi cược và công bố kết quả. */
+/** Lưới 36 con, chọn 1 con (radio). Dùng cho mua và công bố kết quả. */
 export function AnimalPicker({ name, defaultValue, required = true }: { name: string; defaultValue?: number; required?: boolean }) {
   const [value, setValue] = useState(defaultValue);
   return (

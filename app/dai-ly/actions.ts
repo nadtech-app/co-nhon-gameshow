@@ -16,7 +16,7 @@ const go = (path: string, msg: { ok?: string; err?: string }): never =>
 
 const str = (form: FormData, key: string) => String(form.get(key) ?? "").trim();
 
-// ---------- sổ ghi cược + mã loto ----------
+// ---------- sổ mua + mã loto ----------
 export async function addBetLog(form: FormData) {
   const u = await requireUser("agent");
   const { open: s, reason } = await agentSession(u);
@@ -50,13 +50,13 @@ export async function deleteBetLog(form: FormData) {
   const { open: s } = await agentSession(u);
   const id = Number(form.get("id"));
   const log = await first<{ session_key: string; player_name: string; lines: string; amount: number }>("SELECT session_key, player_name, lines, amount FROM bet_logs WHERE id = ? AND agent_id = ? AND deleted = 0", [id, u.id]);
-  if (!log || !s || log.session_key !== s.key) go("/dai-ly/ghi-cuoc", { err: "Chỉ xoá được dòng ghi cược của đợt đang mở" });
+  if (!log || !s || log.session_key !== s.key) go("/dai-ly/ghi-cuoc", { err: "Chỉ xoá được dòng mua của đợt đang mở" });
   await run("UPDATE bet_logs SET deleted = 1 WHERE id = ?", [id]);
   const drawn = await isLotoDrawn(s!.date);
   const codes = drawn ? [] : (await all<{ numbers: string }>("SELECT numbers FROM loto_codes WHERE bet_log_id = ? AND status = 'active'", [id])).map((c) => c.numbers);
   if (!drawn) await run("UPDATE loto_codes SET status = 'cancelled' WHERE bet_log_id = ?", [id]);
   logAgentEvent(u, s!.date, { type: "delete_bet", bet_log_id: id, player_name: log!.player_name, lines: JSON.parse(log!.lines), amount: log!.amount, codes });
-  go("/dai-ly/ghi-cuoc", { ok: "Đã xoá dòng ghi cược và huỷ mã loto của dòng đó" });
+  go("/dai-ly/ghi-cuoc", { ok: "Đã xoá dòng mua và huỷ mã loto của dòng đó" });
 }
 
 /** Sửa người nhận mã loto: được cả ngày, không phụ thuộc đợt; khoá sau khi xổ. */

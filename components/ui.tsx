@@ -62,3 +62,14 @@ export async function param(searchParams: SP, key: string): Promise<string | und
   const v = (await searchParams)[key];
   return Array.isArray(v) ? v[0] : v;
 }
+
+export function TetBanner() {
+  return (
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-red-700 via-red-600 to-red-700 p-5 text-center text-amber-200 shadow ring-2 ring-amber-400">
+      <i className="fa-solid fa-fan absolute -left-3 -top-3 text-5xl text-amber-300/30" aria-hidden="true" />
+      <i className="fa-solid fa-fan absolute -bottom-3 -right-3 text-5xl text-amber-300/30" aria-hidden="true" />
+      <p className="text-sm font-semibold uppercase tracking-widest text-amber-100">Cổ Nhơn Bồng Sơn</p>
+      <p className="mt-1 text-2xl font-extrabold text-amber-300">Tết Đinh Mùi</p>
+    </div>
+  );
+}

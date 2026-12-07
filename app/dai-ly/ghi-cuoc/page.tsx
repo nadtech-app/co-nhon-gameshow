@@ -50,9 +50,9 @@ export default async function GhiCuocPage({ searchParams }: PageProps<"/dai-ly/g
       {bill && <Receipt bill={bill} turn={billTurn} codes={billCodes.map((c) => c.numbers)} agent={`${u.agent_code ?? ""} ${u.name}`.trim()} />}
 
       <Card>
-        <Title icon="fa-pen-to-square">Ghi cược cho người chơi</Title>
+        <Title icon="fa-pen-to-square">Mua cho người chơi</Title>
         <p className="mb-3 text-xs text-slate-500">
-          Sổ ghi cược chỉ để tra lại, không tính vào tịch. Mỗi {formatVnd(LOTO_BLOCK)} tổng tiền 1 lần ghi được 1 mã loto.
+          Sổ mua chỉ để tra lại, không tính vào tịch. Mỗi {formatVnd(LOTO_BLOCK)} tổng tiền 1 lần ghi được 1 mã loto.
         </p>
         {open ? (
           <BetForm />
@@ -103,7 +103,7 @@ export default async function GhiCuocPage({ searchParams }: PageProps<"/dai-ly/g
       </Card>
 
       <Card>
-        <Title icon="fa-book">Sổ ghi cược</Title>
+        <Title icon="fa-book">Sổ mua</Title>
         <form className="mb-3 flex gap-2">
           <input name="q" defaultValue={q} type="tel" inputMode="numeric" placeholder="Tìm theo SĐT (mọi ngày)" className={`${input} py-2`} aria-label="Tìm theo SĐT" />
           <button className={`${btnSm} bg-slate-200`} aria-label="Tìm">
@@ -138,14 +138,14 @@ export default async function GhiCuocPage({ searchParams }: PageProps<"/dai-ly/g
             ))}
           </ul>
         ) : (
-          <Empty>Chưa có dòng ghi cược</Empty>
+          <Empty>Chưa có dòng mua</Empty>
         )}
       </Card>
     </>
   );
 }
 
-/** Hoá đơn sau khi lưu ghi cược: để đại lý chụp màn hình gửi người chơi. */
+/** Hoá đơn sau khi lưu mua: để đại lý chụp màn hình gửi người chơi. */
 function Receipt({ bill, turn, codes, agent }: { bill: Log & { created_at: string }; turn: number; codes: string[]; agent: string }) {
   const lines = Object.entries(JSON.parse(bill.lines) as Record<string, number>);
   const at = new Date(`${bill.created_at.replace(" ", "T")}Z`).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" });

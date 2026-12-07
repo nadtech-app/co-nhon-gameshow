@@ -3,7 +3,7 @@
 import { ANIMALS } from "@/lib/animals";
 import { MAX_K } from "@/lib/money";
 
-/** Lưới 36 con, mỗi con 1 ô nhập tiền (nghìn đồng), tên input `a{n}`. Dùng cho nộp tịch và ghi cược. */
+/** Lưới 36 con, mỗi con 1 ô nhập tiền (nghìn đồng), tên input `a{n}`. Dùng cho nộp tịch và mua. */
 export function AnimalAmountGrid({
   values,
   onChange,

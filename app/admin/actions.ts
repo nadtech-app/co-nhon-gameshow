@@ -72,7 +72,7 @@ export async function setSessionsClosed(form: FormData) {
   await setSetting("sessions_closed", closed ? open!.key : "0");
   go("/admin", {
     ok: closed
-      ? "Đã đóng phiên: đại lý không ghi cược/nộp tịch được"
+      ? "Đã đóng phiên: đại lý không mua/nộp tịch được"
       : "Đã mở lại phiên",
   });
 }

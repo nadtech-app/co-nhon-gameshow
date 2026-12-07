@@ -12,7 +12,7 @@ export function AnnounceForm({ sessionKey, back, drawn, closed }: { sessionKey: 
     <form action={announceDraw}>
       <input type="hidden" name="session_key" value={sessionKey} />
       <input type="hidden" name="back" value={back} />
-      {!drawn && !closed && <p className="mb-2 text-sm text-amber-700">Đợt chưa đóng — công bố sau khi hết giờ nhận cược.</p>}
+      {!drawn && !closed && <p className="mb-2 text-sm text-amber-700">Đợt chưa đóng — công bố sau khi hết giờ bán.</p>}
       <fieldset disabled={!!drawn || !closed} className="space-y-3 disabled:opacity-60">
         <AnimalPicker name="animal" defaultValue={drawn} />
         <ConfirmButton message={`Công bố kết quả ${sessionLabel(sessionKey)}? Không sửa được sau khi công bố.`} className={`${btn} w-full`}>
@@ -30,7 +30,7 @@ export function LotoDrawForm({ date, back, drawn, closed, hasCodes }: { date: st
       <input type="hidden" name="date" value={date} />
       <input type="hidden" name="back" value={back} />
       {!drawn && (!closed || !hasCodes) && (
-        <p className="mb-2 text-sm text-amber-700">{!closed ? "Đợt chiều chưa đóng — xổ sau khi hết giờ nhận cược." : "Chưa có mã loto để xổ."}</p>
+        <p className="mb-2 text-sm text-amber-700">{!closed ? "Đợt chiều chưa đóng — xổ sau khi hết giờ bán." : "Chưa có mã loto để xổ."}</p>
       )}
       <fieldset disabled={drawn || !closed || !hasCodes}>
         <ConfirmButton

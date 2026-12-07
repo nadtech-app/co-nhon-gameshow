@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { AutoRefresh } from "@/components/auto-refresh";
 import { Badge, Card, formatVnd, Title } from "@/components/ui";
-import { animalLabel } from "@/lib/animals";
+import { ANIMALS, animalLabel } from "@/lib/animals";
 import { requireUser } from "@/lib/auth";
 import { getSettings, type Tich } from "@/lib/data";
 import { first } from "@/lib/db";
@@ -14,7 +14,8 @@ export default async function TichPage({ params }: PageProps<"/dai-ly/tich/[id]"
   const t = await first<Tich>("SELECT * FROM tiches WHERE id = ? AND agent_id = ?", [Number((await params).id), u.id]);
   if (!t) notFound();
   const s = await getSettings();
-  const lines = Object.entries(parseLines(t.lines));
+  const lines = parseLines(t.lines);
+  const count = Object.values(lines).filter((a) => a > 0).length;
 
   return (
     <>
@@ -60,14 +61,14 @@ export default async function TichPage({ params }: PageProps<"/dai-ly/tich/[id]"
       <Card>
         <Title icon="fa-list">Chi tiết tịch</Title>
         <ul className="divide-y divide-slate-100 text-sm">
-          {lines.map(([n, a]) => (
-            <li key={n} className="flex justify-between py-1.5">
-              <span>{animalLabel(Number(n))}</span>
-              <span className="font-medium">{formatVnd(a)}</span>
+          {ANIMALS.map(({ n }) => (
+            <li key={n} className={`flex justify-between py-1.5 ${lines[n] ? "" : "text-slate-400"}`}>
+              <span>{animalLabel(n)}</span>
+              <span className="font-medium">{formatVnd(lines[n] ?? 0)}</span>
             </li>
           ))}
           <li className="flex justify-between py-2 font-bold">
-            <span>Tổng ({lines.length} con)</span>
+            <span>Tổng ({count}/36 con)</span>
             <span>{formatVnd(t.total)}</span>
           </li>
         </ul>

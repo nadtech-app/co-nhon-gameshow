@@ -85,12 +85,12 @@ export async function getOverrides(dates: string[]): Promise<Override[]> {
 /** Override quanh 1 ngày (hôm trước/hôm nay/hôm sau) — đủ cho mọi phép kiểm khung giờ. */
 export const overridesAround = (date: string) => getOverrides([addDays(date, -1), date, addDays(date, 1)]);
 
-/** Đợt đại lý được thao tác (ghi cược, nộp tịch, sửa mã loto). `open` null kèm lý do: tạm khoá, admin đóng phiên, ngoài giờ. */
+/** Đợt đại lý được thao tác (mua, nộp tịch, sửa mã loto). `open` null kèm lý do: tạm khoá, admin đóng phiên, ngoài giờ. */
 export async function agentSession(u: Pick<User, "paused">, now = new Date()) {
   const s = openSession(now, await overridesAround(vnToday(now)));
   const blocked = u.paused ? "Tài khoản đang bị admin tạm khoá" : s && s.key === (await getSettings()).sessions_closed ? "Admin đã đóng phiên" : null;
   const open = blocked ? null : s;
-  return { open, blocked, reason: blocked ?? (open ? null : "Ngoài giờ nhận cược") };
+  return { open, blocked, reason: blocked ?? (open ? null : "Ngoài giờ bán") };
 }
 
 // ---------- mã giao dịch 6 số ----------
@@ -243,7 +243,7 @@ export async function isLotoDrawn(date: string) {
   return !!(await first("SELECT 1 AS x FROM loto_draws WHERE date = ?", [date]));
 }
 
-/** Sinh mã loto cho 1 dòng ghi cược; trả về các bộ số đã sinh. */
+/** Sinh mã loto cho 1 dòng mua; trả về các bộ số đã sinh. */
 export async function createLotoCodes(betLogId: number, agentId: number, date: string, amount: number, name: string, phone: string) {
   const codes: string[] = [];
   for (let i = 0; i < lotoCount(amount); i++) {

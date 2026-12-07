@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { Badge, btn, Card, Empty, Flash, formatVnd, input, label, param, Title } from "@/components/ui";
+import { Badge, btn, btnSm, Card, Empty, Flash, formatVnd, input, label, param, Title } from "@/components/ui";
 import { linesLabel } from "@/lib/animals";
 import { sessionLabel } from "@/lib/time";
 import { requireUser } from "@/lib/auth";
@@ -7,7 +7,8 @@ import { USER_COLS, type User } from "@/lib/data";
 import { all, first } from "@/lib/db";
 import { decryptSecret } from "@/lib/password";
 import { AgentLoginButton } from "@/components/agent-login-button";
-import { updateAgent } from "../../actions";
+import { ConfirmButton } from "@/components/confirm-button";
+import { confirmTich, updateAgent } from "../../actions";
 
 export default async function AgentDetailPage({
   params,
@@ -88,7 +89,7 @@ export default async function AgentDetailPage({
               defaultChecked={!!a.paused}
               className="h-5 w-5"
             />{" "}
-            Tạm khoá thao tác (vẫn xem được, không ghi cược/nộp tịch/sửa mã
+            Tạm khoá thao tác (vẫn xem được, không mua/nộp tịch/sửa mã
             loto)
           </label>
           <button className={`${btn} sm:col-span-2`}>
@@ -150,6 +151,15 @@ export default async function AgentDetailPage({
                     </a>
                   </span>
                   <span className="block text-slate-700">{linesLabel(JSON.parse(t.lines))}</span>
+                  {t.status === "pending" && (
+                    <form action={confirmTich} className="mt-1">
+                      <input type="hidden" name="id" value={t.id} />
+                      <input type="hidden" name="back" value={`/admin/dai-ly/${a.id}`} />
+                      <ConfirmButton message={`Xác nhận tay tịch ${t.txn_id} — ${formatVnd(t.total)}? Chỉ làm khi đã thấy tiền về.`} className={`${btnSm} bg-green-700 text-white`}>
+                        <i className="fa-solid fa-check" aria-hidden="true" /> Xác nhận tịch
+                      </ConfirmButton>
+                    </form>
+                  )}
                 </span>
                 <span className="flex shrink-0 items-center gap-2">
                   {formatVnd(t.total)} <Badge status={t.status} />
@@ -162,7 +172,7 @@ export default async function AgentDetailPage({
         )}
       </Card>
       <Card>
-        <Title icon="fa-pen-to-square">Sổ ghi cược ({logs.length})</Title>
+        <Title icon="fa-pen-to-square">Sổ mua ({logs.length})</Title>
         {logs.length ? (
           <ul className="divide-y divide-slate-100 text-sm">
             {logs.map((l) => (
@@ -178,7 +188,7 @@ export default async function AgentDetailPage({
             ))}
           </ul>
         ) : (
-          <Empty>Chưa ghi cược</Empty>
+          <Empty>Chưa có lượt mua</Empty>
         )}
       </Card>
     </>

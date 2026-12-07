@@ -1,4 +1,5 @@
-import { Card, Empty, Title } from "@/components/ui";
+import { Card, Empty, formatVnd, Title } from "@/components/ui";
+import { ANIMALS } from "@/lib/animals";
 import { requireUser } from "@/lib/auth";
 import { agentSession, getSettings } from "@/lib/data";
 import { all } from "@/lib/db";
@@ -10,10 +11,15 @@ export default async function NopTichPage() {
   const u = await requireUser("agent");
   const { open, reason } = await agentSession(u);
   const settings = await getSettings();
-  // Điền sẵn từ sổ ghi cược của đợt, trừ phần đã nộp tịch (nộp bù chỉ còn phần thiếu).
+  // Điền sẵn từ sổ mua của đợt, trừ phần đã nộp tịch (nộp bù chỉ còn phần thiếu).
   const rows = async (table: string, extra: string) =>
     open ? (await all<{ lines: string }>(`SELECT lines FROM ${table} WHERE agent_id = ? AND session_key = ?${extra}`, [u.id, open.key])).map((r) => parseLines(r.lines)) : [];
-  const unpaid = unpaidLines(await rows("bet_logs", " AND deleted = 0"), await rows("tiches", ""));
+  const paidTiches = await rows("tiches", "");
+  const unpaid = unpaidLines(await rows("bet_logs", " AND deleted = 0"), paidTiches);
+  // Hoa hồng xét số con trên tổng tịch cả đợt, nên cảnh báo phải đếm cả con đã nộp.
+  const paid = [...new Set(paidTiches.flatMap((l) => Object.keys(l).filter((n) => l[Number(n)] > 0).map(Number)))];
+  const paidSum: Record<number, number> = {};
+  for (const l of paidTiches) for (const [n, v] of Object.entries(l)) paidSum[Number(n)] = (paidSum[Number(n)] ?? 0) + v;
   const initial = Object.fromEntries(Object.entries(unpaid).map(([n, v]) => [n, String(v / 1000)]));
 
   return (
@@ -30,13 +36,29 @@ export default async function NopTichPage() {
           <p className="mb-3 text-xs text-slate-500">
             Tịch đã nộp không sửa được. Thiếu thì nộp bù bằng tịch mới. Nộp xong chuyển khoản đúng số tiền, đúng nội dung để được xác nhận tự động.
           </p>
+          {paidTiches.length > 0 && (
+            <div className="mb-3 rounded-xl bg-green-50 p-2 text-green-900">
+              <p className="text-sm font-semibold">
+                <i className="fa-solid fa-circle-check mr-1" aria-hidden="true" />
+                Đã nộp {paidTiches.length} tịch trong đợt — {formatVnd(Object.values(paidSum).reduce((a, b) => a + b, 0))}
+              </p>
+              <ul className="mt-2 grid grid-cols-2 gap-x-3 sm:grid-cols-3 gap-y-0.5 text-xs">
+                {ANIMALS.map((a) => (
+                  <li key={a.n} className={`flex justify-between ${paidSum[a.n] ? "font-semibold" : "text-slate-400"}`}>
+                    <span>{String(a.n).padStart(2, "0")} {a.name}</span>
+                    <span>{formatVnd(paidSum[a.n] ?? 0)}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           {Object.keys(initial).length > 0 && (
             <p className="mb-3 rounded-lg bg-blue-50 px-2 py-1.5 text-xs text-blue-900">
               <i className="fa-solid fa-wand-magic-sparkles mr-1" aria-hidden="true" />
               Đã điền sẵn tiền bán trong đợt (chưa nộp). Kiểm tra, sửa/thêm nếu cần rồi chụp ảnh tịch.
             </p>
           )}
-          <TichForm initial={initial} />
+          <TichForm initial={initial} paid={paid} />
         </>
       )}
     </Card>
