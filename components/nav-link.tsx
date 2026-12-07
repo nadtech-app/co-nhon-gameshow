@@ -21,7 +21,7 @@ export function NavLink({ href, icon, children, exact, variant }: { href: string
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
-      className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium ${active ? "bg-white text-blue-900" : "text-blue-100 hover:bg-white/10"}`}
+      className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium ${active ? "bg-amber-300 text-red-800" : "text-amber-100 hover:bg-white/10"}`}
     >
       <i className={`fa-solid ${icon} w-4 text-center`} aria-hidden="true" />
       {children}

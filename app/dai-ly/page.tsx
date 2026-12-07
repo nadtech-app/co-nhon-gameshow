@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ExportTable } from "@/components/export-table";
-import { Badge, btn, Card, Empty, formatVnd, statusText, TetBanner, Title } from "@/components/ui";
+import { Badge, btn, Card, Empty, formatVnd, statusText, Title } from "@/components/ui";
 import { animalLabel } from "@/lib/animals";
 import { requireUser } from "@/lib/auth";
 import { getSettings } from "@/lib/data";
@@ -37,7 +37,6 @@ export default async function AgentHome() {
 
   return (
     <>
-      <TetBanner />
       <ExportTable sheet="Câu thai" head={["Đợt", "Câu số", "Nội dung"]} rows={cauThai.map((c) => [sessionLabel(c.session_key), c.id, c.content])} />
       <ExportTable
         sheet="Tịch hôm nay"

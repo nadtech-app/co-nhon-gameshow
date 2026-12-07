@@ -1,5 +1,6 @@
 import { ExportButton } from "@/components/export-button";
 import { NavLink } from "@/components/nav-link";
+import { TetDeco, tetBg } from "@/components/ui";
 import { PushRegister } from "@/components/push-register";
 import { requireUser } from "@/lib/auth";
 import { agentSession } from "@/lib/data";
@@ -13,18 +14,19 @@ export default async function AgentLayout({
   const { open, blocked } = await agentSession(u);
   return (
     <div className="mx-auto flex w-full max-w-lg flex-1 flex-col pb-20">
-      <header className="sticky top-0 z-10 bg-blue-900 px-4 py-3 text-white">
+      <header className={`sticky top-0 z-10 overflow-hidden px-4 py-3 ${tetBg}`}>
+        <TetDeco />
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-xs text-blue-200">{u.agent_code}</p>
-            <p className="font-semibold">{u.name}</p>
+            <p className="text-xs text-amber-100">{u.agent_code}</p>
+            <p className="font-semibold text-amber-300">{u.name}</p>
           </div>
           <div className="flex items-center">
-            <ExportButton className="flex items-center gap-1 rounded-lg p-2 text-xs text-blue-100" />
+            <ExportButton className="flex items-center gap-1 rounded-lg p-2 text-xs text-amber-100" />
             <PushRegister />
             <form action={logout}>
               <button
-                className="rounded-lg p-2 text-blue-100"
+                className="rounded-lg p-2 text-amber-100"
                 aria-label="Đăng xuất"
               >
                 <i

@@ -41,7 +41,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
         actions={
           <form
             action={logout}
-            className="flex items-center gap-2 text-sm text-blue-100"
+            className="flex items-center gap-2 text-sm text-amber-100"
           >
             {u.name}
             <PushRegister />

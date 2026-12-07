@@ -15,7 +15,7 @@ import {
   Flash,
   formatVnd,
   param,
-  TetBanner,
+ 
   Title,
 } from "@/components/ui";
 import { animalLabel } from "@/lib/animals";
@@ -107,7 +107,6 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
 
   return (
     <>
-      <TetBanner />
       <Flash
         ok={await param(searchParams, "ok")}
         err={await param(searchParams, "err")}
