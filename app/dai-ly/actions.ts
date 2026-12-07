@@ -15,7 +15,6 @@ const go = (path: string, msg: { ok?: string; err?: string }): never =>
   redirect(`${path}${path.includes("?") ? "&" : "?"}${new URLSearchParams(msg as Record<string, string>)}`);
 
 const str = (form: FormData, key: string) => String(form.get(key) ?? "").trim();
-const PHONE = /^0\d{9,10}$/;
 
 // ---------- sổ ghi cược + mã loto ----------
 export async function addBetLog(form: FormData) {
@@ -23,12 +22,12 @@ export async function addBetLog(form: FormData) {
   const { open: s, reason } = await agentSession(u);
   if (!s) go("/dai-ly/ghi-cuoc", { err: reason! });
   const name = str(form, "player_name");
-  const phone = str(form, "player_phone").replace(/\s/g, "");
-  const animal = Number(form.get("animal"));
-  const amount = Math.round(Number(form.get("amount_k")) * 1000);
-  if (!name || !PHONE.test(phone)) go("/dai-ly/ghi-cuoc", { err: "Nhập họ tên và SĐT hợp lệ (10–11 số)" });
-  if (!isAnimal(animal)) go("/dai-ly/ghi-cuoc", { err: "Chọn con vật" });
-  if (!Number.isInteger(amount) || amount <= 0) go("/dai-ly/ghi-cuoc", { err: "Số tiền không hợp lệ" });
+  const phone = str(form, "player_phone");
+  // không ràng buộc khi submit: thiếu con/tiền thì lưu 0
+  const n = Number(form.get("animal"));
+  const animal = isAnimal(n) ? n : 0;
+  const k = Math.round(Number(form.get("amount_k")) * 1000);
+  const amount = Number.isFinite(k) && k > 0 ? k : 0;
 
   const log = await run("INSERT INTO bet_logs (agent_id, session_key, player_name, player_phone, animal, amount) VALUES (?, ?, ?, ?, ?, ?)", [
     u.id,
@@ -40,7 +39,7 @@ export async function addBetLog(form: FormData) {
   ]);
   const codes = await createLotoCodes(log.lastRowId, u.id, s!.date, amount, name, phone);
   logAgentEvent(u, s!.date, { type: "bet", bet_log_id: log.lastRowId, player_name: name, player_phone: phone, animal, amount, codes });
-  go("/dai-ly/ghi-cuoc", { ok: `Đã ghi cược cho ${name}` });
+  go("/dai-ly/ghi-cuoc", { ok: name ? `Đã ghi cược cho ${name}` : "Đã ghi cược" });
 }
 
 export async function deleteBetLog(form: FormData) {
@@ -62,11 +61,10 @@ export async function updateLotoCode(form: FormData) {
   const u = await requireUser("agent");
   const id = Number(form.get("id"));
   const name = str(form, "player_name");
-  const phone = str(form, "player_phone").replace(/\s/g, "");
+  const phone = str(form, "player_phone");
   const back = "/dai-ly/ghi-cuoc";
   const { blocked } = await agentSession(u);
   if (blocked) go(back, { err: blocked });
-  if (!name || !PHONE.test(phone)) go(back, { err: "Nhập họ tên và SĐT hợp lệ" });
   const today = vnToday();
   const code = await first<{ date: string; numbers: string }>("SELECT date, numbers FROM loto_codes WHERE id = ? AND agent_id = ? AND status = 'active'", [id, u.id]);
   if (!code || code.date !== today) go(back, { err: "Mã loto đã hết hạn hoặc không tồn tại" });

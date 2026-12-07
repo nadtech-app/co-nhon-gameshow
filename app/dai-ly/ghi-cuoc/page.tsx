@@ -47,21 +47,21 @@ export default async function GhiCuocPage({ searchParams }: PageProps<"/dai-ly/g
                 <label htmlFor="player_name" className={label}>
                   Họ tên
                 </label>
-                <input id="player_name" name="player_name" required className={input} />
+                <input id="player_name" name="player_name" placeholder="Tuỳ chọn" className={input} />
               </div>
               <div>
                 <label htmlFor="player_phone" className={label}>
                   SĐT
                 </label>
-                <input id="player_phone" name="player_phone" type="tel" inputMode="numeric" required className={input} />
+                <input id="player_phone" name="player_phone" placeholder="Tuỳ chọn" className={input} />
               </div>
             </div>
-            <AnimalPicker name="animal" />
+            <AnimalPicker name="animal" required={false} />
             <div>
               <label htmlFor="amount_k" className={label}>
                 Số tiền (nghìn đồng)
               </label>
-              <input id="amount_k" name="amount_k" type="number" inputMode="decimal" min="1" step="any" required className={input} placeholder="vd 100 = 100.000đ" />
+              <input id="amount_k" name="amount_k" type="number" inputMode="decimal" step="any" className={input} placeholder="vd 100 = 100.000đ" />
             </div>
             <button className={`${btn} w-full`}>
               <i className="fa-solid fa-floppy-disk" aria-hidden="true" /> Lưu
@@ -94,15 +94,15 @@ export default async function GhiCuocPage({ searchParams }: PageProps<"/dai-ly/g
                 {c.status === "active" && !drawn && !blocked ? (
                   <form action={updateLotoCode} className="mt-2 flex gap-1">
                     <input type="hidden" name="id" value={c.id} />
-                    <input name="player_name" defaultValue={c.player_name} aria-label="Họ tên" required className={`${input} py-2 text-sm`} />
-                    <input name="player_phone" defaultValue={c.player_phone} aria-label="SĐT" type="tel" required className={`${input} py-2 text-sm`} />
+                    <input name="player_name" defaultValue={c.player_name} aria-label="Họ tên" placeholder="Họ tên" className={`${input} py-2 text-sm`} />
+                    <input name="player_phone" defaultValue={c.player_phone} aria-label="SĐT" placeholder="SĐT" className={`${input} py-2 text-sm`} />
                     <button className={`${btnSm} bg-blue-900 text-white`} aria-label="Lưu người nhận">
                       <i className="fa-solid fa-check" aria-hidden="true" />
                     </button>
                   </form>
                 ) : (
                   <p className="text-xs text-slate-600">
-                    {c.player_name} · {c.player_phone}
+                    {[c.player_name, c.player_phone].filter(Boolean).join(" · ") || "Chưa có người nhận"}
                   </p>
                 )}
               </li>
@@ -127,7 +127,7 @@ export default async function GhiCuocPage({ searchParams }: PageProps<"/dai-ly/g
               <li key={l.id} className={`flex items-center justify-between gap-2 py-2 ${l.deleted ? "opacity-50 line-through" : ""}`}>
                 <div>
                   <p className="font-medium">
-                    {l.player_name} · {l.player_phone}
+                    {[l.player_name, l.player_phone].filter(Boolean).join(" · ") || "(không tên)"}
                   </p>
                   <p className="text-xs text-slate-500">
                     {sessionLabel(l.session_key)} · {animalLabel(l.animal)}

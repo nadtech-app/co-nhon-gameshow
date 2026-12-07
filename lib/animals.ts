@@ -42,7 +42,7 @@ export const ANIMALS: Animal[] = [
 
 export const animalLabel = (n: number) => {
   const a = ANIMALS[n - 1];
-  return a ? `${String(n).padStart(2, "0")} ${a.name} (${a.animal})` : `#${n}`;
+  return a ? `${String(n).padStart(2, "0")} ${a.name} (${a.animal})` : n ? `#${n}` : "Chưa chọn con";
 };
 
 export const isAnimal = (n: number) => Number.isInteger(n) && n >= 1 && n <= 36;

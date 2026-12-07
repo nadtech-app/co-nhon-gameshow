@@ -12,7 +12,7 @@ Web app nội bộ quản lý gameshow Cổ Nhơn cho **Admin** và **Đại lý
 - **Mùa gameshow** khoảng 10 ngày; admin cấu hình ngày bắt đầu và kết thúc.
 - 36 con vật theo mẫu tịch (cả con 25; dấu gạch trên mẫu là lỗi in), chọn dạng grid.
 - **Đợt** = ngày + buổi. Sáng 08:30–13:30, Chiều 15:00–20:00 (giờ VN). Admin sửa mốc theo từng ngày, không sửa thì dùng mặc định.
-- **Sổ ghi cược (chỉ để tra lại):** đại lý ghi họ tên, SĐT người chơi, con, số tiền. Sổ này **không** tính vào tịch hay kết toán.
+- **Sổ ghi cược (chỉ để tra lại):** đại lý ghi họ tên, SĐT người chơi, con, số tiền — **không ràng buộc khi submit**: mọi ô bỏ trống được (con = 0 là chưa chọn, tiền trống = 0 → không sinh mã loto), họ tên/SĐT nhập tự do, cập nhật sau trên mã loto. Sổ này **không** tính vào tịch hay kết toán.
 - **Tịch:** đại lý chọn từng con trên grid 36 con và nhập tổng tiền cho con đó → app hiện tổng phải nộp + QR + bắt buộc ảnh chụp tờ tịch giấy. Nộp nhiều lần trong đợt được. Tịch đã nộp **không sửa được**, chỉ nộp bù bằng tịch mới.
 - **Nộp tiền:** mỗi tịch có transaction id **6 số, duy nhất** và QR VietQR tới **STK admin** (admin cấu hình) đúng số tiền, nội dung = transaction id. Trạng thái: chờ duyệt → đã xác nhận.
 - **Xác nhận tự động:** thông báo tiền vào từ ngân hàng khớp **số tiền + transaction id** → tịch "đã xác nhận". Các trường hợp tiền về trễ sau giờ, chuyển thiếu hoặc dư: đại lý gọi admin, admin bấm "Xác nhận tịch" bằng tay (ghi lại người duyệt và thời điểm).
@@ -80,6 +80,7 @@ Web app nội bộ quản lý gameshow Cổ Nhơn cho **Admin** và **Đại lý
 | 2026-12-05 | HH hội xuân 6% × doanh thu; HH đại lý trả cuối mùa (~10 ngày); công thức lợi nhuận; chi tiết mã loto | [ADR 0005](adr/0005-chot-hoa-hong-loto.md) |
 | 2026-12-07 | Admin cố định `admin@gmail.com`; tạo đại lý xong bấm nút sinh username/mật khẩu | Chủ dự án yêu cầu |
 | 2026-12-07 | Nhận giao dịch tiền vào/ra qua Pay2S webhook, thay VietinBank | [ADR 0007](adr/0007-pay2s-webhook.md) |
+| 2026-12-07 | Ghi cược không ràng buộc khi submit: họ tên/SĐT/con/tiền đều tuỳ chọn, nhập tự do (migration 0003 nới CHECK bet_logs) | Chủ dự án |
 | 2026-12-07 | Admin đóng phiên khẩn cấp (mọi đại lý) + tạm khoá thao tác từng đại lý; chỉ chặn ghi cược/nộp tịch/sửa mã loto, không đổi tiền | Chủ dự án |
 | 2026-12-07 | Log hoạt động đại lý lên Firestore + trang Nhật ký realtime; thông báo FCM (nộp tịch → admin, đã chi → đại lý); Firebase lỗi không chặn app | [ADR 0006](adr/0006-firebase-log-va-thong-bao.md) |
 
