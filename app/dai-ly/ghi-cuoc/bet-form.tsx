@@ -31,7 +31,7 @@ export function BetForm() {
       </div>
       <p className="text-xs text-slate-500">Chạm ô con người chơi mua rồi chọn nhanh 10K/20K/50K/100K hoặc gõ tiền (nghìn đồng, tối đa 6 chữ số). Bỏ trống con không mua.</p>
       <AnimalAmountGrid values={values} onChange={(n, v) => setValues((o) => ({ ...o, [n]: v }))} selected={selected} onSelect={setSelected} />
-      <div className="sticky bottom-20 rounded-2xl bg-blue-900 p-3 text-white shadow-lg">
+      <div className="rounded-2xl bg-blue-900 p-3 text-white">
         <div className="flex items-center justify-between text-sm">
           <span>{count} con</span>
           <span className="text-lg font-bold">{formatVnd(total)}</span>
