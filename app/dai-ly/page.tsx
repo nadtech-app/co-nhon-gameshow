@@ -56,11 +56,11 @@ export default async function AgentHome() {
           <ul className="divide-y divide-slate-100">
             {tiches.map((t) => (
               <li key={t.id}>
-                <Link href={`/dai-ly/tich/${t.id}`} className="flex items-center justify-between py-2 text-sm">
-                  <span>
+                <Link href={`/dai-ly/tich/${t.id}`} className="flex items-center justify-between gap-2 py-2 text-sm">
+                  <span className="min-w-0">
                     {sessionLabel(t.session_key)} · <span className="font-mono">{t.txn_id}</span>
                   </span>
-                  <span className="flex items-center gap-2">
+                  <span className="flex shrink-0 items-center gap-2">
                     {formatVnd(t.total)} <Badge status={t.status} />
                   </span>
                 </Link>

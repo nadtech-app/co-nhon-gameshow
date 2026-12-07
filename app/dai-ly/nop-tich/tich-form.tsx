@@ -15,7 +15,7 @@ export function TichForm() {
   const count = amounts.filter((a) => a > 0).length;
 
   return (
-    <form action={action} className="space-y-3">
+    <form action={action} data-no-progress className="space-y-3">
       <p className="text-xs text-slate-500">Nhập số tiền theo nghìn đồng (vd 40 = 40.000đ). Bỏ trống con không cược.</p>
       <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-4">
         {ANIMALS.map((a) => (
@@ -47,10 +47,10 @@ export function TichForm() {
           <span>
             {count}/36 con {count < 20 && <span className="text-amber-300">(dưới 20 con: không có hoa hồng)</span>}
           </span>
-          <span className="text-lg font-bold">{formatVnd(total)}</span>
+          <span className="shrink-0 text-lg font-bold">{formatVnd(total)}</span>
         </div>
         {state.error && <p className="mt-2 rounded-lg bg-red-500/30 px-2 py-1 text-sm">{state.error}</p>}
-        <button disabled={pending || total <= 0} className={`${btn} mt-2 w-full bg-white text-blue-900`}>
+        <button disabled={pending || total <= 0} className={`${btn.replace("bg-blue-900 text-white", "bg-white text-blue-900")} mt-2 w-full`}>
           <i className={`fa-solid ${pending ? "fa-spinner fa-spin" : "fa-qrcode"}`} aria-hidden="true" />
           {pending ? "Đang nộp…" : `Nộp tịch & lấy mã QR ${formatVnd(total)}`}
         </button>

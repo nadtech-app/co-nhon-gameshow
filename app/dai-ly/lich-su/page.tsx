@@ -28,12 +28,12 @@ export default async function LichSuPage() {
         {payouts.length ? (
           <ul className="divide-y divide-slate-100 text-sm">
             {payouts.map((p) => (
-              <li key={p.id} className="flex items-center justify-between py-2">
-                <span>
+              <li key={p.id} className="flex items-center justify-between gap-2 py-2">
+                <span className="min-w-0">
                   {p.kind === "win" ? `Trúng thưởng ${sessionLabel(p.ref)}` : "Hoa hồng cả mùa"}
                   <span className="block font-mono text-xs text-slate-500">{p.txn_id}</span>
                 </span>
-                <span className="flex items-center gap-2">
+                <span className="flex shrink-0 items-center gap-2">
                   <b>{formatVnd(p.amount)}</b> <Badge status={p.status === "paid" ? "paid" : "unpaid"} />
                 </span>
               </li>
@@ -71,11 +71,11 @@ export default async function LichSuPage() {
           <ul className="divide-y divide-slate-100 text-sm">
             {tiches.map((t) => (
               <li key={t.id}>
-                <Link href={`/dai-ly/tich/${t.id}`} className="flex items-center justify-between py-2">
-                  <span>
+                <Link href={`/dai-ly/tich/${t.id}`} className="flex items-center justify-between gap-2 py-2">
+                  <span className="min-w-0">
                     {sessionLabel(t.session_key)} <span className="font-mono text-xs text-slate-500">{t.txn_id}</span>
                   </span>
-                  <span className="flex items-center gap-2">
+                  <span className="flex shrink-0 items-center gap-2">
                     {formatVnd(t.total)} <Badge status={t.status} />
                   </span>
                 </Link>

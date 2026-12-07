@@ -67,11 +67,11 @@ export default async function HoaHongPage({ searchParams }: PageProps<"/admin/ho
             const a = agents.get(id);
             return (
               <li key={id} className="flex items-center justify-between gap-2 py-2">
-                <span>
+                <span className="min-w-0">
                   <b>{a?.agent_code}</b> {a?.name}
                   {p && <span className="block font-mono text-xs text-slate-500">mã CK {p.txn_id}</span>}
                 </span>
-                <span className="flex items-center gap-2">
+                <span className="flex shrink-0 items-center gap-2">
                   <b>{formatVnd(amt)}</b>
                   {p && <Badge status={p.status === "paid" ? "paid" : "unpaid"} />}
                   {p?.status === "pending" && (

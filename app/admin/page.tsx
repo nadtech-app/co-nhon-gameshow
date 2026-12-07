@@ -90,12 +90,12 @@ export default async function AdminHome() {
           <ul className="divide-y divide-slate-100 text-sm">
             {unmatched.map((t) => (
               <li key={t.id} className="flex justify-between gap-2 py-2">
-                <span>
+                <span className="min-w-0">
                   <i className={`fa-solid ${t.direction === "in" ? "fa-arrow-down text-green-700" : "fa-arrow-up text-red-700"} mr-1`} aria-hidden="true" />
                   {t.content}
                   <span className="block text-xs text-slate-500">{t.created_at} UTC</span>
                 </span>
-                <b>{formatVnd(t.amount)}</b>
+                <b className="shrink-0">{formatVnd(t.amount)}</b>
               </li>
             ))}
           </ul>

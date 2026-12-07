@@ -49,7 +49,7 @@ const STATUS: Record<string, [string, string]> = {
 
 export function Badge({ status }: { status: string }) {
   const [text, cls] = STATUS[status] ?? [status, "bg-slate-100 text-slate-700"];
-  return <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${cls}`}>{text}</span>;
+  return <span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold ${cls}`}>{text}</span>;
 }
 
 export function Empty({ children }: { children: ReactNode }) {

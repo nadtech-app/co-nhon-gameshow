@@ -73,7 +73,7 @@ export default async function CaiDatPage({ searchParams }: PageProps<"/admin/cai
         <p className="mb-3 text-xs text-slate-500">
           Mặc định: Sáng {DEFAULT_SLOTS.S.start}–{DEFAULT_SLOTS.S.end}, Chiều {DEFAULT_SLOTS.C.start}–{DEFAULT_SLOTS.C.end}. Chỉ ngày được đổi mới khác mặc định.
         </p>
-        <form action={saveOverride} className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+        <form action={saveOverride} className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-5">
           <input name="date" type="date" required defaultValue={vnToday()} className={`${input} col-span-2 sm:col-span-1`} aria-label="Ngày" />
           <select name="slot" className={input} aria-label="Buổi">
             <option value="S">Sáng</option>

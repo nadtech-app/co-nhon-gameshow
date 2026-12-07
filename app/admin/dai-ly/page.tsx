@@ -44,12 +44,12 @@ export default async function DaiLyPage({ searchParams }: PageProps<"/admin/dai-
           <ul className="divide-y divide-slate-100 text-sm">
             {agents.map((a) => (
               <li key={a.id}>
-                <Link href={`/admin/dai-ly/${a.id}`} className="flex items-center justify-between py-2">
-                  <span>
+                <Link href={`/admin/dai-ly/${a.id}`} className="flex items-center justify-between gap-2 py-2">
+                  <span className="min-w-0">
                     <b>{a.agent_code}</b> · {a.name} <span className="text-slate-500">{a.username.startsWith("_") ? "chưa có tài khoản" : `@${a.username}`}</span>
                     {!a.active && <span className="ml-1 rounded bg-slate-200 px-1 text-xs">Đã khoá</span>}
                   </span>
-                  <span className="text-xs text-slate-500">{a.account_no ? `${a.bank_name} ${a.account_no}` : "chưa có STK"}</span>
+                  <span className="shrink-0 text-right text-xs text-slate-500">{a.account_no ? `${a.bank_name} ${a.account_no}` : "chưa có STK"}</span>
                 </Link>
               </li>
             ))}

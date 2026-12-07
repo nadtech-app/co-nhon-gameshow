@@ -50,7 +50,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
           </form>
         }
       />
-      <main className="w-full max-w-5xl flex-1 md:ml-60 print:ml-0 space-y-4 p-4 print:max-w-none print:p-0">
+      <main className="min-w-0 max-w-5xl flex-1 md:ml-60 print:ml-0 space-y-4 p-4 print:max-w-none print:p-0">
         {children}
       </main>
     </div>

@@ -21,7 +21,7 @@ export default async function InPage({ searchParams }: PageProps<"/admin/in">) {
 
   return (
     <div className="bg-white p-4 text-sm text-black">
-      <div className="mb-3 flex items-center justify-between print:hidden">
+      <div className="mb-3 flex items-center justify-between gap-3 print:hidden">
         <p className="text-slate-600">Chỉ liệt kê khoản chưa chi. Trong hộp thoại in chọn “Lưu thành PDF” để xuất file.</p>
         <PrintButton />
       </div>

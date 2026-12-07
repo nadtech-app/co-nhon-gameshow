@@ -1,6 +1,10 @@
 # PROGRESS — Nhật ký bàn giao giữa các phiên
 > Cuối mỗi phiên thêm 1 mục lên ĐẦU. Phiên mới đọc mục trên cùng để làm tiếp.
 
+## 2026-12-07 (lần 5) — Sửa responsive + thanh loading
+- **Đã làm:** Hết tràn ngang mobile (nguyên nhân: nội dung CK dài không khoảng trắng ở "Giao dịch chưa khớp" làm cả trang rộng 736px): `body { overflow-wrap: break-word }` + `min-w-0`/`shrink-0` ở các hàng flex có tiền/badge; `main` admin bỏ `w-full` (tràn ngang desktop 768–1264px do cộng `md:ml-60`); Badge không xuống dòng; nút "Nộp tịch & lấy mã QR" trước bị chữ trắng trên nền trắng; form lọc Báo cáo/Đổi giờ 3 cột tới `xl`. `components/nav-progress.tsx` (gắn ở root layout): thanh loading trên cùng khi bấm link nội bộ/submit form, khoá nút form đang gửi; form `useActionState` gắn `data-no-progress` (tự hiện spinner).
+- **Kiểm tra:** Playwright quét mọi trang admin + đại lý ở 400/768/1024/1440px với dữ liệu dài: scrollWidth = viewport; thanh loading bật/tắt đúng với link, server action (kể cả redirect về cùng URL), form GET, nút back.
+
 ## 2026-12-07 (lần 4) — Webhook Pay2S
 - **Đã làm:** ADR 0007 (Pay2S thay VietinBank). `POST /api/webhooks/pay2s` (`lib/pay2s.ts` + test): Bearer token `PAY2S_WEBHOOK_TOKEN`, IN → tịch, OUT → chi trả, dùng lại `processBankTxn` (chống trùng + khớp mã/số tiền). Git author repo = `nadtech-app` (Vercel chặn commit của tác giả khác).
 - **Đang dở:** chủ dự án tạo Hook trên Pay2S + thêm `PAY2S_WEBHOOK_TOKEN` vào Vercel; thử giao dịch thật vào/ra.

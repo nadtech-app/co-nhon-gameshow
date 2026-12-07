@@ -8,7 +8,7 @@ import { btn } from "@/components/ui";
 export function AgentLoginButton({ id, hasLogin }: { id: number; hasLogin: boolean }) {
   const [state, action, pending] = useActionState(generateAgentLogin, {});
   return (
-    <form action={action} className="grid gap-3">
+    <form action={action} data-no-progress className="grid gap-3">
       <input type="hidden" name="id" value={id} />
       {state.password && (
         <div role="status" className="rounded-xl bg-green-50 p-3 text-sm text-green-900 ring-1 ring-green-200">
@@ -27,7 +27,7 @@ export function AgentLoginButton({ id, hasLogin }: { id: number; hasLogin: boole
         disabled={pending}
         onClick={(e) => (hasLogin || state.password) && !confirm("Đặt lại mật khẩu? Mật khẩu cũ sẽ không dùng được nữa.") && e.preventDefault()}
       >
-        <i className="fa-solid fa-key" aria-hidden="true" /> {hasLogin || state.password ? "Tạo lại mật khẩu" : "Tạo tài khoản đăng nhập"}
+        <i className={`fa-solid ${pending ? "fa-spinner fa-spin" : "fa-key"}`} aria-hidden="true" /> {hasLogin || state.password ? "Tạo lại mật khẩu" : "Tạo tài khoản đăng nhập"}
       </button>
     </form>
   );
