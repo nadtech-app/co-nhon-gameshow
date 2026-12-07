@@ -1,3 +1,5 @@
+import { ExportButton } from "@/components/export-button";
+import { btn } from "@/components/ui";
 import { NavLink } from "@/components/nav-link";
 import { AdminSidebar } from "@/components/admin-sidebar";
 import { PushRegister } from "@/components/push-register";
@@ -51,6 +53,9 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
         }
       />
       <main className="min-w-0 max-w-5xl flex-1 md:ml-60 print:ml-0 space-y-4 p-4 print:max-w-none print:p-0">
+        <div className="flex justify-end empty:hidden print:hidden">
+          <ExportButton className={btn} />
+        </div>
         {children}
       </main>
     </div>

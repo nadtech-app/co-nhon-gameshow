@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { ExportTable } from "@/components/export-table";
 import { deleteLog } from "../actions";
 import { animalLabel, linesLabel } from "@/lib/animals";
 import { formatVnd } from "@/lib/money";
@@ -40,6 +41,16 @@ export function LiveLog({ date }: { date: string }) {
     .flatMap((d) => (d.events ?? []).map((e) => ({ ...e, docId: d.id, agent: `${d.agent_code} · ${d.agent_name}` })))
     .sort((a, b) => b.at.localeCompare(a.at));
 
+  const detail = (r: (typeof rows)[number]) =>
+    r.type === "bank_in"
+      ? `${formatVnd(r.amount)} · "${r.content}" · ${r.status === "matched" ? "Đã khớp tịch" : r.note ?? "Chưa khớp"}`
+      : r.type === "edit_code"
+      ? `Mã ${r.numbers} → ${r.player_name} (${r.player_phone})`
+      : r.type === "tich"
+      ? `Mã GD ${r.txn_id} · ${linesLabel(r.lines)} · ${formatVnd(r.amount)}`
+      : `${r.player_name}${r.type === "bet" ? ` (${r.player_phone})` : ""} · ${r.lines ? linesLabel(r.lines) : animalLabel((r as unknown as { animal: number }).animal) /* event cũ trước 0004 */} · ${formatVnd(r.amount)}`;
+  const time = (at: string) => new Date(at).toLocaleTimeString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" });
+
   async function remove(docId: string, at: string, type: string) {
     if (!confirm("Xoá dòng log này?")) return;
     const err = await deleteLog(docId, at, type);
@@ -53,6 +64,11 @@ export function LiveLog({ date }: { date: string }) {
         {status === "connecting" && <span className="text-slate-500"><i className="fa-solid fa-spinner fa-spin mr-1" aria-hidden="true" />Đang kết nối…</span>}
         {status === "error" && <span className="text-red-700"><i className="fa-solid fa-triangle-exclamation mr-1" aria-hidden="true" />{msg}. Các chức năng khác vẫn dùng bình thường.</span>}
       </p>
+      <ExportTable
+        sheet={`Nhật ký ${date}`}
+        head={["Giờ", "Loại", "Đại lý", "Nội dung", "Mã loto"]}
+        rows={rows.map((r) => [time(r.at), TYPE[r.type][0], r.agent, detail(r), r.type === "bet" || r.type === "delete_bet" ? r.codes.join(" | ") : ""])}
+      />
       {rows.length ? (
         <ul className="divide-y divide-slate-100 text-sm">
           {rows.map((r) => (
@@ -63,20 +79,14 @@ export function LiveLog({ date }: { date: string }) {
                   <b>{r.agent}</b>
                 </span>
                 <span className="flex shrink-0 items-center gap-2">
-                  <time className="text-xs text-slate-500">{new Date(r.at).toLocaleTimeString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}</time>
+                  <time className="text-xs text-slate-500">{time(r.at)}</time>
                   <button type="button" onClick={() => remove(r.docId, r.at, r.type)} className="rounded px-1.5 text-slate-400 hover:bg-red-50 hover:text-red-700" aria-label="Xoá log">
                     <i className="fa-solid fa-trash-can text-xs" aria-hidden="true" />
                   </button>
                 </span>
               </div>
               <p className="mt-1 text-slate-700">
-                {r.type === "bank_in"
-                  ? `${formatVnd(r.amount)} · "${r.content}" · ${r.status === "matched" ? "Đã khớp tịch" : r.note ?? "Chưa khớp"}`
-                  : r.type === "edit_code"
-                  ? `Mã ${r.numbers} → ${r.player_name} (${r.player_phone})`
-                  : r.type === "tich"
-                  ? `Mã GD ${r.txn_id} · ${linesLabel(r.lines)} · ${formatVnd(r.amount)}`
-                  : `${r.player_name}${r.type === "bet" ? ` (${r.player_phone})` : ""} · ${r.lines ? linesLabel(r.lines) : animalLabel((r as unknown as { animal: number }).animal) /* event cũ trước 0004 */} · ${formatVnd(r.amount)}`}
+                {detail(r)}
               </p>
               {(r.type === "bet" || r.type === "delete_bet") && r.codes.length > 0 && (
                 <p className={`mt-1 font-mono text-xs ${r.type === "delete_bet" ? "text-red-700 line-through" : "text-slate-500"}`}>{r.codes.join(" | ")}</p>

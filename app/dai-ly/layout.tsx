@@ -1,3 +1,4 @@
+import { ExportButton } from "@/components/export-button";
 import { NavLink } from "@/components/nav-link";
 import { PushRegister } from "@/components/push-register";
 import { requireUser } from "@/lib/auth";
@@ -19,6 +20,7 @@ export default async function AgentLayout({
             <p className="font-semibold">{u.name}</p>
           </div>
           <div className="flex items-center">
+            <ExportButton className="flex items-center gap-1 rounded-lg p-2 text-xs text-blue-100" />
             <PushRegister />
             <form action={logout}>
               <button

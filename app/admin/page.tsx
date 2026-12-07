@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ExportTable } from "@/components/export-table";
 import { ConfirmButton } from "@/components/confirm-button";
 import {
   AnnounceForm,
@@ -148,6 +149,26 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
           </Link>
         </p>
       )}
+      <ExportTable
+        sheet="Các đợt"
+        head={["Ngày", "Đợt", "Giờ", "Tịch chờ (số)", "Tịch chờ (tiền)", "Tịch xác nhận (số)", "Tịch xác nhận (tiền)", "Con trúng"]}
+        rows={days.flatMap((date) =>
+          sessionsFor(date, overrides).map((s) => {
+            const draw = draws.find((d) => d.session_key === s.key);
+            return [formatDate(date), s.slot === "S" ? "Sáng" : "Chiều", `${s.start}–${s.end}`, stat(s.key, "pending")?.n ?? 0, stat(s.key, "pending")?.total ?? 0, stat(s.key, "confirmed")?.n ?? 0, stat(s.key, "confirmed")?.total ?? 0, draw ? animalLabel(draw.animal) : ""];
+          }),
+        )}
+      />
+      <ExportTable
+        sheet="Loto trúng"
+        head={["Ngày", "Mã loto", "Mã ĐL", "Người chơi", "SĐT", "Giải"]}
+        rows={lotoWins.map((w) => [formatDate(w.date), w.numbers, agents.get(w.agent_id)?.agent_code, w.player_name, w.player_phone, w.prize])}
+      />
+      <ExportTable
+        sheet="GD chưa khớp"
+        head={["Chiều", "Số tiền", "Nội dung", "Ghi chú", "Lúc (UTC)"]}
+        rows={unmatched.map((t) => [t.direction === "in" ? "Tiền vào" : "Tiền ra", t.amount, t.content, t.note, t.created_at])}
+      />
       {days.length > 1 && (
         <a
           href="#hom-nay"

@@ -1,6 +1,10 @@
 # PROGRESS — Nhật ký bàn giao giữa các phiên
 > Cuối mỗi phiên thêm 1 mục lên ĐẦU. Phiên mới đọc mục trên cùng để làm tiếp.
 
+## 2026-12-07 (lần 19) — Xuất Excel mọi trang
+- **Đã làm:** nút "Xuất Excel" chung ở layout admin (đầu trang) và đại lý (header), chỉ hiện khi trang có `table[data-sheet]`. `components/export-table.tsx` = bảng ẩn (ô số là số thật). Đã thêm cho: admin tổng quan, tịch, chi trả, kết quả, loto, hoa hồng (+ chi tiết), báo cáo, nhật ký, đại lý (+ chi tiết, không xuất mật khẩu), câu thai; đại lý trang chủ, Mua, nộp tịch, lịch sử, chi tiết tịch. Bỏ qua: đăng nhập, hồ sơ, cài đặt, trang in.
+- **Chưa kiểm:** chưa mở trình duyệt bấm xuất từng trang; lint + build + test qua.
+
 ## 2026-12-07 (lần 18) — Excel chi tiết hoa hồng từng đại lý
 - **Đã làm:** `/admin/hoa-hong` bấm tên đại lý → `/admin/hoa-hong/[id]`: bảng theo Ngày → phiên Sáng/Chiều → từng con (tiền mua, % HH 10%/0%, tiền HH), dòng tổng phiên, tổng ngày, tổng cả mùa; nút "Xuất Excel" (1 file/đại lý, ô tiền là số). Hàm mới `seasonCommissionDetail` trong `lib/data.ts`, `seasonCommissions` dùng lại nó.
 - **Chưa kiểm:** chưa mở trình duyệt / mở file Excel thật; lint + build + test qua.

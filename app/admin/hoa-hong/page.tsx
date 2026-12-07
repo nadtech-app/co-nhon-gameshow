@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { ExportTable } from "@/components/export-table";
 import { ConfirmButton } from "@/components/confirm-button";
-import { Badge, btn, btnSm, Card, Empty, Flash, formatVnd, param, Title } from "@/components/ui";
+import { Badge, btn, btnSm, Card, Empty, Flash, formatVnd, param, statusText, Title } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { agentsById, getSettings, seasonCommissions, seasonRef, type Payout } from "@/lib/data";
 import { all } from "@/lib/db";
@@ -61,6 +62,14 @@ export default async function HoaHongPage({ searchParams }: PageProps<"/admin/ho
       ) : (
         <p className="mb-3 rounded-xl bg-amber-50 p-2 text-sm text-amber-900">Mùa chưa kết thúc — chỉ xem tạm tính.</p>
       )}
+      <ExportTable
+        sheet="Hoa hồng cả mùa"
+        head={["Mã ĐL", "Đại lý", "Hoa hồng", "Mã CK", "Ngân hàng", "STK", "Trạng thái"]}
+        rows={rows.map(([id, amt, p]) => {
+          const a = agents.get(id);
+          return [a?.agent_code, a?.name, amt, p?.txn_id, a?.bank_name, a?.account_no, p ? statusText(p.status === "paid" ? "paid" : "unpaid") : "Tạm tính"];
+        })}
+      />
       {rows.length ? (
         <ul className="divide-y divide-slate-100 text-sm">
           {rows.map(([id, amt, p]) => {

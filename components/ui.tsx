@@ -47,6 +47,8 @@ const STATUS: Record<string, [string, string]> = {
   active: ["Hợp lệ", "bg-blue-100 text-blue-800"],
 };
 
+export const statusText = (status: string) => STATUS[status]?.[0] ?? status;
+
 export function Badge({ status }: { status: string }) {
   const [text, cls] = STATUS[status] ?? [status, "bg-slate-100 text-slate-700"];
   return <span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold ${cls}`}>{text}</span>;

@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { ExportTable } from "@/components/export-table";
 import { ConfirmButton } from "@/components/confirm-button";
-import { Badge, btnSm, Card, Empty, Flash, formatVnd, input, param, TetBanner, Title } from "@/components/ui";
+import { Badge, btnSm, Card, Empty, Flash, formatVnd, input, param, statusText, TetBanner, Title } from "@/components/ui";
 import { ANIMALS, linesLabel } from "@/lib/animals";
 import { requireUser } from "@/lib/auth";
 import { agentSession, confirmedTotalOnDate, isLotoDrawn } from "@/lib/data";
@@ -49,6 +50,16 @@ export default async function GhiCuocPage({ searchParams }: PageProps<"/dai-ly/g
       <Flash ok={await param(searchParams, "ok")} err={await param(searchParams, "err")} />
       {bill && <Receipt bill={bill} turn={billTurn} codes={billCodes.map((c) => c.numbers)} agentCode={u.agent_code ?? ""} agent={u.name} />}
 
+      <ExportTable
+        sheet="Sổ mua"
+        head={["Đợt", "Người chơi", "SĐT", "Con", "Tiền", "Trạng thái"]}
+        rows={logs.map((l) => [sessionLabel(l.session_key), l.player_name, l.player_phone, linesLabel(JSON.parse(l.lines)), l.amount, l.deleted ? "Đã xoá" : ""])}
+      />
+      <ExportTable
+        sheet="Mã loto hôm nay"
+        head={["Mã loto", "Người nhận", "SĐT", "Trạng thái", "Giải"]}
+        rows={codes.map((c) => [c.numbers, c.player_name, c.player_phone, statusText(c.status), c.prize])}
+      />
       <Card>
         <Title icon="fa-pen-to-square">Mua cho người chơi</Title>
         <p className="mb-3 text-xs text-slate-500">

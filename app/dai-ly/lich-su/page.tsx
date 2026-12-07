@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Badge, Card, Empty, formatVnd, Title } from "@/components/ui";
+import { ExportTable } from "@/components/export-table";
+import { Badge, Card, Empty, formatVnd, statusText, Title } from "@/components/ui";
 import { animalLabel } from "@/lib/animals";
 import { requireUser } from "@/lib/auth";
 import type { Payout } from "@/lib/data";
@@ -23,6 +24,22 @@ export default async function LichSuPage() {
 
   return (
     <>
+      <ExportTable
+        sheet="Tiền được chi"
+        head={["Khoản", "Mã CK", "Tiền", "Trạng thái"]}
+        rows={payouts.map((p) => [p.kind === "win" ? `Trúng thưởng ${sessionLabel(p.ref)}` : "Hoa hồng cả mùa", p.txn_id, p.amount, statusText(p.status === "paid" ? "paid" : "unpaid")])}
+      />
+      <ExportTable
+        sheet="Mã loto trúng"
+        head={["Ngày", "Mã loto", "Người chơi", "SĐT", "Giải"]}
+        rows={wins.map((w) => [formatDate(w.date), w.numbers, w.player_name, w.player_phone, w.prize ?? "Chờ admin gán giải"])}
+      />
+      <ExportTable
+        sheet="Tịch đã nộp"
+        head={["Đợt", "Mã GD", "Tiền", "Trạng thái"]}
+        rows={tiches.map((t) => [sessionLabel(t.session_key), t.txn_id, t.total, statusText(t.status)])}
+      />
+      <ExportTable sheet="Kết quả các đợt" head={["Đợt", "Con trúng"]} rows={draws.map((d) => [sessionLabel(d.session_key), animalLabel(d.animal)])} />
       <Card>
         <Title icon="fa-money-bill-transfer">Tiền admin chi cho bạn</Title>
         {payouts.length ? (

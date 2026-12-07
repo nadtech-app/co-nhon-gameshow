@@ -1,3 +1,4 @@
+import { ExportTable } from "@/components/export-table";
 import { LotoDrawForm, type LotoWin, LotoWinners } from "@/components/draw-forms";
 import { btnSm, Card, Empty, Flash, input, param, Title } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
@@ -32,6 +33,16 @@ export default async function LotoPage({ searchParams }: PageProps<"/admin/loto"
         <button className={`${btnSm} bg-blue-900 text-white`}>Xem</button>
       </form>
 
+      <ExportTable
+        sheet={`Mã loto ${date}`}
+        head={["Mã ĐL", "Đại lý", "Mã hợp lệ", "Quota theo tịch", "Đã huỷ", "Tịch xác nhận trong ngày"]}
+        rows={perAgent.map((r) => [agents.get(r.agent_id)?.agent_code, agents.get(r.agent_id)?.name, r.active, lotoQuota(r.confirmed ?? 0), r.cancelled, r.confirmed ?? 0])}
+      />
+      <ExportTable
+        sheet="Mã trúng"
+        head={["Mã loto", "Mã ĐL", "Người chơi", "SĐT", "Giải"]}
+        rows={winners.map((w) => [w.numbers, agents.get(w.agent_id)?.agent_code, w.player_name, w.player_phone, w.prize])}
+      />
       <Card>
         <Title icon="fa-ticket">Mã loto ngày {formatDate(date)}</Title>
         {perAgent.length ? (

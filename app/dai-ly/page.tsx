@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Badge, btn, Card, Empty, formatVnd, TetBanner, Title } from "@/components/ui";
+import { ExportTable } from "@/components/export-table";
+import { Badge, btn, Card, Empty, formatVnd, statusText, TetBanner, Title } from "@/components/ui";
 import { animalLabel } from "@/lib/animals";
 import { requireUser } from "@/lib/auth";
 import { getSettings } from "@/lib/data";
@@ -37,6 +38,13 @@ export default async function AgentHome() {
   return (
     <>
       <TetBanner />
+      <ExportTable sheet="Câu thai" head={["Đợt", "Câu số", "Nội dung"]} rows={cauThai.map((c) => [sessionLabel(c.session_key), c.id, c.content])} />
+      <ExportTable
+        sheet="Tịch hôm nay"
+        head={["Đợt", "Mã GD", "Tiền", "Trạng thái"]}
+        rows={tiches.map((t) => [sessionLabel(t.session_key), t.txn_id, t.total, statusText(t.status)])}
+      />
+      <ExportTable sheet="Kết quả gần đây" head={["Đợt", "Con trúng"]} rows={draws.map((d) => [sessionLabel(d.session_key), animalLabel(d.animal)])} />
       <Card>
         <Title icon="fa-scroll">Câu thai</Title>
         {cauThai.length ? (

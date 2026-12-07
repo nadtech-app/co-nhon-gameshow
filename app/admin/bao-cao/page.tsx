@@ -5,7 +5,6 @@ import { agentsById, getSettings, type Tich } from "@/lib/data";
 import { all } from "@/lib/db";
 import { buildReport, type Figures } from "@/lib/report";
 import { vnToday } from "@/lib/time";
-import { ExportButton } from "./export-button";
 
 const COLS: [keyof Figures, string][] = [
   ["revenue", "Doanh thu"],
@@ -15,10 +14,10 @@ const COLS: [keyof Figures, string][] = [
   ["profit", "Lợi nhuận"],
 ];
 
-function FigureTable({ sheet, head, rows, total }: { sheet: string; head: string; rows: [string, Figures][]; total?: Figures }) {
+function FigureTable({ file, sheet, head, rows, total }: { file?: string; sheet: string; head: string; rows: [string, Figures][]; total?: Figures }) {
   return (
     <div className="overflow-x-auto">
-      <table data-sheet={sheet} className="w-full min-w-[640px] text-sm">
+      <table data-sheet={sheet} data-file={file} className="w-full min-w-[640px] text-sm">
         <thead>
           <tr className="border-b border-slate-200 text-left text-slate-500">
             <th className="py-1">{head}</th>
@@ -34,7 +33,7 @@ function FigureTable({ sheet, head, rows, total }: { sheet: string; head: string
             <tr key={name} className="border-b border-slate-100">
               <td className="py-1">{name}</td>
               {COLS.map(([k]) => (
-                <td key={k} className={`text-right ${k === "profit" && f[k] < 0 ? "text-red-700" : ""}`}>
+                <td key={k} data-t="n" data-v={f[k]} className={`text-right ${k === "profit" && f[k] < 0 ? "text-red-700" : ""}`}>
                   {f[k].toLocaleString("vi-VN")}
                 </td>
               ))}
@@ -44,7 +43,7 @@ function FigureTable({ sheet, head, rows, total }: { sheet: string; head: string
             <tr className="font-bold">
               <td className="py-1">Tổng</td>
               {COLS.map(([k]) => (
-                <td key={k} className="text-right">
+                <td key={k} data-t="n" data-v={total[k]} className="text-right">
                   {total[k].toLocaleString("vi-VN")}
                 </td>
               ))}
@@ -145,9 +144,8 @@ export default async function BaoCaoPage({ searchParams }: PageProps<"/admin/bao
       <Card>
         <div className="mb-3 flex items-center justify-between">
           <h2 className="font-bold text-blue-900">Tổng toàn bộ: {formatVnd(r.total.profit)} lợi nhuận</h2>
-          <ExportButton filename={`bao-cao_${from}_${to}.xlsx`} />
         </div>
-        <FigureTable sheet="Tổng" head="" rows={[["Toàn bộ đại lý", r.total]]} />
+        <FigureTable file={`bao-cao_${from}_${to}.xlsx`} sheet="Tổng" head="" rows={[["Toàn bộ đại lý", r.total]]} />
       </Card>
 
       <Card>

@@ -14,6 +14,7 @@
 - Upload giấy phép tổ chức.
 
 ## Đã xong
+- [x] T27 Xuất Excel mọi trang có dữ liệu: nút chung ở layout admin/đại lý (`components/export-button.tsx`, tự ẩn khi trang không có bảng), mỗi trang thêm `ExportTable` ẩn theo dữ liệu đang hiển thị. — 2026-12-07
 - [x] T26 Chi tiết hoa hồng từng đại lý `/admin/hoa-hong/[id]`: theo ngày → phiên → từng con (tiền mua, % HH, tiền HH), tổng phiên/ngày/cả mùa, xuất Excel (mỗi đại lý 1 file). — 2026-12-07
 - [x] T25 Đóng phiên khẩn cấp (setting `sessions_closed`, nút ở `/admin`) + tạm khoá thao tác đại lý (cột `users.paused`, migration `0002_pause.sql`). Chặn ở server action + ẩn form. Test trong `lib/data.test.ts`. Đã migrate D1. — 2026-12-07
 - [x] T23 Deploy Vercel: https://conhon-gameshow.vercel.app (`conhon.vercel.app` đã có người dùng). Đủ env (D1 token, R2, Firebase). Admin `admin@gmail.com` đã tạo trên D1. Kiểm trên production: đăng nhập admin, tạo đại lý + sinh tài khoản, đại lý đăng nhập/ghi cược/sửa mã/xoá cược. — 2026-12-07

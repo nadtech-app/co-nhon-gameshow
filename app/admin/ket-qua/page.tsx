@@ -1,3 +1,4 @@
+import { ExportTable } from "@/components/export-table";
 import { AnnounceForm, CauThaiForm } from "@/components/draw-forms";
 import { btnSm, Card, Flash, input, param, Title } from "@/components/ui";
 import { animalLabel } from "@/lib/animals";
@@ -30,6 +31,22 @@ export default async function KetQuaPage({ searchParams }: PageProps<"/admin/ket
         <button className={`${btnSm} bg-blue-900 text-white`}>Xem</button>
       </form>
 
+      <ExportTable
+        sheet={`Kết quả ${date}`}
+        head={["Đợt", "Con trúng", "Công bố lúc (UTC)"]}
+        rows={keys.map((key) => {
+          const d = draws.find((x) => x.session_key === key);
+          return [sessionLabel(key), d ? animalLabel(d.animal) : "Chưa công bố", d?.announced_at];
+        })}
+      />
+      <ExportTable
+        sheet="Câu thai theo đợt"
+        head={["Đợt", "Câu số", "Nội dung"]}
+        rows={assignKeys.map((key) => {
+          const id = assigns.find((x) => x.session_key === key)?.cau_id;
+          return [sessionLabel(key), id, cau.find((c) => c.id === id)?.content];
+        })}
+      />
       {keys.map((key) => {
         const draw = draws.find((d) => d.session_key === key);
         const closed = isSessionClosed(key, now, overrides, adminClosed);

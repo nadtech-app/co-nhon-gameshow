@@ -1,5 +1,6 @@
+import { ExportTable } from "@/components/export-table";
 import { Card, Empty, formatVnd, Title } from "@/components/ui";
-import { ANIMALS } from "@/lib/animals";
+import { ANIMALS, animalLabel } from "@/lib/animals";
 import { requireUser } from "@/lib/auth";
 import { agentSession, getSettings } from "@/lib/data";
 import { all } from "@/lib/db";
@@ -36,6 +37,13 @@ export default async function NopTichPage() {
           <p className="mb-3 text-xs text-slate-500">
             Tịch đã nộp không sửa được. Thiếu thì nộp bù bằng tịch mới. Nộp xong chuyển khoản đúng số tiền, đúng nội dung để được xác nhận tự động.
           </p>
+          {paidTiches.length > 0 && (
+            <ExportTable
+              sheet={`Đã nộp đợt ${SLOT_LABEL[open.slot]}`}
+              head={["Con", "Đã nộp", "Bán chưa nộp"]}
+              rows={ANIMALS.map((a) => [animalLabel(a.n), paidSum[a.n] ?? 0, unpaid[a.n] ?? 0])}
+            />
+          )}
           {paidTiches.length > 0 && (
             <div className="mb-3 rounded-xl bg-green-50 p-2 text-green-900">
               <p className="text-sm font-semibold">

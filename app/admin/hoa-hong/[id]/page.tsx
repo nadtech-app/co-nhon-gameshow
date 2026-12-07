@@ -6,7 +6,6 @@ import { requireUser } from "@/lib/auth";
 import { agentsById, getSettings, seasonCommissionDetail } from "@/lib/data";
 import { linesTotal } from "@/lib/settlement";
 import { formatDate, sessionLabel } from "@/lib/time";
-import { ExportButton } from "../../bao-cao/export-button";
 
 // data-t/data-v để SheetJS ghi ô số thật, không phải chuỗi "10.000".
 const Num = ({ v, bold }: { v: number; bold?: boolean }) => (
@@ -38,12 +37,11 @@ export default async function HoaHongAgentPage({ params }: PageProps<"/admin/hoa
           <Link href="/admin/hoa-hong" className="text-sm underline">
             ← Danh sách
           </Link>
-          <ExportButton filename={`hoa-hong_${a.agent_code}_${s.season_start}_${s.season_end}.xlsx`} />
         </span>
       </div>
       {sessions.length ? (
         <div className="overflow-x-auto">
-          <table data-sheet={a.agent_code ?? "Hoa hồng"} className="w-full min-w-[520px] text-sm">
+          <table data-sheet={a.agent_code ?? "Hoa hồng"} data-file={`hoa-hong_${a.agent_code}_${s.season_start}_${s.season_end}.xlsx`} className="w-full min-w-[520px] text-sm">
             <thead>
               <tr>
                 <th colSpan={5} className="py-1 text-left">

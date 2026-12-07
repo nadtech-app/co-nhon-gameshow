@@ -1,6 +1,7 @@
 import { ConfirmButton } from "@/components/confirm-button";
+import { ExportTable } from "@/components/export-table";
 import { SessionPicker } from "@/components/session-picker";
-import { Badge, btnSm, Card, Empty, Flash, formatVnd, param, Title } from "@/components/ui";
+import { Badge, btnSm, Card, Empty, Flash, formatVnd, param, statusText, Title } from "@/components/ui";
 import { animalLabel } from "@/lib/animals";
 import { requireUser } from "@/lib/auth";
 import { agentsById, type Tich } from "@/lib/data";
@@ -40,6 +41,23 @@ export default async function AdminTichPage({ searchParams }: PageProps<"/admin/
           Đã xác nhận <b>{formatVnd(sum("confirmed"))}</b> · chờ {formatVnd(sum("pending"))}
         </span>
       </div>
+      <ExportTable
+        sheet={`Tịch ${sessionLabel(key)}`}
+        head={["Mã ĐL", "Đại lý", "Mã GD", "Trạng thái", "Số con", "Tổng tiền", "Chi tiết", "Nộp lúc (UTC)", "Xác nhận bởi"]}
+        rows={tiches.map((t) => {
+          const a = agents.get(t.agent_id);
+          const lines = Object.entries(parseLines(t.lines));
+          return [a?.agent_code, a?.name, t.txn_id, statusText(t.status), lines.length, t.total, lines.map(([n, v]) => `${animalLabel(Number(n))}: ${v}`).join("; "), t.created_at, t.confirmed_by];
+        })}
+      />
+      <ExportTable
+        sheet="Tịch theo con"
+        head={["Mã ĐL", "Đại lý", "Mã GD", "Trạng thái", "Con", "Tiền"]}
+        rows={tiches.flatMap((t) => {
+          const a = agents.get(t.agent_id);
+          return Object.entries(parseLines(t.lines)).map(([n, v]) => [a?.agent_code, a?.name, t.txn_id, statusText(t.status), animalLabel(Number(n)), v]);
+        })}
+      />
       {tiches.length ? (
         <ul className="space-y-2">
           {tiches.map((t) => {

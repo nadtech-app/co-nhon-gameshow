@@ -1,5 +1,6 @@
+import { ExportTable } from "@/components/export-table";
 import { notFound } from "next/navigation";
-import { Badge, btn, btnSm, Card, Empty, Flash, formatVnd, input, label, param, Title } from "@/components/ui";
+import { Badge, btn, btnSm, Card, Empty, Flash, formatVnd, input, label, param, statusText, Title } from "@/components/ui";
 import { linesLabel } from "@/lib/animals";
 import { sessionLabel } from "@/lib/time";
 import { requireUser } from "@/lib/auth";
@@ -136,6 +137,35 @@ export default async function AgentDetailPage({
           </a>
         )}
       </Card>
+      {/* không xuất mật khẩu */}
+      <ExportTable
+        sheet="Thông tin"
+        head={["Mục", "Giá trị"]}
+        rows={[
+          ["Mã ĐL", a.agent_code],
+          ["Tên", a.name],
+          ["Tài khoản", a.username.startsWith("_") ? "" : a.username],
+          ["SĐT", a.phone],
+          ["Zalo", a.zalo],
+          ["Email", a.email],
+          ["Địa chỉ", a.address],
+          ["Ngân hàng", a.bank_name],
+          ["STK", a.account_no],
+          ["Chủ TK", a.account_name],
+          ["Trạng thái", !a.active ? "Đã khoá" : a.paused ? "Tạm khoá" : "Hoạt động"],
+        ]}
+        file={`dai-ly_${a.agent_code}.xlsx`}
+      />
+      <ExportTable
+        sheet="Tịch đã nộp"
+        head={["Đợt", "Mã GD", "Trạng thái", "Tổng tiền", "Chi tiết", "Nộp lúc (UTC)"]}
+        rows={tiches.map((t) => [sessionLabel(t.session_key), t.txn_id, statusText(t.status), t.total, linesLabel(JSON.parse(t.lines)), t.created_at])}
+      />
+      <ExportTable
+        sheet="Sổ mua"
+        head={["Đợt", "Người chơi", "SĐT", "Con", "Tiền", "Trạng thái"]}
+        rows={logs.map((l) => [sessionLabel(l.session_key), l.player_name, l.player_phone, linesLabel(JSON.parse(l.lines)), l.amount, l.deleted ? "Đã xoá" : ""])}
+      />
       <Card>
         <Title icon="fa-file-invoice-dollar">Tịch đã nộp ({tiches.length})</Title>
         {tiches.length ? (

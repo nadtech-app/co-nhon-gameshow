@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
+import { ExportTable } from "@/components/export-table";
 import { AutoRefresh } from "@/components/auto-refresh";
-import { Badge, Card, formatVnd, Title } from "@/components/ui";
+import { Badge, Card, formatVnd, statusText, Title } from "@/components/ui";
 import { ANIMALS, animalLabel } from "@/lib/animals";
 import { requireUser } from "@/lib/auth";
 import { getSettings, type Tich } from "@/lib/data";
@@ -20,6 +21,12 @@ export default async function TichPage({ params }: PageProps<"/dai-ly/tich/[id]"
   return (
     <>
       {t.status === "pending" && <AutoRefresh seconds={8} />}
+      <ExportTable
+        sheet={`Tịch ${t.txn_id}`}
+        head={["Con", "Tiền"]}
+        rows={[...ANIMALS.map(({ n }) => [animalLabel(n), lines[n] ?? 0]), [`Tổng (${count}/36 con) · ${sessionLabel(t.session_key)} · ${statusText(t.status)}`, t.total]]}
+        file={`tich_${t.txn_id}.xlsx`}
+      />
       <Card>
         <Title icon="fa-qrcode">Chuyển tiền tịch</Title>
         <div className="mb-3 flex items-center justify-between text-sm">

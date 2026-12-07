@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ExportTable } from "@/components/export-table";
 import {
   btn,
   Card,
@@ -60,6 +61,11 @@ export default async function DaiLyPage({
       </Card>
       <Card>
         <Title icon="fa-users">Danh sách đại lý ({agents.length})</Title>
+        <ExportTable
+          sheet="Đại lý"
+          head={["Mã ĐL", "Tên", "Tài khoản", "SĐT", "Zalo", "Email", "Địa chỉ", "Ngân hàng", "STK", "Trạng thái"]}
+          rows={agents.map((a) => [a.agent_code, a.name, a.username.startsWith("_") ? "" : a.username, a.phone, a.zalo, a.email, a.address, a.bank_name, a.account_no, !a.active ? "Đã khoá" : a.paused ? "Tạm khoá" : "Hoạt động"])}
+        />
         {agents.length ? (
           <ul className="divide-y divide-slate-100 text-sm">
             {agents.map((a) => (

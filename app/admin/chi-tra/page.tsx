@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ConfirmButton } from "@/components/confirm-button";
+import { ExportTable } from "@/components/export-table";
 import { SessionPicker } from "@/components/session-picker";
 import {
   Badge,
@@ -11,6 +12,7 @@ import {
   Flash,
   formatVnd,
   param,
+  statusText,
   Title,
 } from "@/components/ui";
 import { animalLabel } from "@/lib/animals";
@@ -61,6 +63,21 @@ export default async function ChiTraPage({
         err={await param(searchParams, "err")}
       />
       <SessionPicker date={date} slot={slot} />
+      <ExportTable
+        sheet="Tịch trong đợt"
+        head={["Mã ĐL", "Đại lý", "Mã GD", "Trạng thái", "Tiền", "Nộp lúc (UTC)"]}
+        rows={shown.map((t) => [agents.get(t.agent_id)?.agent_code, agents.get(t.agent_id)?.name, t.txn_id, statusText(t.status), t.total, t.created_at])}
+      />
+      {draw && (
+        <ExportTable
+          sheet={`Chi trả ${sessionLabel(key)}`}
+          head={["Mã ĐL", "Đại lý", "Con trúng", "Tiền đặt", "Tiền chi", "Mã CK", "Ngân hàng", "STK", "Trạng thái"]}
+          rows={payouts.map((p) => {
+            const a = agents.get(p.agent_id);
+            return [a?.agent_code, a?.name, animalLabel(draw.animal), (JSON.parse(p.detail) as { bet: number }).bet, p.amount, p.txn_id, a?.bank_name, a?.account_no, statusText(p.status === "paid" ? "paid" : "unpaid")];
+          })}
+        />
+      )}
       {tiches.length > 0 && (
         <div className="mb-4 rounded-xl bg-slate-50 p-3 ring-1 ring-slate-200">
           <p className="mb-2 text-sm font-semibold">
