@@ -1,6 +1,10 @@
 # PROGRESS — Nhật ký bàn giao giữa các phiên
 > Cuối mỗi phiên thêm 1 mục lên ĐẦU. Phiên mới đọc mục trên cùng để làm tiếp.
 
+## 2026-12-07 (lần 7) — Tổng quan admin hiện cả mùa
+- **Đã làm:** `/admin` liệt kê mọi ngày từ `season_start` → `season_end` (thêm hôm nay nếu ngoài mùa; chưa cấu hình mùa thì chỉ hôm nay; tối đa 62 ngày), mỗi ngày 1 hàng: thẻ sáng – thẻ chiều. Hôm nay viền xanh + nhãn "Hôm nay" + link "Tới hôm nay". Đợt chưa diễn ra phủ blur + `inert` (không bấm được, kể cả gán câu thai — gán trước vẫn làm ở `/admin/cau-thai`). Đợt cũ giữ nguyên để xem/sửa lịch sử. Truy vấn theo khoảng `BETWEEN` (không vướng giới hạn tham số D1).
+- **Chưa kiểm:** chưa mở trình duyệt xem thật (cần mật khẩu admin); lint + build + test qua.
+
 ## 2026-12-07 (lần 6) — Nút công bố/xổ luôn hiện
 - **Đã làm:** `/admin/ket-qua`: lưới chọn con + nút "Công bố con trúng" luôn hiện, bị khoá (fieldset disabled) khi đợt chưa đóng hoặc đã công bố. `/admin/loto`: nút "Xổ" luôn hiện, khoá khi đợt chiều chưa đóng / chưa có mã / đã xổ; thẻ "Mã trúng · gán giải" luôn hiện. Server action vẫn tự kiểm tra như cũ.
 - Trang tổng quan `/admin` làm được hết, không cần vào trang con: thẻ mỗi đợt có ô chọn câu thai + lưới chọn con + nút "Công bố con trúng", vẫn giữ link Xem tịch/Công bố/Loto/Chi trả để xem lịch sử; thẻ đợt chiều có nút xổ loto + danh sách mã trúng gán giải tại chỗ. Form dùng chung ở `components/draw-forms.tsx` (cả trang Kết quả/Loto dùng lại); `drawLotoAction` nhận `back`.
