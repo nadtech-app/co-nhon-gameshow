@@ -1,6 +1,10 @@
 # PROGRESS — Nhật ký bàn giao giữa các phiên
 > Cuối mỗi phiên thêm 1 mục lên ĐẦU. Phiên mới đọc mục trên cùng để làm tiếp.
 
+## 2026-12-07 (lần 17) — Chi trả hiện tịch chưa xác nhận
+- **Đã làm:** `/admin/chi-tra` hiện mọi tịch của đợt (đại lý, mã GD, tiền, trạng thái, nút Xác nhận tay cho tịch chờ, link sang `/admin/tich`), lọc Tất cả / Đang chờ / Đã xác nhận (`?status=`), hiện cả khi đợt chưa công bố kết quả. Xác nhận sau khi đã công bố thì vẫn phải bấm "Tính lại" để cập nhật chi trả.
+- **Chưa kiểm:** chưa mở trình duyệt; lint + build + test qua.
+
 ## 2026-12-07 (lần 16) — Nộp tịch hiện 36 con, bỏ chữ "cược"
 - **Đã làm:** trang nộp tịch báo "Đã nộp N tịch trong đợt" + tổng từng con đủ 36 con (con không có = 0đ); chi tiết tịch cũng liệt kê đủ 36 con. Chữ hiển thị "ghi cược"/"cược" đổi thành "Mua"/"bán" (menu, tiêu đề, thông báo, nhật ký). Route `/dai-ly/ghi-cuoc` và tên bảng/biến giữ nguyên.
 - **Chưa kiểm:** chưa mở trình duyệt; lint + build + test qua.
