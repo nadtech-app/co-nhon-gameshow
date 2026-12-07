@@ -11,6 +11,7 @@ const TYPE: Record<AgentEvent["type"], [string, string]> = {
   bet: ["Bán cược", "bg-green-100 text-green-800"],
   delete_bet: ["Xoá cược", "bg-red-100 text-red-800"],
   edit_code: ["Sửa mã", "bg-amber-100 text-amber-800"],
+  tich: ["Nộp tịch", "bg-blue-100 text-blue-800"],
 };
 
 /** Nghe SSE /admin/nhat-ky/stream. Lỗi chỉ hiện trạng thái, không ảnh hưởng trang khác. */
@@ -58,9 +59,11 @@ export function LiveLog({ date }: { date: string }) {
               <p className="mt-1 text-slate-700">
                 {r.type === "edit_code"
                   ? `Mã ${r.numbers} → ${r.player_name} (${r.player_phone})`
+                  : r.type === "tich"
+                  ? `Mã GD ${r.txn_id} · ${linesLabel(r.lines)} · ${formatVnd(r.amount)}`
                   : `${r.player_name}${r.type === "bet" ? ` (${r.player_phone})` : ""} · ${r.lines ? linesLabel(r.lines) : animalLabel((r as unknown as { animal: number }).animal) /* event cũ trước 0004 */} · ${formatVnd(r.amount)}`}
               </p>
-              {r.type !== "edit_code" && r.codes.length > 0 && (
+              {(r.type === "bet" || r.type === "delete_bet") && r.codes.length > 0 && (
                 <p className={`mt-1 font-mono text-xs ${r.type === "delete_bet" ? "text-red-700 line-through" : "text-slate-500"}`}>{r.codes.join(" | ")}</p>
               )}
             </li>

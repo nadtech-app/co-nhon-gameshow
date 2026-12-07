@@ -102,9 +102,10 @@ export async function submitTich(_prev: TichState, form: FormData): Promise<Tich
   if (!(photo instanceof File) || photo.size === 0) return { error: "Bắt buộc chụp ảnh tờ tịch" };
 
   let id: number;
+  let txn: string;
   try {
     const photoKey = await saveImage("tich", u.id, photo);
-    const txn = await reserveTxnCode("tich");
+    txn = await reserveTxnCode("tich");
     id = (
       await run("INSERT INTO tiches (agent_id, session_key, txn_id, total, lines, photo_key) VALUES (?, ?, ?, ?, ?, ?)", [
         u.id,
@@ -119,6 +120,7 @@ export async function submitTich(_prev: TichState, form: FormData): Promise<Tich
     return { error: (e as Error).message };
   }
   notifyTichSubmitted(u, total, id);
+  logAgentEvent(u, s.date, { type: "tich", tich_id: id, txn_id: txn, lines, amount: total });
   redirect(`/dai-ly/tich/${id}`);
 }
 

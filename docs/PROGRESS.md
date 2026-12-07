@@ -1,6 +1,11 @@
 # PROGRESS — Nhật ký bàn giao giữa các phiên
 > Cuối mỗi phiên thêm 1 mục lên ĐẦU. Phiên mới đọc mục trên cùng để làm tiếp.
 
+## 2026-12-07 (lần 10) — Nhật ký realtime có nộp tịch
+- **Đã làm:** `submitTich` trước đây không ghi log Firestore → thêm event `tich` (mã GD, các con, tổng), trang Nhật ký hiện nhãn "Nộp tịch". SPEC mục Nhật ký thêm "nộp tịch".
+- **FCM:** kiểm tra bằng script: 2 token admin hợp lệ, gửi thử thành công 2/2. Lưu ý: token gắn theo thiết bị — đăng nhập đại lý trên cùng trình duyệt với admin sẽ chuyển token đó sang đại lý, admin không còn nhận thông báo trên máy đó.
+- **Chưa kiểm:** chưa nộp tịch thật trên production để xem log/thông báo.
+
 ## 2026-12-07 (lần 9) — Ghi cược nhiều con 1 lần
 - **Đã làm:** form ghi cược đổi từ "chọn 1 con + 1 ô tiền" sang lưới 36 con có ô tiền từng con (tách `components/animal-amount-grid.tsx`, dùng chung với nộp tịch), thanh tổng dính đáy, bấm Lưu 1 lần. 1 lần ghi = 1 dòng `bet_logs` với cột mới `lines` (JSON {con: tiền}), `amount` = tổng, mã loto = floor(tổng/100K). Migration `0004_bet_log_lines.sql` chép con/tiền dòng cũ vào `lines`. Sổ ghi cược, chi tiết đại lý, nhật ký realtime hiện danh sách con. Event Firestore `bet`/`delete_bet` đổi `animal` → `lines` (live-log vẫn đọc được event cũ).
 - Ô tiền (ghi cược + nộp tịch) tối đa 6 chữ số nghìn đồng (`MAX_K` trong `lib/money.ts`, chặn cả client và server). Ghi cược có badge 10K/20K/50K/100K: chạm ô con rồi chạm badge để điền.

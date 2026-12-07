@@ -28,7 +28,7 @@ Web app nội bộ quản lý gameshow Cổ Nhơn cho **Admin** và **Đại lý
 
 - **Đóng phiên khẩn cấp + tạm khoá đại lý:** admin bấm "Đóng phiên" ở trang tổng quan → mọi đại lý không ghi cược, nộp tịch, sửa mã loto được (vẫn xem lịch sử, kết quả) cho tới khi admin "Mở lại phiên"; mở lại vẫn theo khung giờ. Admin "Tạm khoá thao tác" từng đại lý (nghi gian lận) → đại lý đó bị chặn giống vậy, vẫn đăng nhập xem được. Không ảnh hưởng tiền: tịch đã nộp vẫn được webhook xác nhận, kết toán/chi trả/hoa hồng giữ nguyên.
 
-- **Nhật ký realtime + thông báo** ([ADR 0006](adr/0006-firebase-log-va-thong-bao.md)): bán cược, xoá dòng ghi cược, sửa tên/SĐT trên mã loto được sao lên Firestore (1 doc / đại lý / ngày); admin xem trang Nhật ký cập nhật trực tiếp. Thông báo FCM: đại lý nộp tịch → admin; khoản chi "đã chi" → đại lý. Firebase lỗi không được ảnh hưởng chức năng khác.
+- **Nhật ký realtime + thông báo** ([ADR 0006](adr/0006-firebase-log-va-thong-bao.md)): bán cược, xoá dòng ghi cược, sửa tên/SĐT trên mã loto, nộp tịch được sao lên Firestore (1 doc / đại lý / ngày); admin xem trang Nhật ký cập nhật trực tiếp. Thông báo FCM: đại lý nộp tịch → admin; khoản chi "đã chi" → đại lý. Firebase lỗi không được ảnh hưởng chức năng khác.
 
 **KHÔNG làm:** tài khoản cho người chơi; tiền giữa người chơi và đại lý; app native; đọc SMS hoặc scrape internet banking.
 
