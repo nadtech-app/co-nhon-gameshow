@@ -1,6 +1,11 @@
 # PROGRESS — Nhật ký bàn giao giữa các phiên
 > Cuối mỗi phiên thêm 1 mục lên ĐẦU. Phiên mới đọc mục trên cùng để làm tiếp.
 
+## 2026-12-07 (lần 28) — Chi trả thưởng hiện mọi đại lý
+- **Đã làm:** `/admin/chi-tra` (danh sách + Excel) và trang in `/admin/in?kind=win` liệt kê **mọi đại lý trong phạm vi** (moderator chỉ thấy đại lý được giao): trúng chưa chi (có QR), đã chi, rồi đại lý không trúng (dòng mờ "Không trúng"; đợt chưa công bố → "Chưa công bố kết quả"). SPEC thêm quy tắc.
+- **Chủ dự án nhấn mạnh:** tuyệt đối cấm tự ý ẩn data.
+- **Chưa kiểm:** chưa mở trình duyệt xem trang/PDF. Lint + build + test qua.
+
 ## 2026-12-07 (lần 27) — Mua số lớn: popup hoá đơn cuộn được + in, danh sách có phân trang/lọc
 - **Đã làm:** popup hoá đơn ở `/dai-ly/ghi-cuoc` (vd 15 triệu → 150 mã) cuộn bên trong khung, nút **In** + **Đóng** luôn thấy ở đáy; mã dự thưởng xếp 2 cột. Bấm In chỉ in hoá đơn (header/menu đại lý và phần trang phía sau ẩn khi in, hoá đơn in đủ không cắt). "Mã loto hôm nay" có ô tìm (mã/tên/số ĐT) + lọc Tất cả/Hợp lệ/Chưa ghi tên/Đã huỷ + phân trang 20 mã; "Các lần đã bán" phân trang 20 dòng. Lưu tên người nhận mã giữ nguyên trang/bộ lọc và cuộn về danh sách mã (thông báo hiện ngay trong khung mã loto). Excel mã loto xuất theo bộ lọc đang chọn.
 - **Chưa kiểm:** chưa mở trên điện thoại/máy in thật (popup cuộn, bản in nhiều trang). Lint + build + test qua.

@@ -21,6 +21,9 @@ export default async function InPage({ searchParams }: PageProps<"/admin/in">) {
   const title =
     kind === "win" ? `Danh sách chi trúng thưởng — ${sessionLabel(ref)}` : `Danh sách chi hoa hồng — mùa ${ref.replace("season:", "").split("_").map(formatDate).join(" → ")}`;
   const total = payouts.reduce((a, p) => a + p.amount, 0);
+  // Bắt buộc: danh sách chi trúng thưởng hiện mọi đại lý, kể cả không trúng.
+  const payIds = new Set(payouts.map((p) => p.agent_id));
+  const others = kind === "win" ? [...agents.values()].filter((a) => !payIds.has(a.id)) : [];
   const paid = payouts.filter((p) => p.status === "paid").reduce((a, p) => a + p.amount, 0);
 
   return (
@@ -31,7 +34,7 @@ export default async function InPage({ searchParams }: PageProps<"/admin/in">) {
       </div>
       <h1 className="text-lg font-bold">{title}</h1>
       <p className="mb-3">
-        {payouts.length} đại lý · Tổng <b>{formatVnd(total)}</b> · đã chi {formatVnd(paid)} · còn phải chi <b>{formatVnd(total - paid)}</b>
+        {payouts.length} đại lý trúng{others.length ? ` · ${others.length} đại lý không trúng` : ""} · Tổng <b>{formatVnd(total)}</b> · đã chi {formatVnd(paid)} · còn phải chi <b>{formatVnd(total - paid)}</b>
       </p>
       <table className="w-full border-collapse">
         <thead>
@@ -101,6 +104,16 @@ export default async function InPage({ searchParams }: PageProps<"/admin/in">) {
               </tr>
             );
           })}
+          {others.map((a) => (
+            <tr key={`a${a.id}`} className="break-inside-avoid align-top [&>td]:border [&>td]:border-black [&>td]:p-1">
+              <td>
+                <b>{a.name}</b>
+              </td>
+              <td>{a.agent_code}</td>
+              <td colSpan={5}>Không trúng</td>
+              <td>—</td>
+            </tr>
+          ))}
         </tbody>
       </table>
     </div>
