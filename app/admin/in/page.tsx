@@ -6,7 +6,7 @@ import { agentScope, agentsById, type Payout } from "@/lib/data";
 import { all } from "@/lib/db";
 import { multiplier } from "@/lib/settlement";
 import { formatDate, sessionLabel } from "@/lib/time";
-import { vietQrUrl } from "@/lib/vietqr";
+import { vietQrUrl, winPayoutContent } from "@/lib/vietqr";
 
 // Trang in danh sách chi: bấm In → "Lưu thành PDF" hoặc in giấy. Số tiền trong QR = số đã lưu (khớp webhook).
 export default async function InPage({ searchParams }: PageProps<"/admin/in">) {
@@ -93,7 +93,7 @@ export default async function InPage({ searchParams }: PageProps<"/admin/in">) {
                   ) : a?.bank_bin && a.account_no ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
-                      src={vietQrUrl({ bin: a.bank_bin, accountNo: a.account_no, accountName: a.account_name, amount: p.amount, content: p.txn_id })}
+                      src={vietQrUrl({ bin: a.bank_bin, accountNo: a.account_no, accountName: a.account_name, amount: p.amount, content: kind === "win" ? winPayoutContent(a.agent_code, p.txn_id) : p.txn_id })}
                       alt={`QR ${a.agent_code}`}
                       className="w-36"
                     />

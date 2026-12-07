@@ -12,3 +12,6 @@ export async function getBanks(): Promise<Bank[]> {
   const json = (await res.json()) as { data: Bank[] };
   return json.data.map(({ bin, shortName, name }) => ({ bin, shortName, name }));
 }
+
+/** Nội dung CK chi trả thưởng: `CN TT <mã đại lý> <transaction id>` (webhook vẫn chỉ khớp transaction id + số tiền). */
+export const winPayoutContent = (agentCode: string | null | undefined, txnId: string) => `CN TT ${agentCode ?? ""} ${txnId}`.replace(/\s+/g, " ");

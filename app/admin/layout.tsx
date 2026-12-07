@@ -6,8 +6,8 @@ import { PushRegister } from "@/components/push-register";
 import { requireUser, STAFF } from "@/lib/auth";
 import { logout } from "../login/actions";
 
-// 4: true = chỉ admin (moderator không có)
-const LINKS: [string, string, string, boolean?][] = [
+// 4: true = chỉ admin (moderator không có), "mod" = chỉ moderator
+const LINKS: [string, string, string, (true | "mod")?][] = [
   ["/admin", "fa-gauge", "Tổng quan", true],
   ["/admin/tich", "fa-file-invoice-dollar", "Tịch"],
   ["/admin/ket-qua", "fa-trophy", "Kết quả", true],
@@ -20,6 +20,7 @@ const LINKS: [string, string, string, boolean?][] = [
   ["/admin/moderator", "fa-user-shield", "Moderator", true],
   ["/admin/cau-thai", "fa-scroll", "Câu thai", true],
   ["/admin/cai-dat", "fa-gear", "Cài đặt", true],
+  ["/admin/mat-khau", "fa-key", "Đổi mật khẩu", "mod"],
 ];
 
 export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
@@ -27,7 +28,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
     <div className="flex flex-1 flex-col">
       <AdminSidebar
-        links={LINKS.filter((l) => u.role === "admin" || !l[3]).map(([href, icon, text]) => (
+        links={LINKS.filter((l) => !l[3] || (u.role === "admin") === (l[3] === true)).map(([href, icon, text]) => (
           <NavLink
             key={href}
             variant="side"

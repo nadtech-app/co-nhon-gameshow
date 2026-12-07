@@ -37,6 +37,9 @@ export function TichForm({ initial, paid }: { initial: Record<number, string>; p
             <i className="fa-solid fa-triangle-exclamation" aria-hidden="true" /> Cần từ {MIN_ANIMALS_FOR_COMMISSION} con trở lên mới được hoa hồng
           </p>
         )}
+        <label className="mt-2 flex items-center gap-2 text-base font-semibold">
+          <input type="checkbox" name="agree" required className="size-5 accent-amber-400" /> Tôi đã kiểm tra và đồng ý
+        </label>
         {state.error && <p className="mt-2 rounded-lg bg-red-500/30 px-2 py-1 text-sm">{state.error}</p>}
         <button disabled={pending || total <= 0} className={`${btn.replace("bg-blue-900 text-white", "bg-white text-blue-900").replace("text-sm", "text-[24px]")} mt-2 w-full`}>
           <i className={`fa-solid ${pending ? "fa-spinner fa-spin" : "fa-qrcode"}`} aria-hidden="true" />

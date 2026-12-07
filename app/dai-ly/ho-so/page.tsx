@@ -1,4 +1,5 @@
 import { ImageInput } from "@/components/image-input";
+import { PasswordForm } from "@/components/password-form";
 import { btn, Card, Flash, input, label, param, Title } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { getBanks } from "@/lib/vietqr";
@@ -16,10 +17,14 @@ export default async function HoSoPage({ searchParams }: PageProps<"/dai-ly/ho-s
     </div>
   );
 
+  const [ok, err, sec] = [await param(searchParams, "ok"), await param(searchParams, "err"), await param(searchParams, "sec")];
+  const pw = sec === "pw";
+
   return (
+    <>
     <Card>
       <Title icon="fa-user">Thông tin của bạn</Title>
-      <Flash ok={await param(searchParams, "ok")} err={await param(searchParams, "err")} />
+      <Flash ok={pw ? undefined : ok} err={pw ? undefined : err} />
       <p className="mb-3 text-sm text-slate-600">
         Mã đại lý <b>{u.agent_code}</b> · {u.name}
       </p>
@@ -57,5 +62,7 @@ export default async function HoSoPage({ searchParams }: PageProps<"/dai-ly/ho-s
         </button>
       </form>
     </Card>
+    <PasswordForm ok={pw ? ok : undefined} err={pw ? err : undefined} />
+    </>
   );
 }

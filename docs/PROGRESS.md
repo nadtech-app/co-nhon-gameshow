@@ -1,6 +1,15 @@
 # PROGRESS — Nhật ký bàn giao giữa các phiên
 > Cuối mỗi phiên thêm 1 mục lên ĐẦU. Phiên mới đọc mục trên cùng để làm tiếp.
 
+## 2026-12-08 (lần 32) — Tự xuất Excel khi có tịch mới
+- **Đã làm:** `/admin/tich` tự refresh 10s khi xem phiên hôm nay; `components/auto-export-tich.tsx` so id tịch lớn nhất với mốc lưu ở localStorage, có tịch mới (kể cả chờ nhận tiền) → tự tải Excel trang (dùng chung `exportTables` tách từ nút Xuất Excel), tên file `08-12-2026 A001 - Sáng - 0042.xlsx` (`tichFileName` trong lib/time.ts, theo tịch mới nhất, id tịch đệm 4 số). Lần đầu mở trên máy chỉ ghi mốc; mốc lưu riêng theo tài khoản (`tich-max-id-<user id>`) để admin và moderator dùng chung máy không lẫn nhau.
+- **Chưa kiểm:** chưa mở trình duyệt. Chrome có thể hỏi "Cho phép tải nhiều tệp" lần đầu — phải bấm Cho phép. Lint + build + test qua.
+
+## 2026-12-08 (lần 31) — Tự đổi mật khẩu + tick đồng ý khi nộp tịch
+- **Đã làm:** action `changePassword` (app/login/actions.ts) cho đại lý + moderator: kiểm mật khẩu cũ, mới ≥ 6 ký tự, nhập lại khớp; ghi cả `password_hash` và `password_enc` (admin vẫn xem lại đúng). Form `components/password-form.tsx` ở cuối `/dai-ly/ho-so`; moderator có trang `/admin/mat-khau` + mục menu "Đổi mật khẩu" (chỉ moderator thấy). Nộp tịch phải tick "Tôi đã kiểm tra và đồng ý" (form `required` + server kiểm). QR chi trả thưởng (`/admin/chi-tra`, `/admin/in?kind=win`) nội dung `CN TT <mã đại lý> <transaction id>` (`winPayoutContent` trong lib/vietqr.ts); QR hoa hồng giữ chỉ transaction id.
+- **Chưa kiểm:** chưa mở trình duyệt. Lint + build + test qua.
+- **Bước tiếp theo:** như mục lần 29.
+
 ## 2026-12-07 (lần 30) — Xổ loto: 20 mã dự thưởng, giải do admin gán
 - **Đã làm:** Xác nhận `drawLoto` chọn 20 mã, ít hơn thì lấy hết (thêm test 7 mã → xổ 7). Sửa câu chữ nút/xác nhận/thông báo: "mã dự thưởng (ít hơn 20 thì lấy tất cả)". Giải vẫn gõ tự do, admin gán bao nhiêu giải cũng được (chủ dự án chốt, cập nhật SPEC).
 - **Đang dở:** không.

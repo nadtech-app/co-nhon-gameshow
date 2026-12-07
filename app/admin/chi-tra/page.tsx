@@ -17,7 +17,7 @@ import {
   Title,
 } from "@/components/ui";
 import { animalLabel } from "@/lib/animals";
-import { vietQrUrl } from "@/lib/vietqr";
+import { vietQrUrl, winPayoutContent } from "@/lib/vietqr";
 import { requireUser, STAFF } from "@/lib/auth";
 import { agentScope, agentsById, type Payout } from "@/lib/data";
 import { all, first } from "@/lib/db";
@@ -163,7 +163,7 @@ export default async function ChiTraPage({
                         accountNo: a.account_no,
                         accountName: a.account_name,
                         amount: p.amount,
-                        content: p.txn_id,
+                        content: winPayoutContent(a.agent_code, p.txn_id),
                       })}
                       alt={`QR chi ${a.agent_code}`}
                       className="mt-1 w-40"

@@ -87,6 +87,7 @@ export type TichState = { error?: string };
 
 export async function submitTich(_prev: TichState, form: FormData): Promise<TichState> {
   const u = await requireUser("agent");
+  if (!form.get("agree")) return { error: "Bạn tick ô \"Tôi đã kiểm tra và đồng ý\" rồi nộp lại nhé" };
   const { open: s, reason } = await agentSession(u);
   if (!s) return { error: reason! };
   const settings = await getSettings();
