@@ -16,6 +16,9 @@ export default async function AgentLayout({
     <div className="mx-auto flex w-full max-w-lg flex-1 flex-col pb-20">
       <header className={`sticky top-0 z-10 overflow-hidden px-4 py-3 ${tetBg}`}>
         <TetDeco />
+        <p className="mb-1 text-center text-xs font-semibold uppercase tracking-widest text-amber-100">
+          Cổ Nhơn Bồng Sơn · <span className="font-extrabold text-amber-300">Tết Đinh Mùi</span>
+        </p>
         <div className="flex items-center justify-between">
           <div>
             <p className="text-xs text-amber-100">{u.agent_code}</p>
