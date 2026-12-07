@@ -98,6 +98,7 @@ Web app nội bộ quản lý gameshow Cổ Nhơn cho **Admin**, **Moderator** v
 | 2026-12-07 | Mọi trang có dữ liệu đều xuất Excel (đúng dữ liệu đang hiển thị); chi tiết hoa hồng từng đại lý | Chủ dự án |
 | 2026-12-07 | Thêm vai trò Moderator quản lý nhóm đại lý admin giao | [ADR 0010](adr/0010-moderator.md) |
 | 2026-12-07 | Danh sách chi trả thưởng luôn hiện mọi đại lý (kể cả không trúng / đã chi); cấm tự ẩn data | Chủ dự án |
+| 2026-12-07 | Danh sách tịch theo phiên luôn hiện mọi đại lý, chưa nộp ghi "Chưa nộp tịch"; cấm tự ẩn data | Chủ dự án |
 
 ## Câu hỏi mở
 1. Techcombank: chưa tìm được Open API/webhook công khai. Cần liên hệ bộ phận khách hàng doanh nghiệp của Techcombank để hỏi. Hiện dùng Pay2S (ADR 0007).

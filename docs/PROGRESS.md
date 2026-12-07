@@ -1,6 +1,10 @@
 # PROGRESS — Nhật ký bàn giao giữa các phiên
 > Cuối mỗi phiên thêm 1 mục lên ĐẦU. Phiên mới đọc mục trên cùng để làm tiếp.
 
+## 2026-12-07 (lần 29) — Tịch theo phiên hiện mọi đại lý
+- **Đã làm:** `/admin/tich` (danh sách + Excel) mặc định "Tất cả" liệt kê mọi đại lý trong phạm vi: tịch đã nộp như cũ + đại lý chưa nộp (nhãn đỏ "Chưa nộp tịch"). Thêm bộ lọc "Chưa nộp tịch (n)". Tổng đã xác nhận/chờ luôn tính trên toàn phiên.
+- **Chưa kiểm:** chưa mở trình duyệt. Lint + build + test qua.
+
 ## 2026-12-07 (lần 28) — Chi trả thưởng hiện mọi đại lý
 - **Đã làm:** `/admin/chi-tra` (danh sách + Excel) và trang in `/admin/in?kind=win` liệt kê **mọi đại lý trong phạm vi** (moderator chỉ thấy đại lý được giao): trúng chưa chi (có QR), đã chi, rồi đại lý không trúng (dòng mờ "Không trúng"; đợt chưa công bố → "Chưa công bố kết quả"). SPEC thêm quy tắc.
 - **Chủ dự án nhấn mạnh:** tuyệt đối cấm tự ý ẩn data.

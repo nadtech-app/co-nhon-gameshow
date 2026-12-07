@@ -19,11 +19,16 @@ export default async function AdminTichPage({ searchParams }: PageProps<"/admin/
 
   const u = await requireUser(STAFF);
   const [scope, sp] = agentScope(u);
-  const [tiches, agents] = await Promise.all([
-    all<Tich>(`SELECT * FROM tiches WHERE session_key = ? ${status ? "AND status = ?" : ""}${scope} ORDER BY status DESC, id DESC`, [key, ...(status ? [status] : []), ...sp]),
+  const [allTiches, agents] = await Promise.all([
+    all<Tich>(`SELECT * FROM tiches WHERE session_key = ?${scope} ORDER BY status DESC, id DESC`, [key, ...sp]),
     agentsById(u),
   ]);
-  const sum = (s: string) => tiches.filter((t) => t.status === s).reduce((a, t) => a + t.total, 0);
+  const sum = (s: string) => allTiches.filter((t) => t.status === s).reduce((a, t) => a + t.total, 0);
+  // Bắt buộc: hiện mọi đại lý, chưa nộp thì ghi "Chưa nộp tịch" — chỉ lọc khi người dùng tự chọn.
+  const submitted = new Set(allTiches.map((t) => t.agent_id));
+  const missing = [...agents.values()].filter((a) => !submitted.has(a.id));
+  const tiches = status === "none" ? [] : status ? allTiches.filter((t) => t.status === status) : allTiches;
+  const others = !status || status === "none" ? missing : [];
 
   return (
     <Card>
@@ -35,6 +40,7 @@ export default async function AdminTichPage({ searchParams }: PageProps<"/admin/
           ["", "Tất cả"],
           ["pending", "Chờ nhận tiền"],
           ["confirmed", "Đã xác nhận"],
+          ["none", `Chưa nộp tịch (${missing.length})`],
         ].map(([v, t]) => (
           <a key={v} href={`/admin/tich?date=${date}&slot=${slot}&status=${v}`} className={`rounded-full px-3 py-1 ${status === v ? "bg-blue-900 text-white" : "bg-slate-100"}`}>
             {t}
@@ -51,7 +57,7 @@ export default async function AdminTichPage({ searchParams }: PageProps<"/admin/
           const a = agents.get(t.agent_id);
           const lines = Object.entries(parseLines(t.lines));
           return [a?.agent_code, a?.name, t.txn_id, statusText(t.status), lines.length, t.total, lines.map(([n, v]) => `${animalLabel(Number(n))}: ${v}`).join("; "), t.created_at, t.confirmed_by];
-        })}
+        }).concat(others.map((a) => [a.agent_code, a.name, "", "Chưa nộp tịch", 0, 0, "", "", ""]))}
       />
       <ExportTable
         sheet="Tịch theo con"
@@ -61,7 +67,7 @@ export default async function AdminTichPage({ searchParams }: PageProps<"/admin/
           return Object.entries(parseLines(t.lines)).map(([n, v]) => [a?.agent_code, a?.name, t.txn_id, statusText(t.status), animalLabel(Number(n)), v]);
         })}
       />
-      {tiches.length ? (
+      {tiches.length + others.length ? (
         <ul className="space-y-2">
           {tiches.map((t) => {
             const a = agents.get(t.agent_id);
@@ -105,6 +111,14 @@ export default async function AdminTichPage({ searchParams }: PageProps<"/admin/
               </li>
             );
           })}
+          {others.map((a) => (
+            <li key={`a${a.id}`} className="flex flex-wrap items-center justify-between gap-2 rounded-xl p-3 ring-1 ring-slate-200">
+              <span className="font-semibold">
+                {a.agent_code} · {a.name}
+              </span>
+              <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-800">Chưa nộp tịch</span>
+            </li>
+          ))}
         </ul>
       ) : (
         <Empty>Không có tịch</Empty>
