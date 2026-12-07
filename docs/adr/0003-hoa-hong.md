@@ -1,5 +1,5 @@
 # 0003. Hoa hồng đại lý 10% và hội xuân 6%
-- Ngày: 2026-12-05 · Trạng thái: Chấp nhận (một số điểm còn chờ chốt, xem "Câu hỏi mở" trong SPEC)
+- Ngày: 2026-12-05 · Trạng thái: Chấp nhận — điều kiện ≥ 20 con bị thay bởi 0009 (≥ 21 con) (một số điểm còn chờ chốt, xem "Câu hỏi mở" trong SPEC)
 
 ## Bối cảnh
 Chủ dự án yêu cầu báo cáo doanh thu có thêm cột hoa hồng đại lý (10%) và hoa hồng hội xuân (6%). Hoa hồng đại lý có điều kiện.

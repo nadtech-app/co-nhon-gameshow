@@ -15,7 +15,7 @@ function add(f: Figures, animal: number, amount: number, commission: number, win
 }
 
 /**
- * Hoa hồng tính trên toàn bộ tịch của đại lý trong đợt (điều kiện ≥ 20 con dùng mọi con),
+ * Hoa hồng tính trên toàn bộ tịch của đại lý trong đợt (điều kiện ≥ 21 con dùng mọi con),
  * sau đó mới lọc theo con nếu có.
  */
 export function buildReport(tiches: ReportTich[], draws: Map<string, number>, animalFilter: number | null) {

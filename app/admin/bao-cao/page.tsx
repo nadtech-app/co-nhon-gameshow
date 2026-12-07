@@ -138,7 +138,7 @@ export default async function BaoCaoPage({ searchParams }: PageProps<"/admin/bao
           <button className={`${btn} self-end`}>Xem</button>
         </form>
         <p className="mt-2 text-xs text-slate-500">
-          Doanh thu = tịch đã xác nhận. Lợi nhuận = doanh thu − (trả thưởng + HH đại lý + HH hội xuân). Hoa hồng xét điều kiện ≥ 20 con trên toàn bộ tịch của đợt, rồi mới lọc theo con.
+          Doanh thu = tịch đã xác nhận. Lợi nhuận = doanh thu − (trả thưởng + HH đại lý + HH hội xuân). Hoa hồng xét điều kiện ≥ 21 con trên toàn bộ tịch của đợt, rồi mới lọc theo con.
         </p>
       </Card>
 

@@ -5,6 +5,7 @@ import { useActionState, useState } from "react";
 import { AnimalAmountGrid } from "@/components/animal-amount-grid";
 import { ImageInput } from "@/components/image-input";
 import { btn, formatVnd } from "@/components/ui";
+import { MIN_ANIMALS_FOR_COMMISSION } from "@/lib/settlement";
 import { submitTich, type TichState } from "../actions";
 
 /** Lưới 36 con như tờ tịch giấy: nhập tiền (nghìn đồng) cho từng con, tự cộng tổng. */
@@ -25,11 +26,14 @@ export function TichForm({ initial }: { initial: Record<number, string> }) {
 
       <div className="sticky bottom-20 rounded-2xl bg-blue-900 p-3 text-white shadow-lg">
         <div className="flex items-center justify-between text-sm">
-          <span>
-            {count}/36 con {count < 20 && <span className="text-amber-300">(dưới 20 con: không có hoa hồng)</span>}
-          </span>
+          <span>{count}/36 con</span>
           <span className="shrink-0 text-lg font-bold">{formatVnd(total)}</span>
         </div>
+        {count < MIN_ANIMALS_FOR_COMMISSION && (
+          <p role="status" className="mt-2 rounded-lg bg-amber-400 px-2 py-1 text-sm font-semibold text-amber-950">
+            <i className="fa-solid fa-triangle-exclamation" aria-hidden="true" /> Nộp tịch từ {MIN_ANIMALS_FOR_COMMISSION - 1} con trở xuống sẽ không được nhận hoa hồng.
+          </p>
+        )}
         {state.error && <p className="mt-2 rounded-lg bg-red-500/30 px-2 py-1 text-sm">{state.error}</p>}
         <button disabled={pending || total <= 0} className={`${btn.replace("bg-blue-900 text-white", "bg-white text-blue-900")} mt-2 w-full`}>
           <i className={`fa-solid ${pending ? "fa-spinner fa-spin" : "fa-qrcode"}`} aria-hidden="true" />

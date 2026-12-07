@@ -33,12 +33,21 @@ export default async function GhiCuocPage({ searchParams }: PageProps<"/dai-ly/g
   const quota = lotoQuota(await confirmedTotalOnDate(u.id, today));
   const billId = Number(await param(searchParams, "bill"));
   const bill = billId ? await first<Log & { created_at: string }>("SELECT * FROM bet_logs WHERE id = ? AND agent_id = ?", [billId, u.id]) : undefined;
+  // Lượt N = lần ghi thứ N trong ngày của đại lý (tính cả dòng đã xoá để số không nhảy)
+  const billTurn = bill
+    ? (await first<{ n: number }>("SELECT COUNT(*) AS n FROM bet_logs WHERE agent_id = ? AND session_key IN (?, ?) AND id <= ?", [
+        u.id,
+        sessionKey(bill.session_key.slice(0, 10), "S"),
+        sessionKey(bill.session_key.slice(0, 10), "C"),
+        bill.id,
+      ]))?.n ?? 1
+    : 0;
   const billCodes = bill ? await all<{ numbers: string }>("SELECT numbers FROM loto_codes WHERE bet_log_id = ? ORDER BY id", [bill.id]) : [];
 
   return (
     <>
       <Flash ok={await param(searchParams, "ok")} err={await param(searchParams, "err")} />
-      {bill && <Receipt bill={bill} codes={billCodes.map((c) => c.numbers)} agent={`${u.agent_code ?? ""} ${u.name}`.trim()} />}
+      {bill && <Receipt bill={bill} turn={billTurn} codes={billCodes.map((c) => c.numbers)} agent={`${u.agent_code ?? ""} ${u.name}`.trim()} />}
 
       <Card>
         <Title icon="fa-pen-to-square">Ghi cược cho người chơi</Title>
@@ -137,7 +146,7 @@ export default async function GhiCuocPage({ searchParams }: PageProps<"/dai-ly/g
 }
 
 /** Hoá đơn sau khi lưu ghi cược: để đại lý chụp màn hình gửi người chơi. */
-function Receipt({ bill, codes, agent }: { bill: Log & { created_at: string }; codes: string[]; agent: string }) {
+function Receipt({ bill, turn, codes, agent }: { bill: Log & { created_at: string }; turn: number; codes: string[]; agent: string }) {
   const lines = Object.entries(JSON.parse(bill.lines) as Record<string, number>);
   const at = new Date(`${bill.created_at.replace(" ", "T")}Z`).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" });
   return (
@@ -145,6 +154,7 @@ function Receipt({ bill, codes, agent }: { bill: Log & { created_at: string }; c
       <div role="dialog" aria-modal="true" aria-labelledby="bill-title" className="w-full max-w-sm rounded-2xl bg-white p-4 shadow-xl">
         <div className="text-center">
           <i className="fa-solid fa-circle-check text-3xl text-green-600" aria-hidden="true" />
+          <p className="mt-1 inline-block rounded-full bg-blue-900 px-3 py-0.5 text-sm font-bold text-white">Lượt {turn}</p>
           <h2 id="bill-title" className="mt-1 text-lg font-bold">
             Đã mua {lines.length} con · {formatVnd(bill.amount)}
           </h2>

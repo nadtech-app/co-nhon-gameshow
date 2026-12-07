@@ -1,6 +1,11 @@
 # PROGRESS — Nhật ký bàn giao giữa các phiên
 > Cuối mỗi phiên thêm 1 mục lên ĐẦU. Phiên mới đọc mục trên cùng để làm tiếp.
 
+## 2026-12-07 (lần 14) — Lượt mua trên hoá đơn, nút Bán, hoa hồng ≥ 21 con
+- **Đã làm:** hoá đơn ghi cược hiện badge "Lượt N" (lần ghi thứ N trong ngày của đại lý, tính cả dòng đã xoá); nút "Lưu" ghi cược đổi thành "Bán". [ADR 0009](adr/0009-hoa-hong-21-con.md): hoa hồng cần ≥ 21 con (`MIN_ANIMALS_FOR_COMMISSION`), form nộp tịch hiện cảnh báo vàng khi ≤ 20 con; test cập nhật theo ngưỡng mới.
+- **Lưu ý:** báo cáo/hoa hồng của đợt cũ tính lại theo ngưỡng mới (đợt đúng 20 con giờ = 0).
+- **Chưa kiểm:** chưa mở trình duyệt; lint + build + test qua.
+
 ## 2026-12-07 (lần 13) — Nộp tịch điền sẵn + sửa chọn ảnh trên mobile
 - **Đã làm:** `/dai-ly/nop-tich` điền sẵn grid = sổ ghi cược của đợt − tịch đã nộp đợt đó (`unpaidLines` trong `lib/settlement.ts`, có test); đại lý vẫn sửa/thêm được.
 - **Sửa ảnh phải chọn 2 lần (`components/image-input.tsx`):** (1) nén ảnh bằng `<img>` thay `createImageBitmap` (Safari iOS cũ lỗi → ảnh không hiện preview); lỗi nén thì dùng ảnh gốc; (2) huỷ hộp chọn ảnh lần 2 không còn xoá ảnh đã chọn; (3) nộp tịch lỗi → React reset form làm mất file nhưng preview vẫn hiện, bấm nộp lại bị chặn im lặng → giờ gắn lại file sau reset.

@@ -1,7 +1,7 @@
 // Hàm thuần cho tiền: trả thưởng, hoa hồng (ADR 0003 + 0005). Tiền là số nguyên VND.
 export type Lines = Record<number, number>; // con → tiền
 
-export const MIN_ANIMALS_FOR_COMMISSION = 20;
+export const MIN_ANIMALS_FOR_COMMISSION = 21; // ADR 0009: ≤ 20 con không có hoa hồng
 export const multiplier = (animal: number) => (animal === 5 ? 68 : 28);
 
 export function parseLines(json: string): Lines {
@@ -33,7 +33,7 @@ export const commissionThreshold = (minAmount: number) => Math.floor((minAmount 
 
 /**
  * Hoa hồng đại lý 10% theo từng con, trên tổng tịch đã xác nhận của 1 đại lý trong 1 đợt.
- * Dưới 20 con có cược → không con nào được hoa hồng.
+ * Từ 20 con có cược trở xuống → không con nào được hoa hồng.
  */
 export function commissionLines(lines: Lines): Lines {
   const bet = Object.entries(lines).filter(([, a]) => a > 0);

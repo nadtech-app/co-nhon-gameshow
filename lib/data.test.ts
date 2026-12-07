@@ -87,11 +87,11 @@ describe("kết toán + webhook tiền ra", () => {
 
   test("hoa hồng cuối mùa cộng dồn theo đợt", async () => {
     const l: Record<number, number> = {};
-    for (let i = 1; i <= 20; i++) l[i] = 10_000;
+    for (let i = 1; i <= 21; i++) l[i] = 10_000;
     await addTich("2027-01-02_C", l, "333333", "confirmed");
     await generateCommissionPayouts("2027-01-01", "2027-01-10");
     const p = await first<Payout>("SELECT * FROM payouts WHERE kind = 'commission'");
-    expect(p?.amount).toBe(20_000); // đợt 01_S chỉ có 2 con → 0; đợt 02_C 20 con → 20.000
+    expect(p?.amount).toBe(21_000); // đợt 01_S chỉ có 2 con → 0; đợt 02_C 21 con → 21.000
   });
 });
 

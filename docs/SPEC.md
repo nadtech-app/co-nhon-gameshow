@@ -39,7 +39,7 @@ Web app nội bộ quản lý gameshow Cổ Nhơn cho **Admin** và **Đại lý
 2. Tịch chưa xác nhận **không** vào kết toán. Tịch đã nộp là bất biến.
 3. Transaction id 6 số không trùng nhau, kể cả giữa tịch và chi trả. Webhook phải xác thực nguồn, lưu log thô và idempotent: 1 giao dịch ngân hàng chỉ xác nhận 1 lần. Cập nhật trạng thái bằng điều kiện (`UPDATE … WHERE status='pending'`).
 4. Tiền là số nguyên VND, không dùng float. Hệ số ×28, con 5 ×68, trật 0. Mọi khoản chi (trả thưởng, hoa hồng) được tính 1 lần và lưu thành số nguyên. QR, PDF và webhook đều dùng **đúng số đã lưu đó**, không tính lại, để webhook khớp được.
-5. Hoa hồng đại lý tính theo đại lý × đợt, trên tịch đã xác nhận: cần ≥ 20/36 con có cược; A = tiền con nhỏ nhất; ngưỡng T = A × 100 / 15 **làm tròn lên nghìn** (số nguyên: `T = ceil(A × 100 / 15000) × 1000`, ví dụ A = 10K → T = 67K); con được tính khi `tiền ≤ T`; hoa hồng = 10% tổng tiền các con đó. Không đủ 20 con thì hoa hồng = 0. Cộng dồn cả mùa, chỉ trả sau khi mùa kết thúc. HH hội xuân = 6% × tổng tịch đã xác nhận.
+5. Hoa hồng đại lý tính theo đại lý × đợt, trên tịch đã xác nhận: cần ≥ 21/36 con có cược ([ADR 0009](adr/0009-hoa-hong-21-con.md)); A = tiền con nhỏ nhất; ngưỡng T = A × 100 / 15 **làm tròn lên nghìn** (số nguyên: `T = ceil(A × 100 / 15000) × 1000`, ví dụ A = 10K → T = 67K); con được tính khi `tiền ≤ T`; hoa hồng = 10% tổng tiền các con đó. Từ 20 con trở xuống thì hoa hồng = 0 (form nộp tịch báo trước). Cộng dồn cả mùa, chỉ trả sau khi mùa kết thúc. HH hội xuân = 6% × tổng tịch đã xác nhận.
 6. Tổng tịch = tổng các con. Tịch phải có ảnh mới cho nộp.
 7. Mã loto: 5 số khác nhau trong 1–90, tăng dần, duy nhất trong ngày, random bằng crypto. Chỉ mã của đúng ngày đó mới được dự xổ. Số mã hợp lệ ≤ `floor(tịch đã xác nhận trong ngày/100K)`; mã bị huỷ thì đánh dấu, không xoá. Xổ chọn đúng 20 mã hợp lệ, có lưu log (ai xổ, lúc nào). Sau khi xổ thì không sửa được thông tin mã.
 8. Mật khẩu hash (đại lý có thêm bản mã hoá AES-GCM để admin xem lại, ADR 0008). Đại lý chỉ thấy dữ liệu của mình. Câu thai chưa tới lượt không lộ ra API của đại lý.
@@ -88,6 +88,8 @@ Web app nội bộ quản lý gameshow Cổ Nhơn cho **Admin** và **Đại lý
 | 2026-12-07 | Webhook luôn lưu giao dịch bất kể trạng thái phiên/đại lý; GD không khớp lưu lý do (`bank_txns.note`, migration 0005) hiện ở danh sách chưa khớp; mọi GD tiền vào mới ghi log realtime ("Tiền vào"); admin xoá được từng dòng nhật ký realtime | Chủ dự án |
 | 2026-12-07 | Admin xem lại mật khẩu đại lý (`users.password_enc`, migration 0006) | [ADR 0008](adr/0008-admin-xem-lai-mat-khau.md) |
 | 2026-12-07 | Log hoạt động đại lý lên Firestore + trang Nhật ký realtime; thông báo FCM (nộp tịch → admin, đã chi → đại lý); Firebase lỗi không chặn app | [ADR 0006](adr/0006-firebase-log-va-thong-bao.md) |
+| 2026-12-07 | Hoa hồng đại lý cần ≥ 21 con (≤ 20 con = 0) | [ADR 0009](adr/0009-hoa-hong-21-con.md) |
+| 2026-12-07 | Hoá đơn ghi cược hiện "Lượt N" = lần ghi thứ N trong ngày của đại lý (tính cả dòng đã xoá); nút lưu ghi cược đổi tên "Bán" | Chủ dự án |
 
 ## Câu hỏi mở
 1. Techcombank: chưa tìm được Open API/webhook công khai. Cần liên hệ bộ phận khách hàng doanh nghiệp của Techcombank để hỏi. Hiện dùng Pay2S (ADR 0007).

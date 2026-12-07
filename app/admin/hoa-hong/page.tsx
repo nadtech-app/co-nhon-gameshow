@@ -40,7 +40,7 @@ export default async function HoaHongPage({ searchParams }: PageProps<"/admin/ho
       <Title icon="fa-percent">Hoa hồng đại lý · mùa {formatDate(s.season_start)} → {formatDate(s.season_end)}</Title>
       {flash}
       <p className="mb-3 text-xs text-slate-500">
-        10% trên các con có tiền ≤ ngưỡng (con nhỏ nhất × 100/15, làm tròn lên nghìn), chỉ đợt có ≥ 20 con. Tính theo từng đợt, cộng dồn cả mùa, chi 1 lần sau khi mùa kết thúc.
+        10% trên các con có tiền ≤ ngưỡng (con nhỏ nhất × 100/15, làm tròn lên nghìn), chỉ đợt có ≥ 21 con. Tính theo từng đợt, cộng dồn cả mùa, chi 1 lần sau khi mùa kết thúc.
       </p>
       <p className="mb-3 text-sm">
         Tạm tính: <b>{formatVnd(total)}</b> cho {preview.size} đại lý

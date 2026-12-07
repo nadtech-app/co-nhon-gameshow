@@ -25,41 +25,41 @@ describe("hoa hồng đại lý", () => {
     expect(commissionThreshold(15_000)).toBe(100_000);
   });
 
-  test("19 con → không có hoa hồng", () => {
-    expect(commissionLines(lines(19, 10_000))).toEqual({});
+  test("20 con → không có hoa hồng", () => {
+    expect(commissionLines(lines(20, 10_000))).toEqual({});
   });
 
-  test("20 con → 10% cho con ≤ ngưỡng, con vượt = 0", () => {
-    const c = commissionLines(lines(20, 10_000, { 2: 67_000, 3: 67_001, 4: 100_000 }));
+  test("21 con → 10% cho con ≤ ngưỡng, con vượt = 0", () => {
+    const c = commissionLines(lines(21, 10_000, { 2: 67_000, 3: 67_001, 4: 100_000 }));
     expect(c[1]).toBe(1_000);
     expect(c[2]).toBe(6_700);
     expect(c[3]).toBeUndefined();
     expect(c[4]).toBeUndefined();
-    expect(linesTotal(c)).toBe(17 * 1_000 + 6_700);
+    expect(linesTotal(c)).toBe(18 * 1_000 + 6_700);
   });
 
   test("con tiền 0 không tính là con có cược", () => {
-    expect(commissionLines(lines(19, 10_000, { 20: 0 }))).toEqual({});
+    expect(commissionLines(lines(20, 10_000, { 21: 0 }))).toEqual({});
   });
 });
 
 describe("báo cáo", () => {
   const t = (agent: number, session: string, l: Lines) => ({ agent_id: agent, session_key: session, lines: JSON.stringify(l) });
 
-  test("tịch nộp bù cộng dồn trước khi xét điều kiện 20 con", () => {
-    const tiches = [t(1, "2027-01-01_S", lines(10, 10_000)), t(1, "2027-01-01_S", { ...lines(20, 0), ...Object.fromEntries(Array.from({ length: 10 }, (_, i) => [i + 11, 10_000])) })];
+  test("tịch nộp bù cộng dồn trước khi xét điều kiện 21 con", () => {
+    const tiches = [t(1, "2027-01-01_S", lines(10, 10_000)), t(1, "2027-01-01_S", { ...lines(20, 0), ...Object.fromEntries(Array.from({ length: 11 }, (_, i) => [i + 11, 10_000])) })];
     const r = buildReport(tiches, new Map(), null);
-    expect(r.total.revenue).toBe(200_000);
-    expect(r.total.commission).toBe(20_000);
+    expect(r.total.revenue).toBe(210_000);
+    expect(r.total.commission).toBe(21_000);
   });
 
   test("lợi nhuận = doanh thu − (trả thưởng + HH đại lý + HH hội xuân)", () => {
-    const r = buildReport([t(1, "2027-01-01_S", lines(20, 10_000))], new Map([["2027-01-01_S", 1]]), null);
-    expect(r.total.revenue).toBe(200_000);
+    const r = buildReport([t(1, "2027-01-01_S", lines(21, 10_000))], new Map([["2027-01-01_S", 1]]), null);
+    expect(r.total.revenue).toBe(210_000);
     expect(r.total.winnings).toBe(280_000);
-    expect(r.total.commission).toBe(20_000);
-    expect(r.total.hoiXuan).toBe(12_000);
-    expect(r.total.profit).toBe(200_000 - (280_000 + 20_000 + 12_000));
+    expect(r.total.commission).toBe(21_000);
+    expect(r.total.hoiXuan).toBe(12_600);
+    expect(r.total.profit).toBe(210_000 - (280_000 + 21_000 + 12_600));
   });
 
   test("lọc theo con và theo đại lý", () => {
