@@ -26,7 +26,7 @@ export function TichForm({ initial, paid }: { initial: Record<number, string>; p
 
       <ImageInput name="photo" required label="Chụp ảnh tờ tịch (bắt buộc)" />
 
-      <div className="sticky bottom-20 rounded-2xl bg-blue-900 p-3 text-white shadow-lg">
+      <div className="rounded-2xl bg-blue-900 p-3 text-white">
         <div className="flex items-center justify-between text-sm">
           <span>{count}/36 con</span>
           <span className="shrink-0 text-lg font-bold">{formatVnd(total)}</span>
