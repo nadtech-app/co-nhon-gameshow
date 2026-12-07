@@ -14,7 +14,7 @@ Web app nội bộ quản lý gameshow Cổ Nhơn cho **Admin**, **Moderator** v
 - **Đợt** = ngày + buổi. Sáng 08:30–13:30, Chiều 15:00–20:00 (giờ VN). Admin sửa mốc theo từng ngày, không sửa thì dùng mặc định.
 - **Sổ ghi cược (chỉ để tra lại):** đại lý ghi họ tên, SĐT người chơi, con, số tiền — **phải có ít nhất 1 con có tiền > 0** mới lưu được (con bỏ trống thì bỏ qua; tổng dưới 100K → không sinh mã loto), họ tên/SĐT nhập tự do, cập nhật sau trên mã loto. Sổ này **không** tính vào tịch hay kết toán.
 - **Tịch:** đại lý chọn từng con trên grid 36 con và nhập tổng tiền cho con đó → app hiện tổng phải nộp + QR + bắt buộc ảnh chụp tờ tịch giấy. Nộp nhiều lần trong đợt được. Tịch đã nộp **không sửa được**, chỉ nộp bù bằng tịch mới. Grid được điền sẵn tiền bán trong đợt (sổ ghi cược − các tịch đã nộp của đợt, theo từng con); đại lý sửa/thêm trước khi nộp.
-- **Nộp tiền:** mỗi tịch có transaction id **6 số, duy nhất** và QR VietQR tới **STK admin** (admin cấu hình) đúng số tiền, nội dung = transaction id. Trạng thái: chờ duyệt → đã xác nhận.
+- **Nộp tiền:** mỗi tịch có transaction id **6 số, duy nhất** và QR VietQR tới **STK admin** (admin cấu hình) đúng số tiền, nội dung `CONHON <mã đại lý> <transaction id>`; webhook chỉ cần khớp transaction id + số tiền (đại lý gõ tay sai phần chữ vẫn khớp). Trạng thái: chờ duyệt → đã xác nhận.
 - **Xác nhận tự động:** thông báo tiền vào từ ngân hàng khớp **số tiền + transaction id** → tịch "đã xác nhận". Các trường hợp tiền về trễ sau giờ, chuyển thiếu hoặc dư: đại lý gọi admin, admin bấm "Xác nhận tịch" bằng tay (ghi lại người duyệt và thời điểm).
 - **Ngoài giờ:** đại lý không ghi cược hay nộp tịch được, nhưng **xem được** lịch sử, kết quả và tiền được chi. Riêng thông tin mã loto thì sửa được cả ngày. Admin dùng được mọi lúc.
 - **Công bố:** sau khi đợt đóng, admin chọn con trúng trên grid (1 kết quả/đợt).
@@ -92,6 +92,7 @@ Web app nội bộ quản lý gameshow Cổ Nhơn cho **Admin**, **Moderator** v
 | 2026-12-07 | Webhook luôn lưu giao dịch bất kể trạng thái phiên/đại lý; GD không khớp lưu lý do (`bank_txns.note`, migration 0005) hiện ở danh sách chưa khớp; mọi GD tiền vào mới ghi log realtime ("Tiền vào"); admin xoá được từng dòng nhật ký realtime | Chủ dự án |
 | 2026-12-07 | Admin xem lại mật khẩu đại lý (`users.password_enc`, migration 0006) | [ADR 0008](adr/0008-admin-xem-lai-mat-khau.md) |
 | 2026-12-07 | Log hoạt động đại lý lên Firestore + trang Nhật ký realtime; thông báo FCM (nộp tịch → admin, đã chi → đại lý); Firebase lỗi không chặn app | [ADR 0006](adr/0006-firebase-log-va-thong-bao.md) |
+| 2026-12-07 | Nội dung CK tịch `CONHON <mã đại lý> <mã GD>`; khớp chỉ theo mã GD 6 số + số tiền | Chủ dự án |
 | 2026-12-07 | Hoa hồng đại lý cần ≥ 21 con (≤ 20 con = 0) | [ADR 0009](adr/0009-hoa-hong-21-con.md) |
 | 2026-12-07 | Hoá đơn ghi cược hiện "Lượt N" = lần ghi thứ N trong ngày của đại lý (tính cả dòng đã xoá); nút lưu ghi cược đổi tên "Bán" | Chủ dự án |
 | 2026-12-07 | Mọi trang có dữ liệu đều xuất Excel (đúng dữ liệu đang hiển thị); chi tiết hoa hồng từng đại lý | Chủ dự án |

@@ -50,6 +50,8 @@ describe("mã giao dịch", () => {
   test("tách mã 6 số trong nội dung chuyển khoản", () => {
     expect(extractCodes("MBVCB.123 CT 482913 FT2412345678")).toEqual(["482913"]);
     expect(extractCodes("1234567")).toEqual([]);
+    expect(extractCodes("CONHON A001 482913")).toEqual(["482913"]);
+    expect(extractCodes("conhon a01 482913 chuyen tien")).toEqual(["482913"]); // gõ tay
   });
 });
 
@@ -59,6 +61,8 @@ describe("webhook tiền vào → xác nhận tịch", () => {
     expect((await bank("r1", "in", 100_000, "CK 111111")).status).toBe("matched");
     expect((await first<{ status: string }>("SELECT status FROM tiches WHERE txn_id = '111111'"))?.status).toBe("confirmed");
     expect((await bank("r1", "in", 100_000, "CK 111111")).status).toBe("duplicate");
+    await addTich("2027-01-01_S", { 4: 20_000 }, "135791");
+    expect((await bank("r1b", "in", 20_000, "MBVCB.99 conhon A001 135791 FT123")).status).toBe("matched");
   });
 
   test("sai số tiền thì không xác nhận", async () => {

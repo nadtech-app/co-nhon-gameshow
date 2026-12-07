@@ -17,6 +17,8 @@ export default async function TichPage({ params }: PageProps<"/dai-ly/tich/[id]"
   const s = await getSettings();
   const lines = parseLines(t.lines);
   const count = Object.values(lines).filter((a) => a > 0).length;
+  // Webhook chỉ cần mã 6 số + số tiền (lib/data.ts extractCodes), nên đại lý gõ tay sai phần chữ vẫn khớp.
+  const content = `CONHON ${u.agent_code ?? ""} ${t.txn_id}`.replace(/\s+/g, " ");
 
   return (
     <>
@@ -37,8 +39,8 @@ export default async function TichPage({ params }: PageProps<"/dai-ly/tich/[id]"
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={vietQrUrl({ bin: s.admin_bank_bin, accountNo: s.admin_account_no, accountName: s.admin_account_name, amount: t.total, content: t.txn_id })}
-              alt={`QR chuyển ${formatVnd(t.total)} nội dung ${t.txn_id}`}
+              src={vietQrUrl({ bin: s.admin_bank_bin, accountNo: s.admin_account_no, accountName: s.admin_account_name, amount: t.total, content })}
+              alt={`QR chuyển ${formatVnd(t.total)} nội dung ${content}`}
               className="mx-auto w-full max-w-xs rounded-xl ring-1 ring-slate-200"
             />
             <dl className="mt-3 grid grid-cols-2 gap-y-1 text-sm">
@@ -51,10 +53,10 @@ export default async function TichPage({ params }: PageProps<"/dai-ly/tich/[id]"
               <dt className="text-slate-500">Số tiền</dt>
               <dd className="text-right text-lg font-bold text-blue-900">{formatVnd(t.total)}</dd>
               <dt className="text-slate-500">Nội dung</dt>
-              <dd className="text-right font-mono text-lg font-bold text-blue-900">{t.txn_id}</dd>
+              <dd className="text-right font-mono text-lg font-bold text-blue-900">{content}</dd>
             </dl>
             <p className="mt-3 rounded-xl bg-amber-50 p-2 text-xs text-amber-900">
-              Chuyển đúng số tiền và nội dung. Trang tự cập nhật khi ngân hàng báo tiền về. Tiền về trễ hoặc chuyển sai: gọi admin để xác nhận tay.
+              Chuyển đúng số tiền; nội dung gõ tay chỉ cần có mã {t.txn_id}. Trang tự cập nhật khi ngân hàng báo tiền về. Tiền về trễ hoặc chuyển sai: gọi admin để xác nhận tay.
             </p>
           </>
         ) : (
