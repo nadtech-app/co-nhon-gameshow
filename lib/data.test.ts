@@ -143,6 +143,16 @@ describe("đóng phiên khẩn cấp + tạm khoá đại lý", () => {
     const afternoon = new Date("2026-12-10T09:00:00Z"); // 16:00 giờ VN
     expect((await agentSession({ paused: 0 }, afternoon)).open?.slot).toBe("C");
     await run("UPDATE settings SET value = '0' WHERE key = 'sessions_closed'");
+  });
+  test("admin đóng sáng + chỉnh giờ chiều riêng (chồng giờ sáng): đại lý ghi cược theo giờ chiều mới", async () => {
+    await run("UPDATE settings SET value = '2026-12-11_S' WHERE key = 'sessions_closed'");
+    await run("INSERT INTO session_overrides (date, slot, start, end) VALUES ('2026-12-11', 'C', '12:00', '17:00')");
+    const at = (hhmm: string) => new Date(`2026-12-11T${hhmm}:00+07:00`);
+    expect((await agentSession({ paused: 0 }, at("11:00"))).blocked).toMatch("đóng phiên");
+    expect((await agentSession({ paused: 0 }, at("12:00"))).open?.key).toBe("2026-12-11_C");
+    expect((await agentSession({ paused: 0 }, at("16:59"))).open?.key).toBe("2026-12-11_C");
+    expect((await agentSession({ paused: 0 }, at("17:00"))).open).toBeNull();
+    await run("UPDATE settings SET value = '0' WHERE key = 'sessions_closed'");
     expect((await agentSession({ paused: 0 }, inHours)).open).not.toBeNull();
   });
 });
