@@ -1,6 +1,10 @@
 # PROGRESS — Nhật ký bàn giao giữa các phiên
 > Cuối mỗi phiên thêm 1 mục lên ĐẦU. Phiên mới đọc mục trên cùng để làm tiếp.
 
+## 2026-12-07 (lần 12) — Gán câu thai cho đợt sắp tới ở Tổng quan
+- **Đã làm:** thẻ đợt "Chưa diễn ra" ở `/admin` vẫn khoá/blur, nhưng ô chọn câu thai nằm ngoài lớp khoá → hết phiên/đóng phiên là gán ngay câu thai cho đợt sau được.
+- **Chưa kiểm:** chưa mở trình duyệt; lint + build + test qua.
+
 ## 2026-12-07 (lần 11) — Admin xem lại mật khẩu đại lý
 - **Đã làm:** [ADR 0008](adr/0008-admin-xem-lai-mat-khau.md): cột `users.password_enc` (migration 0006), mật khẩu đại lý mã hoá AES-256-GCM (khoá từ `SESSION_SECRET`); trang chi tiết đại lý hiện username + mật khẩu. Đại lý cũ hiện "chưa lưu" → bấm Tạo lại mật khẩu. Kèm: danh sách tịch ở chi tiết đại lý hiện các con.
 - **Bước tiếp:** chạy `npm run db:migrate` (0006) trên D1 **trước** khi deploy.

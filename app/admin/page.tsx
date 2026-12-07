@@ -181,138 +181,166 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
                 const draw = draws.find((d) => d.session_key === s.key);
                 const pending = stat(s.key, "pending");
                 const confirmed = stat(s.key, "confirmed");
-                return (
-                  <div key={s.key} className="relative">
-                    <div
-                      inert={upcoming}
-                      className={
-                        upcoming
-                          ? "pointer-events-none select-none opacity-60 blur-[2px]"
-                          : undefined
+                const cauThai = (
+                  <div className="mt-3">
+                    <p className="mb-1 text-sm font-semibold text-slate-700">
+                      Câu thai
+                    </p>
+                    <CauThaiForm
+                      sessionKey={s.key}
+                      back="/admin"
+                      value={
+                        assigns.find((a) => a.session_key === s.key)?.cau_id
                       }
-                    >
-                      <Card>
-                        <Title
-                          icon={s.slot === "S" ? "fa-sun" : "fa-cloud-sun"}
-                        >
-                          Đợt {s.slot === "S" ? "sáng" : "chiều"} {s.start}–
-                          {s.end}
-                        </Title>
-                        <p className="mb-2 text-sm">
-                          {open?.key === s.key ? (
-                            <span className="font-semibold text-green-700">
-                              Đang mở
-                            </span>
-                          ) : isSessionClosed(s.key, now, overrides, closed) ? (
-                            <span className="text-slate-500">Đã đóng</span>
-                          ) : (
-                            <span className="text-slate-500">Chưa mở</span>
-                          )}
-                        </p>
-                        <dl className="grid grid-cols-2 gap-y-1 text-sm">
-                          <dt className="text-slate-500">Tịch chờ duyệt</dt>
-                          <dd className="text-right">
-                            {pending?.n ?? 0} · {formatVnd(pending?.total ?? 0)}
-                          </dd>
-                          <dt className="text-slate-500">Tịch đã xác nhận</dt>
-                          <dd className="text-right font-semibold">
-                            {confirmed?.n ?? 0} ·{" "}
-                            {formatVnd(confirmed?.total ?? 0)}
-                          </dd>
-                        </dl>
-                        <div className="mt-3">
-                          <p className="mb-1 text-sm font-semibold text-slate-700">
-                            Câu thai
-                          </p>
-                          <CauThaiForm
-                            sessionKey={s.key}
-                            back="/admin"
-                            value={
-                              assigns.find((a) => a.session_key === s.key)
-                                ?.cau_id
-                            }
-                            cau={cau}
-                          />
-                        </div>
-                        <div
-                          className={`mt-3 rounded-xl p-3 ${draw ? "bg-green-50" : "bg-slate-50"}`}
-                        >
-                          <p
-                            className={`mb-2 ${draw ? "text-lg font-bold text-green-800" : "text-sm font-semibold text-slate-700"}`}
+                      cau={cau}
+                    />
+                  </div>
+                );
+                return (
+                  <div key={s.key}>
+                    <div className="relative">
+                      <div
+                        inert={upcoming}
+                        className={
+                          upcoming
+                            ? "pointer-events-none select-none opacity-60 blur-[2px]"
+                            : undefined
+                        }
+                      >
+                        <Card>
+                          <Title
+                            icon={s.slot === "S" ? "fa-sun" : "fa-cloud-sun"}
                           >
-                            {draw
-                              ? `Con trúng: ${animalLabel(draw.animal)}`
-                              : "Chọn con trúng"}
+                            Đợt {s.slot === "S" ? "sáng" : "chiều"} {s.start}–
+                            {s.end}
+                          </Title>
+                          <p className="mb-2 text-sm">
+                            {open?.key === s.key ? (
+                              <span className="font-semibold text-green-700">
+                                Đang mở
+                              </span>
+                            ) : isSessionClosed(
+                                s.key,
+                                now,
+                                overrides,
+                                closed,
+                              ) ? (
+                              <span className="text-slate-500">Đã đóng</span>
+                            ) : (
+                              <span className="text-slate-500">Chưa mở</span>
+                            )}
                           </p>
-                          <AnnounceForm
-                            sessionKey={s.key}
-                            back="/admin"
-                            drawn={draw?.animal}
-                            closed={isSessionClosed(s.key, now, overrides, closed)}
-                          />
-                        </div>
-                        {s.slot === "C" && (
+                          <dl className="grid grid-cols-2 gap-y-1 text-sm">
+                            <dt className="text-slate-500">Tịch chờ duyệt</dt>
+                            <dd className="text-right">
+                              {pending?.n ?? 0} ·{" "}
+                              {formatVnd(pending?.total ?? 0)}
+                            </dd>
+                            <dt className="text-slate-500">Tịch đã xác nhận</dt>
+                            <dd className="text-right font-semibold">
+                              {confirmed?.n ?? 0} ·{" "}
+                              {formatVnd(confirmed?.total ?? 0)}
+                            </dd>
+                          </dl>
+                          {!upcoming && cauThai}
                           <div
-                            className={`mt-2 space-y-2 rounded-xl p-3 ${lotoDrawn ? "bg-amber-50" : "bg-slate-50"}`}
+                            className={`mt-3 rounded-xl p-3 ${draw ? "bg-green-50" : "bg-slate-50"}`}
                           >
-                            <p className="text-sm font-semibold text-slate-700">
-                              Loto trong ngày
+                            <p
+                              className={`mb-2 ${draw ? "text-lg font-bold text-green-800" : "text-sm font-semibold text-slate-700"}`}
+                            >
+                              {draw
+                                ? `Con trúng: ${animalLabel(draw.animal)}`
+                                : "Chọn con trúng"}
                             </p>
-                            <LotoDrawForm
-                              date={date}
+                            <AnnounceForm
+                              sessionKey={s.key}
                               back="/admin"
-                              drawn={lotoDrawn}
-                              closed={isSessionClosed(s.key, now, overrides, closed)}
-                              hasCodes={
-                                (lotoCount.find((l) => l.date === date)?.n ??
-                                  0) > 0
-                              }
-                            />
-                            <LotoWinners
-                              winners={lotoWins.filter((w) => w.date === date)}
-                              agents={agents}
-                              back="/admin"
-                              drawn={lotoDrawn}
+                              drawn={draw?.animal}
+                              closed={isSessionClosed(
+                                s.key,
+                                now,
+                                overrides,
+                                closed,
+                              )}
                             />
                           </div>
-                        )}
-                        <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-sm">
-                          <Link
-                            href={`/admin/tich?date=${s.date}&slot=${s.slot}`}
-                            className="text-blue-800 underline"
-                          >
-                            Xem tịch
-                          </Link>
-                          <Link
-                            href={`/admin/ket-qua?date=${s.date}`}
-                            className="text-blue-800 underline"
-                          >
-                            Công bố
-                          </Link>
-                          <Link
-                            href={`/admin/loto?date=${s.date}`}
-                            className="text-blue-800 underline"
-                          >
-                            Loto
-                          </Link>
-                          <Link
-                            href={`/admin/chi-tra?date=${s.date}&slot=${s.slot}`}
-                            className="text-blue-800 underline"
-                          >
-                            Chi trả
-                          </Link>
+                          {s.slot === "C" && (
+                            <div
+                              className={`mt-2 space-y-2 rounded-xl p-3 ${lotoDrawn ? "bg-amber-50" : "bg-slate-50"}`}
+                            >
+                              <p className="text-sm font-semibold text-slate-700">
+                                Loto trong ngày
+                              </p>
+                              <LotoDrawForm
+                                date={date}
+                                back="/admin"
+                                drawn={lotoDrawn}
+                                closed={isSessionClosed(
+                                  s.key,
+                                  now,
+                                  overrides,
+                                  closed,
+                                )}
+                                hasCodes={
+                                  (lotoCount.find((l) => l.date === date)?.n ??
+                                    0) > 0
+                                }
+                              />
+                              <LotoWinners
+                                winners={lotoWins.filter(
+                                  (w) => w.date === date,
+                                )}
+                                agents={agents}
+                                back="/admin"
+                                drawn={lotoDrawn}
+                              />
+                            </div>
+                          )}
+                          <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-sm">
+                            <Link
+                              href={`/admin/tich?date=${s.date}&slot=${s.slot}`}
+                              className="text-blue-800 underline"
+                            >
+                              Xem tịch
+                            </Link>
+                            <Link
+                              href={`/admin/ket-qua?date=${s.date}`}
+                              className="text-blue-800 underline"
+                            >
+                              Công bố
+                            </Link>
+                            <Link
+                              href={`/admin/loto?date=${s.date}`}
+                              className="text-blue-800 underline"
+                            >
+                              Loto
+                            </Link>
+                            <Link
+                              href={`/admin/chi-tra?date=${s.date}&slot=${s.slot}`}
+                              className="text-blue-800 underline"
+                            >
+                              Chi trả
+                            </Link>
+                          </div>
+                        </Card>
+                      </div>
+                      {upcoming && (
+                        <div className="absolute inset-0 flex items-center justify-center rounded-2xl bg-white/30 backdrop-blur-[1px]">
+                          <span className="rounded-full bg-slate-800 px-3 py-1 text-sm font-semibold text-white">
+                            <i
+                              className="fa-solid fa-lock mr-1"
+                              aria-hidden="true"
+                            />
+                            Chưa diễn ra · mở {s.start}
+                          </span>
                         </div>
-                      </Card>
+                      )}
                     </div>
+                    {/* Đợt chưa diễn ra vẫn phải gán trước câu thai được (ngoài lớp khoá). */}
                     {upcoming && (
-                      <div className="absolute inset-0 flex items-center justify-center rounded-2xl bg-white/30 backdrop-blur-[1px]">
-                        <span className="rounded-full bg-slate-800 px-3 py-1 text-sm font-semibold text-white">
-                          <i
-                            className="fa-solid fa-lock mr-1"
-                            aria-hidden="true"
-                          />
-                          Chưa diễn ra · mở {s.start}
-                        </span>
+                      <div className="-mt-1 rounded-b-2xl bg-white px-4 pb-3 ring-1 ring-slate-200">
+                        {cauThai}
                       </div>
                     )}
                   </div>
@@ -339,7 +367,9 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
                     aria-hidden="true"
                   />
                   {t.content}
-                  {t.note && <span className="block text-xs text-red-700">{t.note}</span>}
+                  {t.note && (
+                    <span className="block text-xs text-red-700">{t.note}</span>
+                  )}
                   <span className="block text-xs text-slate-500">
                     {t.created_at} UTC
                   </span>
