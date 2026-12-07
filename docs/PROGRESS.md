@@ -1,0 +1,51 @@
+# PROGRESS — Nhật ký bàn giao giữa các phiên
+> Cuối mỗi phiên thêm 1 mục lên ĐẦU. Phiên mới đọc mục trên cùng để làm tiếp.
+
+## 2026-12-07 (lần 2) — Firestore log + FCM + deploy
+- **Đã làm:** ADR 0006. Firebase project `co-nhon-gameshow` (Firestore asia-southeast1, FCM, service account key trong `.env.local` + Vercel env). Log bán cược/xoá cược/sửa mã → `agent_logs` (`lib/firestore.ts`), trang `/admin/nhat-ky` (SSE + onSnapshot). FCM: `lib/push.ts`, `components/push-register.tsx` (xin quyền lúc bấm Đăng nhập, vào app tự lưu token vào Firestore, đăng xuất xoá token; nút chuông ở header), `public/firebase-messaging-sw.js`; nộp tịch → admin, đã chi → đại lý. API key chỉ cho `conhon-gameshow.vercel.app` + localhost. Deploy production, alias `conhon-gameshow.vercel.app` (`conhon.vercel.app` đã bị người khác dùng).
+- **Kết quả:** lint + build + 27 test qua; thử thật: ghi Firestore → onSnapshot nhận; server gọi FCM thành công (token giả bị từ chối đúng mã lỗi).
+- **Cập nhật:** đã có `CLOUDFLARE_API_TOKEN` (Vercel + `.env.local` → **chạy local giờ ghi thẳng D1 production**). Admin đã tạo trên D1. Production `conhon-gameshow.vercel.app` công khai (tên miền production không bị Deployment Protection). Đã test thật trên production: đăng nhập, tạo đại lý `TEST01` + sinh tài khoản, ghi cược/sửa mã/xoá cược → Nhật ký realtime; token FCM admin tự lưu khi đăng nhập; gửi FCM tới admin thành công. `npm run push-test`: liệt kê token + bắn thông báo thử.
+- **Đang dở:** xác nhận thông báo hiện trên máy đại lý; xoá đại lý thử `TEST01` + dữ liệu thử sau khi test xong.
+- **Bước tiếp theo:** có token → thêm env → `vercel deploy --prod` → `npm run create-admin -- admin@gmail.com <mk>` → tắt Deployment Protection (Settings → Deployment Protection) → bấm chuông bật thông báo ở cả admin và đại lý → nộp tịch / đánh dấu đã chi để kiểm 2 chiều.
+
+## 2026-12-07 — Tài khoản admin + sinh tài khoản đại lý
+- **Đã làm:** Tạo admin `admin@gmail.com` trên SQLite local (`npm run create-admin`, mật khẩu do chủ dự án cung cấp). Form tạo đại lý bỏ username/password; trang chi tiết đại lý có nút "Tạo tài khoản đăng nhập" (username = mã đại lý viết thường, mật khẩu 8 ký tự ngẫu nhiên, hiện 1 lần; bấm lại = đặt lại). Đại lý chưa có tài khoản lưu username tạm `_…` + hash rỗng. SPEC đã cập nhật.
+- **Bước tiếp theo:** khi có token D1 (T23) chạy lại `npm run create-admin -- admin@gmail.com <mật khẩu>` để tạo admin trên D1. Nên đổi sang mật khẩu mạnh trước khi chạy thật.
+
+## 2026-12-05 (lần 7) — T02–T21
+- **Đã làm:** Toàn bộ app: đăng nhập + proxy, đại lý (ghi cược + mã loto, nộp tịch + QR VietQR, lịch sử, hồ sơ), admin (tổng quan, tịch + xác nhận tay, kết quả + câu thai, chi trả + trang in PDF, hoa hồng cuối mùa, loto, báo cáo + Excel, đại lý, câu thai, cài đặt), webhook ngân hàng chung, route ảnh có kiểm quyền. DB: SQL thuần, `lib/db.ts` tự chọn D1 REST (có token) hoặc SQLite local; migration `migrations/0001_init.sql` đã apply lên D1 thật. R2 dùng key của nad-company-1 (đã thử ghi/đọc bucket mới).
+- **Kết quả:** lint + build + 25 test qua. Chạy thử local qua form thật: đăng nhập, nộp tịch → webhook xác nhận (sai tiền/trùng bị bỏ qua) → công bố con 1 → chi 280.000đ → webhook tiền ra → "đã chi"; ghi cược 250K → 2 mã loto.
+- **Đang dở:** T23 deploy — chờ `CLOUDFLARE_API_TOKEN`.
+- **Bước tiếp theo:** có token → `vercel env add CLOUDFLARE_API_TOKEN` (production) + thêm vào `.env.local` → `vercel deploy --prod` → `npm run create-admin -- <user> <pass>` (ghi lên D1 vì `.env.local` có token). Sau đó T22 (VietinBank).
+- **Lưu ý:** Local dev: `npm run dev` dùng SQLite `.data/dev.sqlite` khi `.env.local` chưa có token; có token thì dev ghi thẳng lên D1 production — cẩn thận. Tạo admin: `npm run create-admin -- <user> <pass>`. Migrate D1: `npm run db:migrate`.
+
+## 2026-12-05 (lần 6) — T01
+- **Đã làm:** T01. Khởi tạo Next.js 16.5 (App Router, TS, Tailwind 4, ESLint), font Be Vietnam Pro, Font Awesome 6 từ CDN, `suppressHydrationWarning` trên html/body, vitest + test mẫu (`lib/money.test.ts`). `CLAUDE.md` nạp `@AGENTS.md` (luật Next.js 16, đọc docs trong `node_modules/next/dist/docs/`). `.gitignore` cho phép commit `.env.example`.
+- **Kết quả:** `npm run lint && npm run build && npm test` qua.
+- **Đang dở:** —
+- **Bước tiếp theo:** `/feature` → T02 (token D1 cho Vercel + key R2 + `.env.local`/`.env.example`).
+- **Lưu ý:** Repo chưa `git init`. Khi thêm import alias `@/` vào code có test thì cần `vitest.config.ts` để resolve alias.
+
+## 2026-12-05 (lần 5)
+- **Đã làm:** Chốt chi tiết hoa hồng, lợi nhuận, mùa gameshow, mã loto (ADR 0005); thêm T21a (chi hoa hồng cuối mùa); cập nhật T08, T11b, T17b, T20b, T21.
+- **Bước tiếp theo:** `/feature` → T01.
+- **Lưu ý:** Mã loto vượt quota được cắt ngay trước khi xổ, không cắt sau mỗi lần xác nhận tịch (lý do ghi trong ADR 0005).
+- **Chốt thêm:** ngưỡng hoa hồng làm tròn lên nghìn; số tiền QR/PDF/webhook = số đã lưu; chi HH cuối mùa dùng chung cơ chế chi trả. Không còn câu hỏi chặn task (trừ T22 chờ VietinBank).
+
+## 2026-12-05 (lần 4)
+- **Đã làm:** Thêm tính năng mã dự thưởng loto (ADR 0004), task T11b + T20b.
+- **Bước tiếp theo:** chủ dự án trả lời Câu hỏi mở 2–11; `/feature` → T01 làm được ngay.
+
+## 2026-12-05 (lần 3)
+- **Đã làm:** Thêm quy tắc hoa hồng (ADR 0003), task T17b, cập nhật T21.
+- **Bước tiếp theo:** chủ dự án trả lời Câu hỏi mở 2–5 (hoa hồng) trong SPEC; `/feature` → T01 làm được ngay.
+
+## 2026-12-05 (lần 2)
+- **Đã làm:** Cập nhật SPEC theo câu trả lời của chủ dự án; thêm ADR 0001 (Vercel + D1 + R2), ADR 0002 (mô hình tịch); khảo sát ngân hàng vào `docs/ngan-hang.md`; thêm yêu cầu báo cáo doanh thu/lợi nhuận; viết lại TASKS (T01–T23).
+- **Đang dở:** —
+- **Bước tiếp theo:** `/feature` → T01, rồi phần còn lại của T02 (token + env).
+- **Hạ tầng đã tạo:** wrangler đã đăng nhập; D1 `co-nhon-gameshow` (id `d4aef257-fa34-4537-9f04-fabe898bac96`, APAC); R2 bucket `co-nhon-gameshow` (APAC). Chốt: VietinBank (tạm), báo cáo lọc khoảng ngày + buổi, xuất Excel.
+- **Lưu ý:** env nad-company-1 chỉ có key S3 của R2 (`R2_*`), không có Cloudflare API token. Vercel gọi D1 phải qua REST API, nên cần token có quyền D1.
+
+## 2026-12-05
+- **Đã làm:** Khởi tạo quy trình từ prompt gốc (repo trống). Lưu ảnh mẫu tịch vào `docs/assets/mau-tich.jpg`.

@@ -1,0 +1,124 @@
+// Chạy trên SQLite in-memory với đúng file migration của D1.
+import { beforeAll, describe, expect, test } from "vitest";
+import {
+  createLotoCodes,
+  drawLoto,
+  extractCodes,
+  generateCommissionPayouts,
+  generateWinPayouts,
+  processBankTxn,
+  reserveTxnCode,
+  type Payout,
+} from "./data";
+import { all, first, run } from "./db";
+import { randomLotoNumbers } from "./loto";
+
+let agentId = 0;
+let adminId = 0;
+
+async function addTich(session: string, lines: Record<number, number>, txn: string, status = "pending") {
+  const total = Object.values(lines).reduce((a, b) => a + b, 0);
+  await run("INSERT INTO tiches (agent_id, session_key, txn_id, total, lines, photo_key, status) VALUES (?, ?, ?, ?, ?, 'x', ?)", [
+    agentId,
+    session,
+    txn,
+    total,
+    JSON.stringify(lines),
+    status,
+  ]);
+}
+
+const bank = (ref: string, direction: "in" | "out", amount: number, content: string) =>
+  processBankTxn({ provider: "test", ref, direction, amount, content, raw: "{}" });
+
+beforeAll(async () => {
+  adminId = (await run("INSERT INTO users (username, password_hash, role, name) VALUES ('admin', 'x', 'admin', 'Admin')")).lastRowId;
+  agentId = (await run("INSERT INTO users (username, password_hash, role, agent_code, name) VALUES ('a001', 'x', 'agent', 'A001', 'Đại lý A')")).lastRowId;
+});
+
+describe("mã giao dịch", () => {
+  test("6 số và không trùng", async () => {
+    const codes = new Set<string>();
+    for (let i = 0; i < 300; i++) codes.add(await reserveTxnCode("tich"));
+    expect(codes.size).toBe(300);
+    for (const c of codes) expect(c).toMatch(/^\d{6}$/);
+  });
+
+  test("tách mã 6 số trong nội dung chuyển khoản", () => {
+    expect(extractCodes("MBVCB.123 CT 482913 FT2412345678")).toEqual(["482913"]);
+    expect(extractCodes("1234567")).toEqual([]);
+  });
+});
+
+describe("webhook tiền vào → xác nhận tịch", () => {
+  test("khớp đúng tiền + mã thì xác nhận, gửi trùng thì bỏ qua", async () => {
+    await addTich("2027-01-01_S", { 1: 10_000, 2: 90_000 }, "111111");
+    expect((await bank("r1", "in", 100_000, "CK 111111")).status).toBe("matched");
+    expect((await first<{ status: string }>("SELECT status FROM tiches WHERE txn_id = '111111'"))?.status).toBe("confirmed");
+    expect((await bank("r1", "in", 100_000, "CK 111111")).status).toBe("duplicate");
+  });
+
+  test("sai số tiền thì không xác nhận", async () => {
+    await addTich("2027-01-01_S", { 3: 50_000 }, "222222");
+    expect((await bank("r2", "in", 49_000, "222222")).status).toBe("unmatched");
+    expect((await first<{ status: string }>("SELECT status FROM tiches WHERE txn_id = '222222'"))?.status).toBe("pending");
+  });
+});
+
+describe("kết toán + webhook tiền ra", () => {
+  test("kịch bản A001: con 1 trúng → chi 280.000đ, webhook tiền ra → đã chi", async () => {
+    await run("INSERT INTO draws (session_key, animal, announced_by) VALUES ('2027-01-01_S', 1, ?)", [adminId]);
+    await generateWinPayouts("2027-01-01_S");
+    const p = await first<Payout>("SELECT * FROM payouts WHERE kind = 'win' AND ref = '2027-01-01_S'");
+    expect(p?.amount).toBe(280_000); // tịch 222222 chưa xác nhận nên không tính
+    expect((await bank("o1", "out", 280_000, `TRA THUONG ${p!.txn_id}`)).status).toBe("matched");
+    expect((await first<Payout>("SELECT * FROM payouts WHERE id = ?", [p!.id]))?.status).toBe("paid");
+  });
+
+  test("chạy lại kết toán không tạo khoản trùng và không sửa khoản đã chi", async () => {
+    await generateWinPayouts("2027-01-01_S");
+    const rows = await all<Payout>("SELECT * FROM payouts WHERE kind = 'win'");
+    expect(rows).toHaveLength(1);
+    expect(rows[0].status).toBe("paid");
+  });
+
+  test("hoa hồng cuối mùa cộng dồn theo đợt", async () => {
+    const l: Record<number, number> = {};
+    for (let i = 1; i <= 20; i++) l[i] = 10_000;
+    await addTich("2027-01-02_C", l, "333333", "confirmed");
+    await generateCommissionPayouts("2027-01-01", "2027-01-10");
+    const p = await first<Payout>("SELECT * FROM payouts WHERE kind = 'commission'");
+    expect(p?.amount).toBe(20_000); // đợt 01_S chỉ có 2 con → 0; đợt 02_C 20 con → 20.000
+  });
+});
+
+describe("loto", () => {
+  test("bộ số: 5 số khác nhau 1–90 tăng dần", () => {
+    for (let i = 0; i < 200; i++) {
+      const n = randomLotoNumbers().split("-").map(Number);
+      expect(new Set(n).size).toBe(5);
+      expect([...n].sort((a, b) => a - b)).toEqual(n);
+      expect(Math.min(...n)).toBeGreaterThanOrEqual(1);
+      expect(Math.max(...n)).toBeLessThanOrEqual(90);
+    }
+  });
+
+  test("2,5 triệu tịch đã xác nhận + 30 mã → xổ huỷ 5 mã cuối, chọn 20", async () => {
+    const date = "2027-01-05";
+    const l: Record<number, number> = { 1: 2_500_000 };
+    await addTich(`${date}_S`, l, "444444", "confirmed");
+    const log = await run("INSERT INTO bet_logs (agent_id, session_key, player_name, player_phone, animal, amount) VALUES (?, ?, 'Khách', '090', 1, 3050000)", [
+      agentId,
+      `${date}_S`,
+    ]);
+    await createLotoCodes(log.lastRowId, agentId, date, 3_050_000, "Khách", "090");
+    expect((await all("SELECT id FROM loto_codes WHERE date = ?", [date])).length).toBe(30);
+
+    expect(await drawLoto(date, adminId)).toBe(20);
+    const rows = await all<{ id: number; status: string; drawn: number }>("SELECT id, status, drawn FROM loto_codes WHERE date = ? ORDER BY id", [date]);
+    expect(rows.filter((r) => r.status === "active")).toHaveLength(25);
+    expect(rows.slice(25).every((r) => r.status === "cancelled" && r.drawn === 0)).toBe(true);
+    expect(rows.filter((r) => r.drawn === 1)).toHaveLength(20);
+    await expect(drawLoto(date, adminId)).rejects.toThrow("đã xổ");
+  });
+});

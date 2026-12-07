@@ -1,0 +1,74 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { animalLabel } from "@/lib/animals";
+import { formatVnd } from "@/lib/money";
+import type { AgentEvent } from "@/lib/firestore";
+
+type Doc = { agent_code: string; agent_name: string; events?: (AgentEvent & { at: string })[] };
+
+const TYPE: Record<AgentEvent["type"], [string, string]> = {
+  bet: ["Bán cược", "bg-green-100 text-green-800"],
+  delete_bet: ["Xoá cược", "bg-red-100 text-red-800"],
+  edit_code: ["Sửa mã", "bg-amber-100 text-amber-800"],
+};
+
+/** Nghe SSE /admin/nhat-ky/stream. Lỗi chỉ hiện trạng thái, không ảnh hưởng trang khác. */
+export function LiveLog({ date }: { date: string }) {
+  const [docs, setDocs] = useState<Doc[]>([]);
+  const [status, setStatus] = useState<"connecting" | "live" | "error">("connecting");
+  const [msg, setMsg] = useState("");
+
+  useEffect(() => {
+    const es = new EventSource(`/admin/nhat-ky/stream?date=${date}`);
+    es.addEventListener("logs", (e) => {
+      setDocs(JSON.parse(e.data));
+      setStatus("live");
+    });
+    es.addEventListener("fail", (e) => {
+      setMsg(JSON.parse(e.data));
+      setStatus("error");
+    });
+    es.onerror = () => setStatus((s) => (s === "live" ? "connecting" : s)); // EventSource tự nối lại
+    return () => es.close();
+  }, [date]);
+
+  const rows = docs
+    .flatMap((d) => (d.events ?? []).map((e) => ({ ...e, agent: `${d.agent_code} · ${d.agent_name}` })))
+    .sort((a, b) => b.at.localeCompare(a.at));
+
+  return (
+    <>
+      <p className="mb-2 text-xs" role="status">
+        {status === "live" && <span className="text-green-700"><i className="fa-solid fa-circle mr-1 text-[8px]" aria-hidden="true" />Đang cập nhật trực tiếp</span>}
+        {status === "connecting" && <span className="text-slate-500"><i className="fa-solid fa-spinner fa-spin mr-1" aria-hidden="true" />Đang kết nối…</span>}
+        {status === "error" && <span className="text-red-700"><i className="fa-solid fa-triangle-exclamation mr-1" aria-hidden="true" />{msg}. Các chức năng khác vẫn dùng bình thường.</span>}
+      </p>
+      {rows.length ? (
+        <ul className="divide-y divide-slate-100 text-sm">
+          {rows.map((r) => (
+            <li key={`${r.agent}-${r.at}-${r.type}`} className="py-2">
+              <div className="flex items-center justify-between gap-2">
+                <span>
+                  <span className={`mr-1 rounded px-1.5 py-0.5 text-xs font-semibold ${TYPE[r.type][1]}`}>{TYPE[r.type][0]}</span>
+                  <b>{r.agent}</b>
+                </span>
+                <time className="text-xs text-slate-500">{new Date(r.at).toLocaleTimeString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}</time>
+              </div>
+              <p className="mt-1 text-slate-700">
+                {r.type === "edit_code"
+                  ? `Mã ${r.numbers} → ${r.player_name} (${r.player_phone})`
+                  : `${r.player_name}${r.type === "bet" ? ` (${r.player_phone})` : ""} · ${animalLabel(r.animal)} · ${formatVnd(r.amount)}`}
+              </p>
+              {r.type !== "edit_code" && r.codes.length > 0 && (
+                <p className={`mt-1 font-mono text-xs ${r.type === "delete_bet" ? "text-red-700 line-through" : "text-slate-500"}`}>{r.codes.join(" | ")}</p>
+              )}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        status !== "connecting" && <p className="py-6 text-center text-sm text-slate-500">Chưa có hoạt động</p>
+      )}
+    </>
+  );
+}

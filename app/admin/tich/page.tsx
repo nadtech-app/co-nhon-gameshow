@@ -1,0 +1,93 @@
+import { ConfirmButton } from "@/components/confirm-button";
+import { SessionPicker } from "@/components/session-picker";
+import { Badge, btnSm, Card, Empty, Flash, formatVnd, param, Title } from "@/components/ui";
+import { animalLabel } from "@/lib/animals";
+import { requireUser } from "@/lib/auth";
+import { agentsById, type Tich } from "@/lib/data";
+import { all } from "@/lib/db";
+import { parseLines } from "@/lib/settlement";
+import { sessionKey, sessionLabel, vnToday, type Slot } from "@/lib/time";
+import { confirmTich } from "../actions";
+
+export default async function AdminTichPage({ searchParams }: PageProps<"/admin/tich">) {
+  await requireUser("admin");
+  const date = (await param(searchParams, "date")) || vnToday();
+  const slot = ((await param(searchParams, "slot")) || "S") as Slot;
+  const status = (await param(searchParams, "status")) || "";
+  const key = sessionKey(date, slot);
+  const self = `/admin/tich?date=${date}&slot=${slot}&status=${status}`;
+
+  const tiches = await all<Tich>(`SELECT * FROM tiches WHERE session_key = ? ${status ? "AND status = ?" : ""} ORDER BY status DESC, id DESC`, status ? [key, status] : [key]);
+  const agents = await agentsById();
+  const sum = (s: string) => tiches.filter((t) => t.status === s).reduce((a, t) => a + t.total, 0);
+
+  return (
+    <Card>
+      <Title icon="fa-file-invoice-dollar">Tịch {sessionLabel(key)}</Title>
+      <Flash ok={await param(searchParams, "ok")} err={await param(searchParams, "err")} />
+      <SessionPicker date={date} slot={slot} />
+      <div className="mb-3 flex flex-wrap gap-2 text-sm">
+        {[
+          ["", "Tất cả"],
+          ["pending", "Chờ duyệt"],
+          ["confirmed", "Đã xác nhận"],
+        ].map(([v, t]) => (
+          <a key={v} href={`/admin/tich?date=${date}&slot=${slot}&status=${v}`} className={`rounded-full px-3 py-1 ${status === v ? "bg-blue-900 text-white" : "bg-slate-100"}`}>
+            {t}
+          </a>
+        ))}
+        <span className="ml-auto text-slate-600">
+          Đã xác nhận <b>{formatVnd(sum("confirmed"))}</b> · chờ {formatVnd(sum("pending"))}
+        </span>
+      </div>
+      {tiches.length ? (
+        <ul className="space-y-2">
+          {tiches.map((t) => {
+            const a = agents.get(t.agent_id);
+            const lines = Object.entries(parseLines(t.lines));
+            return (
+              <li key={t.id} className="rounded-xl p-3 ring-1 ring-slate-200">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-semibold">
+                    {a?.agent_code} · {a?.name}
+                  </span>
+                  <Badge status={t.status} />
+                </div>
+                <p className="text-sm text-slate-600">
+                  Mã <span className="font-mono font-bold">{t.txn_id}</span> · <b>{formatVnd(t.total)}</b> · {lines.length} con · nộp {t.created_at} UTC
+                  {t.confirmed_by && ` · xác nhận bởi ${t.confirmed_by}`}
+                </p>
+                <details className="mt-1 text-sm">
+                  <summary className="cursor-pointer text-blue-800">Chi tiết & ảnh tịch</summary>
+                  <ul className="mt-2 grid grid-cols-2 gap-x-4 sm:grid-cols-3">
+                    {lines.map(([n, v]) => (
+                      <li key={n} className="flex justify-between border-b border-slate-100 py-0.5">
+                        <span>{animalLabel(Number(n))}</span>
+                        <span>{formatVnd(v)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <a href={`/api/files/${t.photo_key}`} target="_blank">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={`/api/files/${t.photo_key}`} alt="Ảnh tịch" loading="lazy" className="mt-2 max-h-96 rounded-lg" />
+                  </a>
+                </details>
+                {t.status === "pending" && (
+                  <form action={confirmTich} className="mt-2">
+                    <input type="hidden" name="id" value={t.id} />
+                    <input type="hidden" name="back" value={self} />
+                    <ConfirmButton message={`Xác nhận tay tịch ${t.txn_id} — ${formatVnd(t.total)}? Chỉ làm khi đã thấy tiền về.`} className={`${btnSm} bg-green-700 text-white`}>
+                      <i className="fa-solid fa-check" aria-hidden="true" /> Xác nhận tịch
+                    </ConfirmButton>
+                  </form>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <Empty>Không có tịch</Empty>
+      )}
+    </Card>
+  );
+}

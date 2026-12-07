@@ -1,0 +1,48 @@
+import { describe, expect, test } from "vitest";
+import { isCauThaiVisible, isSessionClosed, openSession, prevSessionKey, vnParts } from "./time";
+
+// Giờ VN → Date (UTC = VN − 7h)
+const vn = (date: string, hhmm: string) => new Date(`${date}T${hhmm}:00+07:00`);
+
+describe("khung giờ đợt", () => {
+  test("biên đợt sáng mặc định 08:30–13:30", () => {
+    expect(openSession(vn("2027-01-01", "08:29"), [])).toBeNull();
+    expect(openSession(vn("2027-01-01", "08:30"), [])?.key).toBe("2027-01-01_S");
+    expect(openSession(vn("2027-01-01", "13:29"), [])?.key).toBe("2027-01-01_S");
+    expect(openSession(vn("2027-01-01", "13:30"), [])).toBeNull();
+    expect(openSession(vn("2027-01-01", "14:59"), [])).toBeNull();
+    expect(openSession(vn("2027-01-01", "15:00"), [])?.key).toBe("2027-01-01_C");
+    expect(openSession(vn("2027-01-01", "20:00"), [])).toBeNull();
+  });
+
+  test("admin đổi mốc theo ngày chỉ ảnh hưởng ngày đó", () => {
+    const o = [{ date: "2027-01-02", slot: "S" as const, start: "09:00", end: "12:00" }];
+    expect(openSession(vn("2027-01-02", "08:45"), o)).toBeNull();
+    expect(openSession(vn("2027-01-02", "11:59"), o)?.key).toBe("2027-01-02_S");
+    expect(openSession(vn("2027-01-02", "12:00"), o)).toBeNull();
+    expect(openSession(vn("2027-01-01", "08:45"), o)?.key).toBe("2027-01-01_S");
+  });
+
+  test("ngày VN lệch UTC: 00:30 VN là ngày mới", () => {
+    expect(vnParts(vn("2027-01-02", "00:30")).date).toBe("2027-01-02");
+  });
+
+  test("đợt đã đóng", () => {
+    expect(isSessionClosed("2027-01-01_S", vn("2027-01-01", "13:29"), [])).toBe(false);
+    expect(isSessionClosed("2027-01-01_S", vn("2027-01-01", "13:31"), [])).toBe(true);
+    expect(isSessionClosed("2027-01-01_C", vn("2027-01-02", "08:00"), [])).toBe(true);
+  });
+});
+
+describe("câu thai", () => {
+  test("đợt trước của sáng là chiều hôm trước", () => {
+    expect(prevSessionKey("2027-01-02_S")).toBe("2027-01-01_C");
+    expect(prevSessionKey("2027-01-02_C")).toBe("2027-01-02_S");
+    expect(prevSessionKey("2027-03-01_S")).toBe("2027-02-28_C");
+  });
+
+  test("câu thai buổi chiều chỉ hiện sau khi sáng đã xổ", () => {
+    expect(isCauThaiVisible("2027-01-01_C", new Set())).toBe(false);
+    expect(isCauThaiVisible("2027-01-01_C", new Set(["2027-01-01_S"]))).toBe(true);
+  });
+});

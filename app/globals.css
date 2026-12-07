@@ -1,0 +1,10 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-be-vietnam);
+}
+
+body {
+  background: #f8fafc;
+  color: #0f172a;
+}

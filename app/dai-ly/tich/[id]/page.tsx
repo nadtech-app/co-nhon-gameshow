@@ -1,0 +1,79 @@
+import { notFound } from "next/navigation";
+import { AutoRefresh } from "@/components/auto-refresh";
+import { Badge, Card, formatVnd, Title } from "@/components/ui";
+import { animalLabel } from "@/lib/animals";
+import { requireUser } from "@/lib/auth";
+import { getSettings, type Tich } from "@/lib/data";
+import { first } from "@/lib/db";
+import { parseLines } from "@/lib/settlement";
+import { sessionLabel } from "@/lib/time";
+import { vietQrUrl } from "@/lib/vietqr";
+
+export default async function TichPage({ params }: PageProps<"/dai-ly/tich/[id]">) {
+  const u = await requireUser("agent");
+  const t = await first<Tich>("SELECT * FROM tiches WHERE id = ? AND agent_id = ?", [Number((await params).id), u.id]);
+  if (!t) notFound();
+  const s = await getSettings();
+  const lines = Object.entries(parseLines(t.lines));
+
+  return (
+    <>
+      {t.status === "pending" && <AutoRefresh seconds={8} />}
+      <Card>
+        <Title icon="fa-qrcode">Chuyển tiền tịch</Title>
+        <div className="mb-3 flex items-center justify-between text-sm">
+          <span>{sessionLabel(t.session_key)}</span>
+          <Badge status={t.status} />
+        </div>
+        {t.status === "pending" && s.admin_bank_bin && s.admin_account_no ? (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={vietQrUrl({ bin: s.admin_bank_bin, accountNo: s.admin_account_no, accountName: s.admin_account_name, amount: t.total, content: t.txn_id })}
+              alt={`QR chuyển ${formatVnd(t.total)} nội dung ${t.txn_id}`}
+              className="mx-auto w-full max-w-xs rounded-xl ring-1 ring-slate-200"
+            />
+            <dl className="mt-3 grid grid-cols-2 gap-y-1 text-sm">
+              <dt className="text-slate-500">Ngân hàng</dt>
+              <dd className="text-right font-medium">{s.admin_bank_name}</dd>
+              <dt className="text-slate-500">Số TK</dt>
+              <dd className="text-right font-mono font-medium">{s.admin_account_no}</dd>
+              <dt className="text-slate-500">Chủ TK</dt>
+              <dd className="text-right font-medium">{s.admin_account_name}</dd>
+              <dt className="text-slate-500">Số tiền</dt>
+              <dd className="text-right text-lg font-bold text-blue-900">{formatVnd(t.total)}</dd>
+              <dt className="text-slate-500">Nội dung</dt>
+              <dd className="text-right font-mono text-lg font-bold text-blue-900">{t.txn_id}</dd>
+            </dl>
+            <p className="mt-3 rounded-xl bg-amber-50 p-2 text-xs text-amber-900">
+              Chuyển đúng số tiền và nội dung. Trang tự cập nhật khi ngân hàng báo tiền về. Tiền về trễ hoặc chuyển sai: gọi admin để xác nhận tay.
+            </p>
+          </>
+        ) : (
+          <p className="rounded-xl bg-green-50 p-3 text-sm text-green-800">
+            <i className="fa-solid fa-circle-check mr-1" aria-hidden="true" />
+            Tịch {t.txn_id} — {formatVnd(t.total)} đã được xác nhận.
+          </p>
+        )}
+      </Card>
+
+      <Card>
+        <Title icon="fa-list">Chi tiết tịch</Title>
+        <ul className="divide-y divide-slate-100 text-sm">
+          {lines.map(([n, a]) => (
+            <li key={n} className="flex justify-between py-1.5">
+              <span>{animalLabel(Number(n))}</span>
+              <span className="font-medium">{formatVnd(a)}</span>
+            </li>
+          ))}
+          <li className="flex justify-between py-2 font-bold">
+            <span>Tổng ({lines.length} con)</span>
+            <span>{formatVnd(t.total)}</span>
+          </li>
+        </ul>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={`/api/files/${t.photo_key}`} alt="Ảnh tờ tịch" className="mt-3 w-full rounded-xl" />
+      </Card>
+    </>
+  );
+}

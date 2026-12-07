@@ -1,0 +1,81 @@
+import { NavLink } from "@/components/nav-link";
+import { PushRegister } from "@/components/push-register";
+import { requireUser } from "@/lib/auth";
+import { overridesAround } from "@/lib/data";
+import { openSession, SLOT_LABEL, vnToday } from "@/lib/time";
+import { logout } from "../login/actions";
+
+export default async function AgentLayout({
+  children,
+}: LayoutProps<"/dai-ly">) {
+  const u = await requireUser("agent");
+  const now = new Date();
+  const open = openSession(now, await overridesAround(vnToday(now)));
+  return (
+    <div className="mx-auto flex w-full max-w-lg flex-1 flex-col pb-20">
+      <header className="sticky top-0 z-10 bg-blue-900 px-4 py-3 text-white">
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="text-xs text-blue-200">{u.agent_code}</p>
+            <p className="font-semibold">{u.name}</p>
+          </div>
+          <div className="flex items-center">
+            <PushRegister />
+            <form action={logout}>
+              <button
+                className="rounded-lg p-2 text-blue-100"
+                aria-label="Đăng xuất"
+              >
+                <i
+                  className="fa-solid fa-right-from-bracket"
+                  aria-hidden="true"
+                />
+              </button>
+            </form>
+          </div>
+        </div>
+        <p
+          className={`mt-2 rounded-lg px-2 py-1 text-xs font-medium ${open ? "bg-green-500/20 text-green-100" : "bg-red-500/20 text-red-100"}`}
+        >
+          <i
+            className={`fa-solid ${open ? "fa-lock-open" : "fa-lock"} mr-1`}
+            aria-hidden="true"
+          />
+          {open
+            ? `Đang nhận cược đợt ${SLOT_LABEL[open.slot]} (${open.start}–${open.end})`
+            : "Ngoài giờ nhận cược — chỉ xem lịch sử, kết quả"}
+        </p>
+      </header>
+      <main className="flex-1 space-y-4 p-4">{children}</main>
+      <nav className="fixed inset-x-0 bottom-0 z-10 mx-auto flex max-w-lg border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)]">
+        <NavLink variant="bottom" href="/dai-ly" icon="fa-house" exact>
+          Trang chủ
+        </NavLink>
+        <NavLink
+          variant="bottom"
+          href="/dai-ly/ghi-cuoc"
+          icon="fa-pen-to-square"
+        >
+          Ghi cược
+        </NavLink>
+        <NavLink
+          variant="bottom"
+          href="/dai-ly/nop-tich"
+          icon="fa-file-invoice-dollar"
+        >
+          Nộp tịch
+        </NavLink>
+        <NavLink
+          variant="bottom"
+          href="/dai-ly/lich-su"
+          icon="fa-clock-rotate-left"
+        >
+          Lịch sử
+        </NavLink>
+        <NavLink variant="bottom" href="/dai-ly/ho-so" icon="fa-user">
+          Hồ sơ
+        </NavLink>
+      </nav>
+    </div>
+  );
+}

@@ -1,0 +1,263 @@
+import { randomInt } from "node:crypto";
+import { all, first, run } from "./db";
+import { notifyPayoutPaid } from "./push";
+import { idsOverQuota, LOTO_PICK, lotoCount, lotoQuota, pickRandom, randomLotoNumbers } from "./loto";
+import { commissionLines, linesTotal, parseLines, sumLines, winAmount, type Lines } from "./settlement";
+import { addDays, type Override } from "./time";
+
+export type User = {
+  id: number;
+  username: string;
+  role: "admin" | "agent";
+  agent_code: string | null;
+  name: string;
+  zalo: string | null;
+  phone: string | null;
+  email: string | null;
+  bank_bin: string | null;
+  bank_name: string | null;
+  account_no: string | null;
+  account_name: string | null;
+  address: string | null;
+  cccd_key: string | null;
+  active: number;
+};
+
+export type Tich = {
+  id: number;
+  agent_id: number;
+  session_key: string;
+  txn_id: string;
+  total: number;
+  lines: string;
+  photo_key: string;
+  status: "pending" | "confirmed";
+  confirmed_at: string | null;
+  confirmed_by: string | null;
+  created_at: string;
+};
+
+export type Payout = {
+  id: number;
+  kind: "win" | "commission";
+  ref: string;
+  agent_id: number;
+  amount: number;
+  detail: string;
+  txn_id: string;
+  status: "pending" | "paid";
+  paid_at: string | null;
+  paid_by: string | null;
+};
+
+export const USER_COLS =
+  "id, username, role, agent_code, name, zalo, phone, email, bank_bin, bank_name, account_no, account_name, address, cccd_key, active";
+
+// ---------- cài đặt ----------
+export type Settings = {
+  admin_bank_bin?: string;
+  admin_bank_name?: string;
+  admin_account_no?: string;
+  admin_account_name?: string;
+  season_start?: string;
+  season_end?: string;
+};
+
+export async function getSettings(): Promise<Settings> {
+  const rows = await all<{ key: string; value: string }>("SELECT key, value FROM settings");
+  return Object.fromEntries(rows.map((r) => [r.key, r.value]));
+}
+
+export async function setSetting(key: keyof Settings, value: string) {
+  await run("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value", [key, value]);
+}
+
+export async function getOverrides(dates: string[]): Promise<Override[]> {
+  if (!dates.length) return [];
+  return all<Override>(`SELECT date, slot, start, end FROM session_overrides WHERE date IN (${dates.map(() => "?").join(",")})`, dates);
+}
+
+/** Override quanh 1 ngày (hôm trước/hôm nay/hôm sau) — đủ cho mọi phép kiểm khung giờ. */
+export const overridesAround = (date: string) => getOverrides([addDays(date, -1), date, addDays(date, 1)]);
+
+// ---------- mã giao dịch 6 số ----------
+export async function reserveTxnCode(kind: "tich" | "payout"): Promise<string> {
+  for (let i = 0; i < 50; i++) {
+    const code = String(randomInt(100000, 1000000));
+    const r = await run("INSERT OR IGNORE INTO txn_codes (code, kind) VALUES (?, ?)", [code, kind]);
+    if (r.changes === 1) return code;
+  }
+  throw new Error("Không cấp được mã giao dịch, thử lại");
+}
+
+// ---------- khớp giao dịch ngân hàng ----------
+export type BankTxn = { provider: string; ref: string; direction: "in" | "out"; amount: number; content: string; raw: string };
+export type MatchResult = { status: "duplicate" | "matched" | "unmatched"; kind?: "tich" | "payout"; id?: number };
+
+/** Mọi dãy đúng 6 chữ số trong nội dung chuyển khoản (ngân hàng hay chèn thêm chữ). */
+export const extractCodes = (content: string) => [...new Set(content.match(/(?<!\d)\d{6}(?!\d)/g) ?? [])];
+
+export async function processBankTxn(t: BankTxn): Promise<MatchResult> {
+  await run("INSERT OR IGNORE INTO bank_txns (provider, ref, direction, amount, content, raw) VALUES (?, ?, ?, ?, ?, ?)", [
+    t.provider,
+    t.ref,
+    t.direction,
+    t.amount,
+    t.content,
+    t.raw,
+  ]);
+  const logged = await first<{ matched_kind: string | null }>("SELECT matched_kind FROM bank_txns WHERE provider = ? AND ref = ?", [
+    t.provider,
+    t.ref,
+  ]);
+  if (logged?.matched_kind) return { status: "duplicate" };
+
+  const kind = t.direction === "in" ? "tich" : "payout";
+  const sql =
+    kind === "tich"
+      ? "UPDATE tiches SET status = 'confirmed', confirmed_at = CURRENT_TIMESTAMP, confirmed_by = 'bank', bank_ref = ? WHERE txn_id = ? AND total = ? AND status = 'pending' RETURNING id"
+      : "UPDATE payouts SET status = 'paid', paid_at = CURRENT_TIMESTAMP, paid_by = 'bank', bank_ref = ? WHERE txn_id = ? AND amount = ? AND status = 'pending' RETURNING id";
+  for (const code of extractCodes(t.content)) {
+    const [hit] = await all<{ id: number }>(sql, [t.ref, code, t.amount]);
+    if (hit) {
+      await run("UPDATE bank_txns SET matched_kind = ?, matched_id = ? WHERE provider = ? AND ref = ?", [kind, hit.id, t.provider, t.ref]);
+      if (kind === "payout") notifyPayoutPaid(hit.id);
+      return { status: "matched", kind, id: hit.id };
+    }
+  }
+  return { status: "unmatched" };
+}
+
+// ---------- tịch ----------
+export async function confirmedTiches(where = "", params: (string | number)[] = []) {
+  return all<Tich>(`SELECT * FROM tiches WHERE status = 'confirmed' ${where} ORDER BY id`, params);
+}
+
+/** Tổng tịch đã xác nhận theo đại lý trong 1 đợt. */
+export async function agentSessionLines(sessionKey: string): Promise<Map<number, Lines>> {
+  const byAgent = new Map<number, Lines[]>();
+  for (const t of await confirmedTiches("AND session_key = ?", [sessionKey])) {
+    byAgent.set(t.agent_id, [...(byAgent.get(t.agent_id) ?? []), parseLines(t.lines)]);
+  }
+  return new Map([...byAgent].map(([id, list]) => [id, sumLines(list)]));
+}
+
+// ---------- chi trả ----------
+/**
+ * Tạo/cập nhật khoản chi trúng thưởng của 1 đợt. Chạy lại được (vd sau khi admin xác nhận tay tịch trễ):
+ * khoản đã chi giữ nguyên, khoản chưa chi cập nhật số tiền.
+ */
+export async function generateWinPayouts(sessionKey: string) {
+  const draw = await first<{ animal: number }>("SELECT animal FROM draws WHERE session_key = ?", [sessionKey]);
+  if (!draw) throw new Error("Đợt chưa công bố kết quả");
+  for (const [agentId, lines] of await agentSessionLines(sessionKey)) {
+    const amount = winAmount(lines, draw.animal);
+    if (amount <= 0) continue;
+    await upsertPayout("win", sessionKey, agentId, amount, { animal: draw.animal, bet: lines[draw.animal] ?? 0 });
+  }
+}
+
+async function upsertPayout(kind: Payout["kind"], ref: string, agentId: number, amount: number, detail: object) {
+  const existing = await first<Payout>("SELECT * FROM payouts WHERE kind = ? AND ref = ? AND agent_id = ?", [kind, ref, agentId]);
+  if (existing) {
+    await run("UPDATE payouts SET amount = ?, detail = ? WHERE id = ? AND status = 'pending'", [amount, JSON.stringify(detail), existing.id]);
+    return;
+  }
+  const txn = await reserveTxnCode("payout");
+  await run("INSERT OR IGNORE INTO payouts (kind, ref, agent_id, amount, detail, txn_id) VALUES (?, ?, ?, ?, ?, ?)", [
+    kind,
+    ref,
+    agentId,
+    amount,
+    JSON.stringify(detail),
+    txn,
+  ]);
+}
+
+export const seasonRef = (start: string, end: string) => `season:${start}_${end}`;
+
+/** Hoa hồng đại lý cả mùa: tính theo từng đợt rồi cộng dồn; chỉ chi sau khi mùa kết thúc. */
+export async function seasonCommissions(start: string, end: string): Promise<Map<number, number>> {
+  const tiches = await confirmedTiches("AND session_key >= ? AND session_key <= ?", [`${start}_`, `${end}_Z`]);
+  const groups = new Map<string, Lines[]>();
+  for (const t of tiches) {
+    const k = `${t.agent_id}|${t.session_key}`;
+    groups.set(k, [...(groups.get(k) ?? []), parseLines(t.lines)]);
+  }
+  const out = new Map<number, number>();
+  for (const [k, list] of groups) {
+    const agentId = Number(k.split("|")[0]);
+    out.set(agentId, (out.get(agentId) ?? 0) + linesTotal(commissionLines(sumLines(list))));
+  }
+  return out;
+}
+
+export async function generateCommissionPayouts(start: string, end: string) {
+  const ref = seasonRef(start, end);
+  for (const [agentId, amount] of await seasonCommissions(start, end)) {
+    if (amount > 0) await upsertPayout("commission", ref, agentId, amount, { start, end });
+  }
+}
+
+// ---------- loto ----------
+export async function isLotoDrawn(date: string) {
+  return !!(await first("SELECT 1 AS x FROM loto_draws WHERE date = ?", [date]));
+}
+
+/** Sinh mã loto cho 1 dòng ghi cược; trả về các bộ số đã sinh. */
+export async function createLotoCodes(betLogId: number, agentId: number, date: string, amount: number, name: string, phone: string) {
+  const codes: string[] = [];
+  for (let i = 0; i < lotoCount(amount); i++) {
+    for (let tries = 0; ; tries++) {
+      if (tries > 200) throw new Error("Hết bộ số loto trống trong ngày");
+      const numbers = randomLotoNumbers();
+      const r = await run(
+        "INSERT OR IGNORE INTO loto_codes (date, agent_id, bet_log_id, numbers, player_name, player_phone) VALUES (?, ?, ?, ?, ?, ?)",
+        [date, agentId, betLogId, numbers, name, phone],
+      );
+      if (r.changes === 1) {
+        codes.push(numbers);
+        break;
+      }
+    }
+  }
+  return codes;
+}
+
+export async function confirmedTotalOnDate(agentId: number, date: string) {
+  const r = await first<{ s: number | null }>(
+    "SELECT SUM(total) AS s FROM tiches WHERE agent_id = ? AND status = 'confirmed' AND session_key IN (?, ?)",
+    [agentId, `${date}_S`, `${date}_C`],
+  );
+  return r?.s ?? 0;
+}
+
+/**
+ * Xổ loto 1 lần/ngày: cắt mã vượt quota theo tịch đã xác nhận (huỷ mã tạo sau cùng),
+ * rồi random 20 mã hợp lệ.
+ * shortcut: các bước không nằm trong 1 transaction (D1 REST); nếu lỗi giữa chừng admin bấm "Xổ" lại sẽ báo đã xổ — khi đó sửa tay trong DB.
+ */
+export async function drawLoto(date: string, adminId: number) {
+  const claimed = await run("INSERT OR IGNORE INTO loto_draws (date, drawn_by) VALUES (?, ?)", [date, adminId]);
+  if (claimed.changes === 0) throw new Error("Ngày này đã xổ loto");
+
+  const agents = await all<{ agent_id: number }>("SELECT DISTINCT agent_id FROM loto_codes WHERE date = ? AND status = 'active'", [date]);
+  for (const { agent_id } of agents) {
+    const ids = (
+      await all<{ id: number }>("SELECT id FROM loto_codes WHERE date = ? AND agent_id = ? AND status = 'active' ORDER BY id", [date, agent_id])
+    ).map((r) => r.id);
+    const cancel = idsOverQuota(ids, lotoQuota(await confirmedTotalOnDate(agent_id, date)));
+    if (cancel.length) await run(`UPDATE loto_codes SET status = 'cancelled' WHERE id IN (${cancel.join(",")})`);
+  }
+
+  const active = (await all<{ id: number }>("SELECT id FROM loto_codes WHERE date = ? AND status = 'active'", [date])).map((r) => r.id);
+  const picked = pickRandom(active, LOTO_PICK);
+  if (picked.length) await run(`UPDATE loto_codes SET drawn = 1 WHERE id IN (${picked.join(",")})`);
+  return picked.length;
+}
+
+// ---------- đại lý ----------
+export async function agentsById(): Promise<Map<number, User>> {
+  const rows = await all<User>(`SELECT ${USER_COLS} FROM users WHERE role = 'agent' ORDER BY agent_code`);
+  return new Map(rows.map((r) => [r.id, r]));
+}

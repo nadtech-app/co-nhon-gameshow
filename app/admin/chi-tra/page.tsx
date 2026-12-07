@@ -1,0 +1,87 @@
+import Link from "next/link";
+import { ConfirmButton } from "@/components/confirm-button";
+import { SessionPicker } from "@/components/session-picker";
+import { Badge, btn, btnGhost, btnSm, Card, Empty, Flash, formatVnd, param, Title } from "@/components/ui";
+import { animalLabel } from "@/lib/animals";
+import { requireUser } from "@/lib/auth";
+import { agentsById, type Payout } from "@/lib/data";
+import { all, first } from "@/lib/db";
+import { sessionKey, sessionLabel, vnToday, type Slot } from "@/lib/time";
+import { markPayoutPaid, regenerateWinPayouts } from "../actions";
+
+export default async function ChiTraPage({ searchParams }: PageProps<"/admin/chi-tra">) {
+  await requireUser("admin");
+  const date = (await param(searchParams, "date")) || vnToday();
+  const slot = ((await param(searchParams, "slot")) || "S") as Slot;
+  const key = sessionKey(date, slot);
+  const self = `/admin/chi-tra?date=${date}&slot=${slot}`;
+
+  const draw = await first<{ animal: number }>("SELECT animal FROM draws WHERE session_key = ?", [key]);
+  const payouts = await all<Payout>("SELECT * FROM payouts WHERE kind = 'win' AND ref = ? ORDER BY status, amount DESC", [key]);
+  const agents = await agentsById();
+  const total = payouts.reduce((a, p) => a + p.amount, 0);
+  const paid = payouts.filter((p) => p.status === "paid").reduce((a, p) => a + p.amount, 0);
+
+  return (
+    <Card>
+      <Title icon="fa-money-bill-transfer">Chi trả trúng thưởng {sessionLabel(key)}</Title>
+      <Flash ok={await param(searchParams, "ok")} err={await param(searchParams, "err")} />
+      <SessionPicker date={date} slot={slot} />
+      {!draw ? (
+        <Empty>Đợt chưa công bố kết quả</Empty>
+      ) : (
+        <>
+          <p className="mb-3 text-sm">
+            Con trúng: <b>{animalLabel(draw.animal)}</b> (×{draw.animal === 5 ? 68 : 28}) · Tổng chi <b>{formatVnd(total)}</b> · đã chi {formatVnd(paid)}
+          </p>
+          <div className="mb-3 flex flex-wrap gap-2">
+            <Link href={`/admin/in?kind=win&ref=${key}`} target="_blank" className={btn}>
+              <i className="fa-solid fa-print" aria-hidden="true" /> In danh sách chi (PDF)
+            </Link>
+            <form action={regenerateWinPayouts}>
+              <input type="hidden" name="session_key" value={key} />
+              <input type="hidden" name="back" value={self} />
+              <button className={btnGhost}>
+                <i className="fa-solid fa-rotate" aria-hidden="true" /> Tính lại (sau khi xác nhận tay tịch trễ)
+              </button>
+            </form>
+          </div>
+          {payouts.length ? (
+            <ul className="divide-y divide-slate-100 text-sm">
+              {payouts.map((p) => {
+                const a = agents.get(p.agent_id);
+                const d = JSON.parse(p.detail) as { bet: number };
+                return (
+                  <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                    <span>
+                      <b>{a?.agent_code}</b> {a?.name}
+                      <span className="block text-xs text-slate-500">
+                        Đặt {formatVnd(d.bet)} · mã CK <span className="font-mono">{p.txn_id}</span>
+                        {!a?.account_no && <span className="text-red-700"> · chưa có STK</span>}
+                      </span>
+                    </span>
+                    <span className="flex items-center gap-2">
+                      <b>{formatVnd(p.amount)}</b>
+                      <Badge status={p.status === "paid" ? "paid" : "unpaid"} />
+                      {p.status === "pending" && (
+                        <form action={markPayoutPaid}>
+                          <input type="hidden" name="id" value={p.id} />
+                          <input type="hidden" name="back" value={self} />
+                          <ConfirmButton message={`Đánh dấu đã chi ${formatVnd(p.amount)} cho ${a?.agent_code}?`} className={`${btnSm} bg-slate-200`}>
+                            Đã chi
+                          </ConfirmButton>
+                        </form>
+                      )}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <Empty>Không đại lý nào trúng</Empty>
+          )}
+        </>
+      )}
+    </Card>
+  );
+}

@@ -1,0 +1,33 @@
+{
+  "name": "co-nhon-gameshow",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "test": "vitest run",
+    "create-admin": "node --env-file-if-exists=.env.local scripts/create-admin.ts",
+    "db:migrate": "npx -y wrangler@4 d1 migrations apply co-nhon-gameshow --remote",
+    "push-test": "PUSH_TEST=1 node --env-file=.env.local node_modules/.bin/vitest run scripts/push-test.test.ts --silent=false --reporter=verbose"
+  },
+  "dependencies": {
+    "aws4fetch": "^1.0.20",
+    "firebase-admin": "^13.10.0",
+    "next": "16.5.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^24.19.4",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.0",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5",
+    "vitest": "^4.1.12"
+  }
+}

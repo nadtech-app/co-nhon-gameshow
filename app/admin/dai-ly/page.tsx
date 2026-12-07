@@ -1,0 +1,63 @@
+import Link from "next/link";
+import { btn, Card, Empty, Flash, input, label, param, Title } from "@/components/ui";
+import { requireUser } from "@/lib/auth";
+import { agentsById } from "@/lib/data";
+import { createAgent } from "../actions";
+
+export default async function DaiLyPage({ searchParams }: PageProps<"/admin/dai-ly">) {
+  await requireUser("admin");
+  const agents = [...(await agentsById()).values()];
+  return (
+    <>
+      <Flash ok={await param(searchParams, "ok")} err={await param(searchParams, "err")} />
+      <Card>
+        <Title icon="fa-user-plus">Tạo đại lý</Title>
+        <form action={createAgent} className="grid gap-3 sm:grid-cols-2">
+          {[
+            ["agent_code", "Mã đại lý", "vd A001"],
+            ["name", "Tên đại lý", ""],
+            ["phone", "SĐT", ""],
+            ["address", "Địa chỉ", ""],
+          ].map(([name, text, ph]) => (
+            <div key={name}>
+              <label htmlFor={name} className={label}>
+                {text}
+              </label>
+              <input
+                id={name}
+                name={name}
+                placeholder={ph}
+                required={name === "agent_code" || name === "name"}
+                autoCapitalize="none"
+                className={input}
+              />
+            </div>
+          ))}
+          <button className={`${btn} sm:col-span-2`}>
+            <i className="fa-solid fa-plus" aria-hidden="true" /> Tạo đại lý
+          </button>
+        </form>
+      </Card>
+      <Card>
+        <Title icon="fa-users">Danh sách đại lý ({agents.length})</Title>
+        {agents.length ? (
+          <ul className="divide-y divide-slate-100 text-sm">
+            {agents.map((a) => (
+              <li key={a.id}>
+                <Link href={`/admin/dai-ly/${a.id}`} className="flex items-center justify-between py-2">
+                  <span>
+                    <b>{a.agent_code}</b> · {a.name} <span className="text-slate-500">{a.username.startsWith("_") ? "chưa có tài khoản" : `@${a.username}`}</span>
+                    {!a.active && <span className="ml-1 rounded bg-slate-200 px-1 text-xs">Đã khoá</span>}
+                  </span>
+                  <span className="text-xs text-slate-500">{a.account_no ? `${a.bank_name} ${a.account_no}` : "chưa có STK"}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <Empty>Chưa có đại lý</Empty>
+        )}
+      </Card>
+    </>
+  );
+}
