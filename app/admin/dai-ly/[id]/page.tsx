@@ -69,18 +69,6 @@ export default async function AgentDetailPage({
               />
             </div>
           ))}
-          <div>
-            <label htmlFor="password" className={label}>
-              Đặt lại mật khẩu (bỏ trống nếu không đổi)
-            </label>
-            <input
-              id="password"
-              name="password"
-              type="password"
-              autoComplete="new-password"
-              className={input}
-            />
-          </div>
           <label className="flex items-center gap-2 self-end py-3 text-sm">
             <input
               type="checkbox"

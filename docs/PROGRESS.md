@@ -1,6 +1,11 @@
 # PROGRESS — Nhật ký bàn giao giữa các phiên
 > Cuối mỗi phiên thêm 1 mục lên ĐẦU. Phiên mới đọc mục trên cùng để làm tiếp.
 
+## 2026-12-07 (lần 8) — Sửa lỗi đại lý không đăng nhập được
+- **Nguyên nhân:** form sửa đại lý có ô "Đặt lại mật khẩu" (type=password); trình duyệt tự điền/gợi ý mật khẩu vào đó, admin bấm "Lưu" → ghi đè mật khẩu vừa sinh. Đã bỏ ô này + nhánh đổi mật khẩu trong `updateAgent`; đặt lại mật khẩu chỉ qua nút "Tạo lại mật khẩu" (đúng SPEC).
+- **Kiểm:** Playwright trên SQLite tạm: tạo đại lý 6 số → sinh tài khoản → bấm Lưu form → đăng nhập đại lý vào `/dai-ly`. lint + build + test qua.
+- **Lưu ý:** đại lý `TEST01` trên production: mật khẩu hiện tại là lần "Tạo lại" gần nhất; tạo lại thêm 1 lần sau khi deploy rồi đăng nhập thử.
+
 ## 2026-12-07 (lần 7) — Tổng quan admin hiện cả mùa
 - **Đã làm:** `/admin` liệt kê mọi ngày từ `season_start` → `season_end` (thêm hôm nay nếu ngoài mùa; chưa cấu hình mùa thì chỉ hôm nay; tối đa 62 ngày), mỗi ngày 1 hàng: thẻ sáng – thẻ chiều. Hôm nay viền xanh + nhãn "Hôm nay" + link "Tới hôm nay". Đợt chưa diễn ra phủ blur + `inert` (không bấm được, kể cả gán câu thai — gán trước vẫn làm ở `/admin/cau-thai`). Đợt cũ giữ nguyên để xem/sửa lịch sử. Truy vấn theo khoảng `BETWEEN` (không vướng giới hạn tham số D1).
 - **Chưa kiểm:** chưa mở trình duyệt xem thật (cần mật khẩu admin); lint + build + test qua.

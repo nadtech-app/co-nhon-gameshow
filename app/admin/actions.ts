@@ -263,14 +263,6 @@ export async function updateAgent(form: FormData) {
       id,
     ],
   );
-  const password = str(form, "password");
-  if (password) {
-    if (password.length < 6) go(to, { err: "Mật khẩu tối thiểu 6 ký tự" });
-    await run(
-      "UPDATE users SET password_hash = ? WHERE id = ? AND role = 'agent'",
-      [await hashPassword(password), id],
-    );
-  }
   go(to, { ok: "Đã lưu đại lý" });
 }
 
