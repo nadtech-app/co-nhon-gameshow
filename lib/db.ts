@@ -16,8 +16,9 @@ const getDriver = () => (driver ??= createDriver());
 async function createDriver(): Promise<Driver> {
   const { CLOUDFLARE_ACCOUNT_ID: acc, D1_DATABASE_ID: db, CLOUDFLARE_API_TOKEN: token } = process.env;
   if (acc && db && token) return httpDriver(acc, db, token);
-  // Trên Vercel ổ đĩa là tạm: SQLite ở đó sẽ mất dữ liệu.
-  if (process.env.VERCEL) throw new Error("Thiếu CLOUDFLARE_ACCOUNT_ID / D1_DATABASE_ID / CLOUDFLARE_API_TOKEN trên Vercel");
+  // Production (Workers/Vercel) không có ổ đĩa bền: SQLite ở đó sẽ mất dữ liệu.
+  if (process.env.VERCEL || process.env.NODE_ENV === "production")
+    throw new Error("Thiếu CLOUDFLARE_ACCOUNT_ID / D1_DATABASE_ID / CLOUDFLARE_API_TOKEN trên môi trường production");
   return sqliteDriver(process.env.SQLITE_FILE ?? ".data/dev.sqlite");
 }
 

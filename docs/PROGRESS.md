@@ -1,6 +1,11 @@
 # PROGRESS — Nhật ký bàn giao giữa các phiên
 > Cuối mỗi phiên thêm 1 mục lên ĐẦU. Phiên mới đọc mục trên cùng để làm tiếp.
 
+## 2026-12-12 (lần 33) — Chuyển sang Cloudflare Workers (OpenNext)
+- **Đã làm (nhánh `cloudflare-workers`):** ADR 0011; `wrangler.jsonc` thành cấu hình Worker (main `.open-next/worker.js`, assets, `nodejs_compat`, vars không bí mật, binding D1 giữ cho migrate); `open-next.config.ts`; script `cf:build` / `cf:deploy` / `cf:preview`; `lib/db.ts` chặn fallback SQLite ở production. Code dữ liệu không đổi (D1 REST, R2 S3).
+- **Chưa kiểm:** chưa build được trong phiên (môi trường không cài được package). Next 16.5 + `proxy.ts` (Node middleware) với OpenNext cần xác nhận khi build trên Cloudflare.
+- **Bước tiếp theo:** tạo Worker từ repo trên Dashboard (build `npm run cf:build`, deploy `npm run cf:deploy`), đặt secret, gắn domain, kiểm Firebase, đổi URL webhook Pay2S + referrer Firebase.
+
 ## 2026-12-08 (lần 32) — Tự xuất Excel khi có tịch mới
 - **Đã làm:** `/admin/tich` tự refresh 10s khi xem phiên hôm nay; `components/auto-export-tich.tsx` so id tịch lớn nhất với mốc lưu ở localStorage, có tịch mới (kể cả chờ nhận tiền) → tự tải Excel trang (dùng chung `exportTables` tách từ nút Xuất Excel), tên file `08-12-2026 A001 - Sáng - 0042.xlsx` (`tichFileName` trong lib/time.ts, theo tịch mới nhất, id tịch đệm 4 số). Lần đầu mở trên máy chỉ ghi mốc; mốc lưu riêng theo tài khoản (`tich-max-id-<user id>`) để admin và moderator dùng chung máy không lẫn nhau.
 - **Chưa kiểm:** chưa mở trình duyệt. Chrome có thể hỏi "Cho phép tải nhiều tệp" lần đầu — phải bấm Cho phép. Lint + build + test qua.
