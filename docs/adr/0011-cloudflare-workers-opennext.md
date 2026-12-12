@@ -8,7 +8,7 @@ Chủ dự án muốn chạy app trên domain riêng `duyna.online` (DNS đã �
 - Next.js build bằng `@opennextjs/cloudflare`, deploy thành Worker `co-nhon-gameshow` (`wrangler.jsonc`).
 - Deploy qua Cloudflare Workers Builds nối repo GitHub: build `npm run cf:build`, deploy `npm run cf:deploy`.
   `@opennextjs/cloudflare` + `wrangler` cài lúc build (`--no-save`) để không phải sửa `package-lock.json` (bước `npm ci` vẫn chạy với lock cũ).
-- Bước 1 giữ nguyên code truy cập dữ liệu: D1 qua REST API, R2 qua API S3 (aws4fetch) — đều là `fetch`, chạy được trên Workers. Chuyển sang binding `DB` trực tiếp là bước sau (đã khai báo binding sẵn).
+- Bước 1 giữ nguyên code truy cập dữ liệu: D1 qua REST API, R2 qua API S3 (aws4fetch) — đều là `fetch`, chạy được trên Workers. Worker nằm ở account `3f470df8…` (có zone duyna.online), D1/R2 ở account `00b2fecc…` → không dùng binding được; migrate dùng `wrangler.d1.jsonc`.
 - Biến không bí mật nằm trong `vars` của `wrangler.jsonc`; secret đặt trên Dashboard/`wrangler secret put`.
 - Cần cờ `nodejs_compat` (node:crypto, process.env).
 

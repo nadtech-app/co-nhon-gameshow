@@ -1,4 +1,5 @@
-// App chạy trên Cloudflare Workers qua OpenNext (ADR 0011). Cũng dùng cho lệnh migrate D1.
+// App chạy trên Cloudflare Workers qua OpenNext (ADR 0011). D1/R2 ở account khác (00b2…) nên gọi qua REST/S3, không dùng binding.
+// Migrate D1: xem wrangler.d1.jsonc.
 // Secret (CLOUDFLARE_API_TOKEN, R2_*, SESSION_SECRET, WEBHOOK_SECRET, FIREBASE_*, PAY2S_WEBHOOK_TOKEN)
 // đặt bằng `wrangler secret put` hoặc Dashboard → Worker → Settings → Variables and Secrets. Không commit.
 {
@@ -15,13 +16,5 @@
     "R2_ACCOUNT_ID": "00b2feccc61f8432236e1fffe28c2a5a",
     "R2_BUCKET_NAME": "co-nhon-gameshow",
     "FIREBASE_PROJECT_ID": "co-nhon-gameshow"
-  },
-  "d1_databases": [
-    {
-      "binding": "DB",
-      "database_name": "co-nhon-gameshow",
-      "database_id": "d4aef257-fa34-4537-9f04-fabe898bac96",
-      "migrations_dir": "migrations"
-    }
-  ]
+  }
 }

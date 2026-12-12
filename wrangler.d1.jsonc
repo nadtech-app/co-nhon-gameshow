@@ -1,0 +1,13 @@
+// Chỉ dùng cho lệnh migrate D1 (account 00b2feccc61f8432236e1fffe28c2a5a).
+{
+  "name": "co-nhon-gameshow-d1",
+  "account_id": "00b2feccc61f8432236e1fffe28c2a5a",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "co-nhon-gameshow",
+      "database_id": "d4aef257-fa34-4537-9f04-fabe898bac96",
+      "migrations_dir": "migrations"
+    }
+  ]
+}
