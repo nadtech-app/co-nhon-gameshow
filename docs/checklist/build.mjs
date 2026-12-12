@@ -174,8 +174,6 @@ writeFileSync(new URL("checklist-kiem-thu.html", import.meta.url), `<!DOCTYPE ht
 body{font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;font-size:10.5pt;color:#1e293b;margin:0}
 h1{font-size:18pt;margin:0 0 4px}
 .intro{margin:0 0 6px;color:#475569}
-.guide{border:1px solid #cbd5e1;border-radius:6px;padding:8px 12px;margin:10px 0 0;background:#f8fafc}
-.guide li{margin:2px 0}
 section+section{break-before:page}section{margin-top:14px}
 h2{font-size:14pt;margin:0 0 4px;color:#b91c1c}
 .who{margin:0 0 8px;color:#475569}
@@ -191,11 +189,6 @@ tr{break-inside:avoid}
 </style></head><body>
 <h1>Checklist kiểm tra app Cổ Nhơn Gameshow</h1>
 <p class="intro">Dùng để thử lại từng chức năng trước khi chạy thật. Chia 3 phần: Admin, Moderator, Đại lý.</p>
-<div class="guide"><b>Cách dùng:</b><ul>
-<li>Làm theo cột <b>"Việc cần làm thử"</b>, rồi so với cột <b>"Kết quả đúng là"</b>.</li>
-<li>Giống như mô tả → đánh dấu ô <b>Đạt</b>. Khác → đánh dấu ô <b>Lỗi</b> và ghi ngắn lại chuyện gì xảy ra ở cột <b>Ghi chú</b> (chụp màn hình gửi kèm càng tốt).</li>
-<li>Các bước chuyển tiền nên thử với số tiền nhỏ.</li>
-</ul></div>
 ${body}
 </body></html>`);
 // In PDF: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --no-pdf-header-footer --print-to-pdf=docs/checklist/checklist-kiem-thu.pdf docs/checklist/checklist-kiem-thu.html
