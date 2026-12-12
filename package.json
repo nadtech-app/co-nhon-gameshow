@@ -9,8 +9,11 @@
     "lint": "eslint",
     "test": "vitest run",
     "create-admin": "node --env-file-if-exists=.env.local scripts/create-admin.ts",
-    "db:migrate": "npx -y wrangler@4 d1 migrations apply co-nhon-gameshow --remote",
-    "push-test": "PUSH_TEST=1 node --env-file=.env.local node_modules/.bin/vitest run scripts/push-test.test.ts --silent=false --reporter=verbose"
+    "db:migrate": "npx -y wrangler@4 d1 migrations apply co-nhon-gameshow --remote -c wrangler.d1.jsonc",
+    "push-test": "PUSH_TEST=1 node --env-file=.env.local node_modules/.bin/vitest run scripts/push-test.test.ts --silent=false --reporter=verbose",
+    "cf:build": "npm i --no-save @opennextjs/cloudflare@latest wrangler@4 && npx opennextjs-cloudflare build",
+    "cf:deploy": "npx opennextjs-cloudflare deploy",
+    "cf:preview": "npm run cf:build && npx opennextjs-cloudflare preview"
   },
   "dependencies": {
     "aws4fetch": "^1.0.20",

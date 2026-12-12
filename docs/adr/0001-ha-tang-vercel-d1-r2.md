@@ -1,5 +1,5 @@
 # 0001. Hạ tầng: Vercel + Cloudflare D1 + R2
-- Ngày: 2026-12-05 · Trạng thái: Chấp nhận
+- Ngày: 2026-12-05 · Trạng thái: Bị thay bởi 0011 (phần hosting Vercel; D1 + R2 giữ nguyên)
 
 ## Bối cảnh
 Chủ dự án chọn deploy Next.js lên Vercel (có HTTPS cho webhook ngân hàng), dùng Cloudflare D1 làm DB, R2 lưu ảnh (tịch, CCCD). Credential Cloudflare lấy theo env của project nad-company-1.

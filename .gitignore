@@ -44,3 +44,8 @@ next-env.d.ts
 
 # claude local
 .claude/settings.local.json
+
+# opennext / wrangler
+/.open-next
+/.wrangler
+.dev.vars*

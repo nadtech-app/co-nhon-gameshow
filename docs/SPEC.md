@@ -8,7 +8,7 @@ Web app nội bộ quản lý gameshow Cổ Nhơn cho **Admin**, **Moderator** v
 
 ## Phạm vi
 **Làm:**
-- Next.js + Tailwind, mobile-first, deploy Vercel. DB Cloudflare D1, ảnh Cloudflare R2 ([ADR 0001](adr/0001-ha-tang-vercel-d1-r2.md)). Icon: Font Awesome 6 CDN.
+- Next.js + Tailwind, mobile-first, deploy Cloudflare Workers qua OpenNext ([ADR 0011](adr/0011-cloudflare-workers-opennext.md)). DB Cloudflare D1, ảnh Cloudflare R2 ([ADR 0001](adr/0001-ha-tang-vercel-d1-r2.md)). Icon: Font Awesome 6 CDN.
 - **Mùa gameshow** khoảng 10 ngày; admin cấu hình ngày bắt đầu và kết thúc.
 - 36 con vật theo mẫu tịch (cả con 25; dấu gạch trên mẫu là lỗi in), chọn dạng grid.
 - **Đợt** = ngày + buổi. Sáng 08:30–13:30, Chiều 15:00–20:00 (giờ VN). Admin sửa mốc theo từng ngày, không sửa thì dùng mặc định.
@@ -52,7 +52,7 @@ Web app nội bộ quản lý gameshow Cổ Nhơn cho **Admin**, **Moderator** v
 - `npm run lint && npm run build && npm test` qua. Bắt buộc có test cho: khung giờ, hiện câu thai, kết toán, hoa hồng, sinh/xổ mã loto, khớp webhook.
 - Trên màn 375px, đại lý nộp tịch (grid → tiền → ảnh → QR) thao tác được bằng 1 tay.
 - Kịch bản mẫu: A001 nộp tịch 100.000đ (10.000đ vào con 1) lúc 10:00 → webhook giả lập đúng tiền + mã → "đã xác nhận". 13:31 admin công bố con 1 → A001 được chi 280.000đ. Webhook tiền ra → "đã chi".
-- Chạy được trên Vercel (HTTPS), dữ liệu nằm trên D1, ảnh trên R2.
+- Chạy được trên Cloudflare Workers (HTTPS, domain duyna.online), dữ liệu nằm trên D1, ảnh trên R2.
 
 ## Quyết định đã chốt
 > Thay đổi lớn → viết ADR trong [adr/](adr/README.md) rồi thêm 1 dòng link ở đây. Thay đổi nhỏ → chỉ cần 1 dòng.
@@ -69,6 +69,7 @@ Web app nội bộ quản lý gameshow Cổ Nhơn cho **Admin**, **Moderator** v
 | 2026-12-05 | Câu thai gán theo đợt, chỉ hiện sau khi đợt trước công bố | Chủ dự án |
 | 2026-12-07 | Đợt đầu tiên của mùa hiện câu thai ngay (không có đợt trước để chờ) | Chủ dự án |
 | 2026-12-05 | Vercel + Cloudflare D1 + R2 | [ADR 0001](adr/0001-ha-tang-vercel-d1-r2.md) |
+| 2026-12-12 | Chuyển app từ Vercel sang Cloudflare Workers (OpenNext), domain duyna.online | [ADR 0011](adr/0011-cloudflare-workers-opennext.md) |
 | 2026-12-05 | Ưu tiên Open API trực tiếp của ngân hàng, hạn chế trung gian | Chủ dự án |
 | 2026-12-05 | Thêm trang báo cáo doanh thu/lợi nhuận có lọc đại lý/con | Chủ dự án |
 | 2026-12-05 | Ngân hàng tích hợp: VietinBank (tạm); chuyển Techcombank nếu có API — *bị thay bởi ADR 0007* | Chủ dự án |

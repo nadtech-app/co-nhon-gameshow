@@ -1,12 +1,20 @@
-// Chỉ dùng cho lệnh wrangler (migrate D1). App chạy trên Vercel, gọi D1 qua REST API.
+// App chạy trên Cloudflare Workers qua OpenNext (ADR 0011). D1/R2 ở account khác (00b2…) nên gọi qua REST/S3, không dùng binding.
+// Migrate D1: xem wrangler.d1.jsonc.
+// Secret (CLOUDFLARE_API_TOKEN, R2_*, SESSION_SECRET, WEBHOOK_SECRET, FIREBASE_*, PAY2S_WEBHOOK_TOKEN)
+// đặt bằng `wrangler secret put` hoặc Dashboard → Worker → Settings → Variables and Secrets. Không commit.
 {
+  "$schema": "node_modules/wrangler/config-schema.json",
   "name": "co-nhon-gameshow",
-  "d1_databases": [
-    {
-      "binding": "DB",
-      "database_name": "co-nhon-gameshow",
-      "database_id": "d4aef257-fa34-4537-9f04-fabe898bac96",
-      "migrations_dir": "migrations"
-    }
-  ]
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "observability": { "enabled": true },
+  "vars": {
+    "CLOUDFLARE_ACCOUNT_ID": "00b2feccc61f8432236e1fffe28c2a5a",
+    "D1_DATABASE_ID": "d4aef257-fa34-4537-9f04-fabe898bac96",
+    "R2_ACCOUNT_ID": "00b2feccc61f8432236e1fffe28c2a5a",
+    "R2_BUCKET_NAME": "co-nhon-gameshow",
+    "FIREBASE_PROJECT_ID": "co-nhon-gameshow"
+  }
 }
